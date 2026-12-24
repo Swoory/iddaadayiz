@@ -387,9 +387,9 @@ Bir çalıştırmanın yeni `snapshot.json` ve `accuracy.json` yayınlayabilmesi
 - **Kabul Kriteri:** Tier 1 maçlarının %100'ü eksiksiz provenance ile eşleşir veya belirsizse karantinaya alınır; bozuk test enjeksiyonunda `snapshot.json` korunup `status.json` `"failed"` yazar.
 
 ### Faz 2 — Takım Güçleri, Son 5 Maç, 90 dk / Tarafsız Saha, Derbi & Bağlam Motoru
-- [ ] Evrensel Elo/Glicko-2 (90 dk FT, hükmen dışlı) + 3'lü güç + dinamik lig köprüsü + sezon başı mean reversion.
-- [ ] Son 5 resmi maç (genel + ayrı ev/dep + `3–4 maç` kısmi örneklem / `< 3` ret + Elo ayarlı form + kırmızı kart sapma bayrağı) + `is_neutral_venue`.
-- [ ] `derbies.json` + H2H sinyalli hibrit derbi motoru + H2H + dinlenme günü + opsiyonel doğrulanmış sakat/kadro/yeni hoca faktörleri.
+- [x] Evrensel Elo/Glicko-2 (90 dk FT, hükmen dışlı) + 3'lü güç + dinamik lig köprüsü + sezon başı mean reversion.
+- [x] Son 5 resmi maç (genel + ayrı ev/dep + `3–4 maç` kısmi örneklem / `< 3` ret + Elo ayarlı form + kırmızı kart sapma bayrağı) + `is_neutral_venue`.
+- [x] `derbies.json` + H2H sinyalli hibrit derbi motoru + H2H + dinlenme günü + opsiyonel doğrulanmış sakat/kadro/yeni hoca faktörleri.
 - **Kabul Kriteri:** Gerçek aktif sezon arşiv maçlarında sızıntısız (zaman sıralı) birim testleri geçer.
 
 ### Faz 3 — Tahmin Motoru & Tüm İddaa Marketlerinin Türetimi
