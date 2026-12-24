@@ -205,7 +205,7 @@ def atomic_publish_or_fail_closed(
 
         snap_tmp = snap_path.with_suffix(".json.tmp")
         acc_tmp = acc_path.with_suffix(".json.tmp")
-        snap_tmp.write_text(snapshot.model_dump_json(indent=2), encoding="utf-8")
+        snap_tmp.write_text(snapshot.model_dump_json(exclude_none=True), encoding="utf-8")
         acc_tmp.write_text(accuracy.model_dump_json(indent=2), encoding="utf-8")
 
         snap_tmp.replace(snap_path)

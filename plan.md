@@ -393,9 +393,9 @@ Bir çalıştırmanın yeni `snapshot.json` ve `accuracy.json` yayınlayabilmesi
 - **Kabul Kriteri:** Gerçek aktif sezon arşiv maçlarında sızıntısız (zaman sıralı) birim testleri geçer.
 
 ### Faz 3 — Tahmin Motoru & Tüm İddaa Marketlerinin Türetimi
-- [ ] Zaman-ağırlıklı Dixon-Coles 90 dk gol matrisi + İY/2Y dağılımı + Negatif Binom/Poisson korner/kart/şut modelleri.
-- [ ] İddaa market ayrıştırıcısı (`parser.py`) + tüm türetilebilir marketler + en olası ana seçim + EV + `≥ +%5` değer fırsatı notu + deterministik güven (`0–100`, marj asla tahmini engellemez) + tek satır dayanak.
-- [ ] Değiştirilemez tahmin arşivi + 90 dk FT / `VOID` otomatik puanlama + `walk-forward` backtest (Brier / log-loss) + opsiyonel kalibratör kapısı.
+- [x] Zaman-ağırlıklı Dixon-Coles 90 dk gol matrisi + İY/2Y dağılımı + Negatif Binom/Poisson korner/kart/şut modelleri.
+- [x] İddaa market ayrıştırıcısı (`parser.py`) + tüm türetilebilir marketler + en olası ana seçim + EV + `≥ +%5` değer fırsatı notu + deterministik güven (`0–100`, marj asla tahmini engellemez) + tek satır dayanak.
+- [x] Değiştirilemez tahmin arşivi + 90 dk FT / `VOID` otomatik puanlama + `walk-forward` backtest (Brier / log-loss) + opsiyonel kalibratör kapısı.
 - **Kabul Kriteri:** Tüm korelasyonlu market olasılıkları `±0.001` içinde tutarlı; Tier 1'de türetilebilir hiçbir market boş değil; oyuncu/özel marketler uydurulmadan kilitli.
 
 ### Faz 4 — Frontend İskeleti (`web/`) & PWA

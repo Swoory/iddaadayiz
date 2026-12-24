@@ -10,8 +10,12 @@ __pycache__/
 # Node / Web
 web/node_modules/
 web/dist/
+web/public/data/
 web/playwright-report/
 web/test-results/
+
+# Ephemeral raw HTTP cache (permanent active-season cache in data/cache/matches/ IS tracked)
+data/cache/iddaa_events/
 
 # Temp / OS
 .tmp/

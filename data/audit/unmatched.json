@@ -1,0 +1,195 @@
+{
+  "updated_at_utc": "2026-12-24T14:36:57.263964+00:00",
+  "count": 21,
+  "items": [
+    {
+      "iddaa_event_id": 3452289,
+      "tier": 1,
+      "competition": "Türkiye Kupası",
+      "home": "Trabzonspor",
+      "away": "Sebat Spor Kulübü",
+      "kickoff_utc": "2026-12-24T16:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Sebat Spor Kulübü (TR, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3452283,
+      "tier": 1,
+      "competition": "Türkiye Kupası",
+      "home": "Beşiktaş",
+      "away": "Eskişehirspor",
+      "kickoff_utc": "2026-12-24T17:30:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Eskişehirspor (TR, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3407043,
+      "tier": 2,
+      "competition": "Belçika Pro Lig",
+      "home": "Club Brugge",
+      "away": "Charleroi",
+      "kickoff_utc": "2026-12-26T12:30:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Charleroi (BE, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3407042,
+      "tier": 2,
+      "competition": "Belçika Pro Lig",
+      "home": "Kortrijk",
+      "away": "Cercle Brugge",
+      "kickoff_utc": "2026-12-26T15:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Kortrijk (BE, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3407171,
+      "tier": 2,
+      "competition": "İskoçya Championship",
+      "home": "P. Thistle",
+      "away": "Queen's Park",
+      "kickoff_utc": "2026-12-26T15:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: P. Thistle (GB, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3407283,
+      "tier": 2,
+      "competition": "İngiltere 1. Lig",
+      "home": "Oxford",
+      "away": "Plymouth",
+      "kickoff_utc": "2026-12-26T15:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Oxford (GB, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3407292,
+      "tier": 2,
+      "competition": "İngiltere Ulusal Lig",
+      "home": "Southend",
+      "away": "Hornchurch",
+      "kickoff_utc": "2026-12-26T15:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Southend (GB, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3407308,
+      "tier": 2,
+      "competition": "İngiltere 2. Lig",
+      "home": "Fleetwood",
+      "away": "Crewe Alexandra",
+      "kickoff_utc": "2026-12-26T15:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Fleetwood (GB, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3407148,
+      "tier": 2,
+      "competition": "İtalya Serie B",
+      "home": "AS Avellino 1912",
+      "away": "Juve Stabia",
+      "kickoff_utc": "2026-12-26T16:15:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: AS Avellino 1912 (IT, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3407045,
+      "tier": 2,
+      "competition": "Belçika Pro Lig",
+      "home": "O.H. Leuven",
+      "away": "Westerlo",
+      "kickoff_utc": "2026-12-26T17:15:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: O.H. Leuven (BE, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3407044,
+      "tier": 2,
+      "competition": "Belçika Pro Lig",
+      "home": "RAAL La Louviere",
+      "away": "SK Beveren",
+      "kickoff_utc": "2026-12-26T19:45:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: SK Beveren (BE, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3407046,
+      "tier": 2,
+      "competition": "Belçika Pro Lig",
+      "home": "Standard Liege",
+      "away": "Union Saint Gilloise",
+      "kickoff_utc": "2026-12-26T19:45:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Union Saint Gilloise (BE, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3409895,
+      "tier": 2,
+      "competition": "İtalya Serie B",
+      "home": "Modena FC",
+      "away": "US Palermo",
+      "kickoff_utc": "2026-12-27T11:30:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: US Palermo (IT, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3409860,
+      "tier": 2,
+      "competition": "Belçika Pro Lig",
+      "home": "Anderlecht",
+      "away": "St. Truidense",
+      "kickoff_utc": "2026-12-27T12:30:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: St. Truidense (BE, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3409897,
+      "tier": 2,
+      "competition": "İtalya Serie B",
+      "home": "US Catanzaro 1929",
+      "away": "Empoli",
+      "kickoff_utc": "2026-12-27T14:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: US Catanzaro 1929 (IT, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3409898,
+      "tier": 2,
+      "competition": "İtalya Serie B",
+      "home": "Mantova 1911",
+      "away": "Padova",
+      "kickoff_utc": "2026-12-27T14:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Mantova 1911 (IT, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3409900,
+      "tier": 2,
+      "competition": "İtalya Serie B",
+      "home": "SS Arezzo",
+      "away": "LR Vicenza Virtus",
+      "kickoff_utc": "2026-12-27T14:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: SS Arezzo (IT, SENIOR_MEN); Takım kayıtta bulunamadı: LR Vicenza Virtus (IT, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3409901,
+      "tier": 2,
+      "competition": "İtalya Serie B",
+      "home": "FC Sudtirol",
+      "away": "Carrarese Calcio 1908",
+      "kickoff_utc": "2026-12-27T14:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Carrarese Calcio 1908 (IT, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3409859,
+      "tier": 2,
+      "competition": "Belçika Pro Lig",
+      "home": "KRC Genk",
+      "away": "Lommel SK",
+      "kickoff_utc": "2026-12-27T15:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: KRC Genk (BE, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3409857,
+      "tier": 2,
+      "competition": "Belçika Pro Lig",
+      "home": "Mechelen",
+      "away": "Zulte Waregem",
+      "kickoff_utc": "2026-12-27T18:15:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Mechelen (BE, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3409910,
+      "tier": 1,
+      "competition": "Portekiz Premier Lig",
+      "home": "Porto",
+      "away": "N. Madeira",
+      "kickoff_utc": "2026-12-28T20:45:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: N. Madeira (PT, SENIOR_MEN)"
+    }
+  ]
+}
