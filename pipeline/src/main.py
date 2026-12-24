@@ -24,6 +24,7 @@ from src.adapters.provider_betradar import BetradarContextAdapter
 from src.archive.append_predictions import append_pre_kickoff_predictions
 from src.archive.grade import grade_archive_and_build_accuracy
 from src.archive.metrics import run_walk_forward_backtest
+from src.coupons.ledger import has_due_pending_coupon_legs, update_bankroll_and_coupons
 from src.features.context import build_context_adjustment
 from src.features.derby import DerbyEngine
 from src.features.h2h import compute_h2h
@@ -60,14 +61,22 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
     if mode not in ("full", "refresh"):
         raise ValueError(f"Unsupported run mode: {mode}")
 
-    # 1. In full mode (08:00 TR), incrementally refresh last 3 days of ESPN results + backfill boxscores
+    # 1. In full mode (08:00 TR) OR whenever open coupon legs have finished (>2h past kickoff),
+    #    refresh recent ESPN results & box-scores so coupons settle immediately on every run.
     bootstrap_stats: dict[str, Any] = {}
-    if mode == "full" and not skip_cache_update:
-        bootstrap_stats = await bootstrap_active_season(
-            include_tier2=True,
-            max_boxscore_fetches=80,
-            lookback_days=3,
-        )
+    if not skip_cache_update:
+        if mode == "full":
+            bootstrap_stats = await bootstrap_active_season(
+                include_tier2=True,
+                max_boxscore_fetches=80,
+                lookback_days=3,
+            )
+        elif has_due_pending_coupon_legs(ARCHIVE_DIR, now_utc):
+            bootstrap_stats = await bootstrap_active_season(
+                include_tier2=True,
+                max_boxscore_fetches=30,
+                lookback_days=2,
+            )
 
     # 2. Load active-season cache, entity matcher, derby engine, and fit chronological Elo/League Bridge
     cached_matches = load_all_cached_matches()
@@ -438,9 +447,18 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
         matches=records,
     )
 
-    # 7. Fail-Closed Verification Gates + Atomic Publish (preserves old snapshot/accuracy on ANY failure)
+    # 6.5 Autonomous 1.000 TL bankroll & 5-combined-coupon settlement + next-round builder
+    bankroll = update_bankroll_and_coupons(
+        ARCHIVE_DIR,
+        snapshot=snapshot,
+        cached_matches=cached_matches,
+        espn_id_to_canonical=matcher.espn_id_to_canonical,
+        now_utc=now_utc,
+    )
+
+    # 7. Fail-Closed Verification Gates + Atomic Publish (preserves old snapshot/accuracy/bankroll on ANY failure)
     status_obj = atomic_publish_or_fail_closed(
-        PUBLIC_DIR, snapshot=snapshot, accuracy=accuracy, now_utc=now_utc
+        PUBLIC_DIR, snapshot=snapshot, accuracy=accuracy, bankroll=bankroll, now_utc=now_utc
     )
 
     # 8. Write audit trail + 30-day automatic pruning
@@ -456,6 +474,10 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
         "archived_new_predictions": archived_new,
         "graded_matches_total": accuracy.graded_match_count,
         "void_matches_total": accuracy.void_match_count,
+        "bankroll_equity_tl": bankroll.total_equity_tl,
+        "bankroll_available_tl": bankroll.available_balance_tl,
+        "open_coupons": bankroll.open_coupons_count,
+        "current_round_id": bankroll.current_round_id,
         "iddaa_http_requests": len(iddaa.http_log),
         "betradar_http_requests": len(betradar.http_log),
         "bootstrap_stats": bootstrap_stats,

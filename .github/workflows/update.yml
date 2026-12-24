@@ -1,5 +1,8 @@
 name: Scheduled Update (08:00 / 14:00 / 18:30 TR)
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
 on:
   schedule:
     # Turkey is permanently UTC+3:
@@ -69,11 +72,11 @@ jobs:
           python -m src.main "${{ steps.mode.outputs.value }}"
           pytest pipeline/tests -v
 
-      - name: Fail-closed safety belt (preserve snapshot.json & accuracy.json on error)
+      - name: Fail-closed safety belt (preserve snapshot.json, accuracy.json & bankroll.json on error)
         if: steps.pipeline.outcome != 'success'
         run: |
-          git checkout -- data/public/snapshot.json data/public/accuracy.json || true
-          echo "Pipeline failed — preserved last valid snapshot.json and accuracy.json; status.json records failure."
+          git checkout -- data/public/snapshot.json data/public/accuracy.json data/public/bankroll.json || true
+          echo "Pipeline failed — preserved last valid snapshot.json, accuracy.json, and bankroll.json; status.json records failure."
 
       - name: Commit updated data (or failed status.json only)
         run: |

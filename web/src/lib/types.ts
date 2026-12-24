@@ -170,3 +170,94 @@ export interface PublicStatus {
   reason?: string | null;
   last_valid_snapshot_at?: string | null;
 }
+
+export type CouponStrategy =
+  | 'SAFE_CORE'
+  | 'BALANCED_MAIN'
+  | 'VALUE_HUNTER'
+  | 'GOALS_TEMPO'
+  | 'HIGH_ODDS_UPSIDE';
+
+export type LegStatus = 'PENDING' | 'WON' | 'LOST' | 'VOID';
+export type CouponStatus = 'PENDING' | 'WON' | 'LOST' | 'VOID';
+
+export interface CouponLeg {
+  match_id: string;
+  iddaa_event_id: number;
+  kickoff_utc: string;
+  league_name: string;
+  home_team: string;
+  away_team: string;
+  home_canonical_id?: string | null;
+  away_canonical_id?: string | null;
+  market_key: string;
+  market_name: string;
+  line?: string | null;
+  pick: string;
+  mbc: number;
+  p_model: number;
+  fair_odds: number;
+  odds_iddaa: number;
+  ev: number;
+  confidence_score: number;
+  status: LegStatus;
+  settled_at_utc?: string | null;
+  ft_score?: string | null;
+  ht_score?: string | null;
+  settlement_note?: string | null;
+}
+
+export interface CouponRecord {
+  coupon_id: string;
+  round_id: number;
+  slot: number;
+  strategy: CouponStrategy;
+  title: string;
+  description: string;
+  created_at_utc: string;
+  settled_at_utc?: string | null;
+  status: CouponStatus;
+  stake_tl: number;
+  initial_total_odds: number;
+  effective_total_odds: number;
+  combined_prob: number;
+  potential_payout_tl: number;
+  payout_tl: number;
+  net_profit_tl: number;
+  legs: CouponLeg[];
+}
+
+export interface BankrollTransaction {
+  tx_id: string;
+  timestamp_utc: string;
+  kind: 'INIT' | 'STAKE' | 'PAYOUT_WIN' | 'REFUND_VOID' | 'SETTLE_LOSS';
+  coupon_id?: string | null;
+  round_id?: number | null;
+  amount_tl: number;
+  balance_after_tl: number;
+  note: string;
+}
+
+export interface PublicBankroll {
+  schema_version: string;
+  updated_at_utc: string;
+  initial_bankroll_tl: number;
+  available_balance_tl: number;
+  reserved_in_open_coupons_tl: number;
+  total_equity_tl: number;
+  total_staked_tl: number;
+  total_returned_tl: number;
+  realized_pnl_tl: number;
+  roi_pct: number;
+  current_round_id: number;
+  total_coupons_played: number;
+  settled_coupons_count: number;
+  won_coupons_count: number;
+  lost_coupons_count: number;
+  void_coupons_count: number;
+  open_coupons_count: number;
+  status_note?: string | null;
+  active_coupons: CouponRecord[];
+  settled_coupons: CouponRecord[];
+  transactions: BankrollTransaction[];
+}

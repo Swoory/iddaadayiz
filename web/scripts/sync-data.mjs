@@ -9,7 +9,7 @@ const dstDir = resolve(__dirname, '..', 'public', 'data');
 
 mkdirSync(dstDir, { recursive: true });
 
-for (const file of ['snapshot.json', 'accuracy.json', 'status.json']) {
+for (const file of ['snapshot.json', 'accuracy.json', 'bankroll.json', 'status.json']) {
   const from = resolve(srcDir, file);
   const to = resolve(dstDir, file);
   if (!existsSync(from)) {
@@ -19,4 +19,4 @@ for (const file of ['snapshot.json', 'accuracy.json', 'status.json']) {
   copyFileSync(from, to);
 }
 
-console.log(`[sync-data] Synced snapshot.json, accuracy.json, status.json -> ${dstDir}`);
+console.log(`[sync-data] Synced snapshot.json, accuracy.json, bankroll.json, status.json -> ${dstDir}`);

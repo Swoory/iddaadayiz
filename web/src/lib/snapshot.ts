@@ -1,4 +1,4 @@
-import type { AccuracySummary, PublicSnapshot, PublicStatus } from './types';
+import type { AccuracySummary, PublicBankroll, PublicSnapshot, PublicStatus } from './types';
 
 const BASE = import.meta.env.BASE_URL || '/';
 
@@ -14,14 +14,16 @@ async function fetchJson<T>(relativePath: string): Promise<T> {
 export interface AppDataBundle {
   snapshot: PublicSnapshot;
   accuracy: AccuracySummary;
+  bankroll: PublicBankroll;
   status: PublicStatus;
 }
 
 export async function loadAppData(): Promise<AppDataBundle> {
-  const [status, snapshot, accuracy] = await Promise.all([
+  const [status, snapshot, accuracy, bankroll] = await Promise.all([
     fetchJson<PublicStatus>('data/status.json'),
     fetchJson<PublicSnapshot>('data/snapshot.json'),
     fetchJson<AccuracySummary>('data/accuracy.json'),
+    fetchJson<PublicBankroll>('data/bankroll.json'),
   ]);
-  return { status, snapshot, accuracy };
+  return { status, snapshot, accuracy, bankroll };
 }

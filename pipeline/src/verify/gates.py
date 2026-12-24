@@ -15,6 +15,7 @@ from src.verify.schemas import (
     AccuracySummary,
     MarketPrediction,
     MatchPredictionRecord,
+    PublicBankroll,
     PublicSnapshot,
     PublicStatus,
 )
@@ -185,31 +186,98 @@ def verify_accuracy(accuracy: AccuracySummary) -> None:
             raise GateViolationError(f"Gate 2: Invalid hit_rate {row.hit_rate}")
 
 
+def verify_bankroll(bankroll: PublicBankroll) -> None:
+    """Fail-closed accounting and coupon validity verification for PublicBankroll."""
+    PublicBankroll.model_validate(bankroll.model_dump())
+
+    for fname in (
+        "initial_bankroll_tl",
+        "available_balance_tl",
+        "reserved_in_open_coupons_tl",
+        "total_equity_tl",
+        "total_staked_tl",
+        "total_returned_tl",
+        "realized_pnl_tl",
+        "roi_pct",
+    ):
+        _check_finite(getattr(bankroll, fname), f"bankroll.{fname}")
+
+    if bankroll.available_balance_tl < -0.01:
+        raise GateViolationError(f"Gate 2: Negative available_balance_tl ({bankroll.available_balance_tl})")
+    if bankroll.reserved_in_open_coupons_tl < -0.01:
+        raise GateViolationError(f"Gate 2: Negative reserved_in_open_coupons_tl ({bankroll.reserved_in_open_coupons_tl})")
+
+    expected_avail = round(bankroll.initial_bankroll_tl + bankroll.total_returned_tl - bankroll.total_staked_tl, 2)
+    if abs(bankroll.available_balance_tl - expected_avail) > 0.05:
+        raise GateViolationError(
+            f"Gate 2: Bankroll accounting mismatch: available={bankroll.available_balance_tl} != expected={expected_avail}"
+        )
+
+    expected_reserved = round(sum(c.stake_tl for c in bankroll.active_coupons if c.status == "PENDING"), 2)
+    if abs(bankroll.reserved_in_open_coupons_tl - expected_reserved) > 0.05:
+        raise GateViolationError(
+            f"Gate 2: Reserved stake mismatch: {bankroll.reserved_in_open_coupons_tl} != {expected_reserved}"
+        )
+
+    expected_equity = round(bankroll.available_balance_tl + bankroll.reserved_in_open_coupons_tl, 2)
+    if abs(bankroll.total_equity_tl - expected_equity) > 0.05:
+        raise GateViolationError(
+            f"Gate 2: Total equity mismatch: {bankroll.total_equity_tl} != {expected_equity}"
+        )
+
+    for c in [*bankroll.active_coupons, *bankroll.settled_coupons]:
+        if c.stake_tl <= 0.0:
+            raise GateViolationError(f"Gate 2: Invalid coupon stake {c.stake_tl} on {c.coupon_id}")
+        if not c.legs:
+            raise GateViolationError(f"Gate 2: Empty legs on coupon {c.coupon_id}")
+        max_mbc = max(l.mbc for l in c.legs)
+        if len(c.legs) < max_mbc:
+            raise GateViolationError(f"Gate 3: MBS violated on {c.coupon_id} ({len(c.legs)} < {max_mbc})")
+        if len({l.match_id for l in c.legs}) != len(c.legs):
+            raise GateViolationError(f"Gate 3: Duplicate match inside single coupon {c.coupon_id}")
+        for l in c.legs:
+            _check_finite(l.p_model, f"{c.coupon_id}:{l.match_id}.p_model")
+            _check_finite(l.odds_iddaa, f"{c.coupon_id}:{l.match_id}.odds_iddaa")
+            if l.odds_iddaa <= 1.0:
+                raise GateViolationError(f"Gate 2: Invalid coupon leg odd <= 1.0 ({l.odds_iddaa}) on {c.coupon_id}")
+            if not (0.0 < l.p_model <= 1.0):
+                raise GateViolationError(f"Gate 2: Invalid coupon leg prob ({l.p_model}) on {c.coupon_id}")
+
+
 def atomic_publish_or_fail_closed(
     public_dir: Path,
     *,
     snapshot: PublicSnapshot,
     accuracy: AccuracySummary,
+    bankroll: PublicBankroll | None = None,
     now_utc: datetime | None = None,
 ) -> PublicStatus:
-    """Gate 4: Atomically publish snapshot + accuracy + ok status, OR preserve existing files & write failed status."""
+    """Gate 4: Atomically publish snapshot + accuracy + bankroll + ok status, OR preserve existing files & write failed status."""
     ref_now = now_utc or datetime.now(timezone.utc)
     public_dir.mkdir(parents=True, exist_ok=True)
     snap_path = public_dir / "snapshot.json"
     acc_path = public_dir / "accuracy.json"
+    bank_path = public_dir / "bankroll.json"
     status_path = public_dir / "status.json"
 
     try:
         verify_snapshot(snapshot, now_utc=ref_now)
         verify_accuracy(accuracy)
+        if bankroll is not None:
+            verify_bankroll(bankroll)
 
         snap_tmp = snap_path.with_suffix(".json.tmp")
         acc_tmp = acc_path.with_suffix(".json.tmp")
         snap_tmp.write_text(snapshot.model_dump_json(exclude_none=True), encoding="utf-8")
         acc_tmp.write_text(accuracy.model_dump_json(indent=2), encoding="utf-8")
+        bank_tmp = bank_path.with_suffix(".json.tmp")
+        if bankroll is not None:
+            bank_tmp.write_text(bankroll.model_dump_json(indent=2), encoding="utf-8")
 
         snap_tmp.replace(snap_path)
         acc_tmp.replace(acc_path)
+        if bankroll is not None:
+            bank_tmp.replace(bank_path)
 
         return write_status(
             status_path,
@@ -218,8 +286,12 @@ def atomic_publish_or_fail_closed(
             attempt_at=ref_now,
         )
     except Exception as exc:
-        # Fail-closed: snapshot.json and accuracy.json are untouched!
-        for tmp in (snap_path.with_suffix(".json.tmp"), acc_path.with_suffix(".json.tmp")):
+        # Fail-closed: snapshot.json, accuracy.json, and bankroll.json are untouched!
+        for tmp in (
+            snap_path.with_suffix(".json.tmp"),
+            acc_path.with_suffix(".json.tmp"),
+            bank_path.with_suffix(".json.tmp"),
+        ):
             tmp.unlink(missing_ok=True)
         write_status(
             status_path,

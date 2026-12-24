@@ -43,7 +43,7 @@ Bu liglerdeki maçlar günlük ücretsiz kota bütçesinde her zaman en başa al
 
 Bu listedeki hiçbir madde koda, tasarıma veya `plan.md` dışı eklemelere sokulamaz:
 - Kullanıcı kayıt / giriş / şifre / profil / çoklu kullanıcı sistemi
-- Kupon oluşturucu, sanal bakiye, kasa/ROI yönetimi, bahis oynama entegrasyonu
+- Gerçek para ile harici bahis sitesinde otomatik hesap girişi veya gerçek bahis oynama *(yalnızca uygulamanın kendi **1.000,00 TL sanal kasa** + **5 farklı kombine kupon** otonom simülasyonu ve otomatik 90 dk sonuçlandırma/ROI takibi bulunur)*
 - Canlı skor takibi veya maç içi canlı bahis tahmini (sadece maç öncesi)
 - Push bildirim, e-posta, Telegram/Discord/WhatsApp botu
 - Yorum, beğeni, sosyal paylaşım, AI sohbet botu veya LLM ile üretilmiş maç yorumları

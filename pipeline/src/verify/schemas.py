@@ -304,3 +304,95 @@ class PublicStatus(StrictModel):
     status: Literal["ok", "failed"]
     reason: str | None = None
     last_valid_snapshot_at: datetime | None = None
+
+
+CouponStrategy = Literal[
+    "SAFE_CORE",
+    "BALANCED_MAIN",
+    "VALUE_HUNTER",
+    "GOALS_TEMPO",
+    "HIGH_ODDS_UPSIDE",
+]
+LegStatus = Literal["PENDING", "WON", "LOST", "VOID"]
+CouponStatus = Literal["PENDING", "WON", "LOST", "VOID"]
+
+
+class CouponLeg(StrictModel):
+    match_id: str = Field(min_length=1)
+    iddaa_event_id: int
+    kickoff_utc: datetime
+    league_name: str = Field(min_length=1)
+    home_team: str = Field(min_length=1)
+    away_team: str = Field(min_length=1)
+    home_canonical_id: str | None = None
+    away_canonical_id: str | None = None
+    market_key: str = Field(min_length=1)
+    market_name: str = Field(min_length=1)
+    line: str | None = None
+    pick: str = Field(min_length=1)
+    mbc: int = 1
+    p_model: float
+    fair_odds: float
+    odds_iddaa: float
+    ev: float
+    confidence_score: int
+    status: LegStatus = "PENDING"
+    settled_at_utc: datetime | None = None
+    ft_score: str | None = None
+    ht_score: str | None = None
+    settlement_note: str | None = None
+
+
+class CouponRecord(StrictModel):
+    coupon_id: str = Field(min_length=1)
+    round_id: int
+    slot: int
+    strategy: CouponStrategy
+    title: str = Field(min_length=1)
+    description: str = Field(min_length=1)
+    created_at_utc: datetime
+    settled_at_utc: datetime | None = None
+    status: CouponStatus = "PENDING"
+    stake_tl: float
+    initial_total_odds: float
+    effective_total_odds: float
+    combined_prob: float
+    potential_payout_tl: float
+    payout_tl: float = 0.0
+    net_profit_tl: float = 0.0
+    legs: list[CouponLeg] = Field(default_factory=list)
+
+
+class BankrollTransaction(StrictModel):
+    tx_id: str = Field(min_length=1)
+    timestamp_utc: datetime
+    kind: Literal["INIT", "STAKE", "PAYOUT_WIN", "REFUND_VOID", "SETTLE_LOSS"]
+    coupon_id: str | None = None
+    round_id: int | None = None
+    amount_tl: float
+    balance_after_tl: float
+    note: str = Field(min_length=1)
+
+
+class PublicBankroll(StrictModel):
+    schema_version: str = "1.0.0"
+    updated_at_utc: datetime
+    initial_bankroll_tl: float = 1000.0
+    available_balance_tl: float
+    reserved_in_open_coupons_tl: float
+    total_equity_tl: float
+    total_staked_tl: float
+    total_returned_tl: float
+    realized_pnl_tl: float
+    roi_pct: float
+    current_round_id: int
+    total_coupons_played: int
+    settled_coupons_count: int
+    won_coupons_count: int
+    lost_coupons_count: int
+    void_coupons_count: int
+    open_coupons_count: int
+    status_note: str | None = None
+    active_coupons: list[CouponRecord] = Field(default_factory=list)
+    settled_coupons: list[CouponRecord] = Field(default_factory=list)
+    transactions: list[BankrollTransaction] = Field(default_factory=list)

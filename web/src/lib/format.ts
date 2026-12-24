@@ -80,3 +80,14 @@ export function formatDayMonthYear(iso: string): string {
   const p = getTrParts(iso);
   return `${pad2(Number(p.day))}.${pad2(Number(p.month))}.${p.year}`;
 }
+
+export function formatTL(amount?: number | null, signed = false): string {
+  if (amount === null || amount === undefined || Number.isNaN(amount)) return '—';
+  const absFormatted = new Intl.NumberFormat('tr-TR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Math.abs(amount));
+  if (amount < 0) return `-${absFormatted} TL`;
+  if (signed && amount > 0) return `+${absFormatted} TL`;
+  return `${absFormatted} TL`;
+}

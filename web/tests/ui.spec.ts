@@ -78,8 +78,20 @@ for (const vp of VIEWPORTS) {
 
       await page.screenshot({ path: `test-results/${vp.name}-detail.png`, fullPage: false });
 
-      // 3. Navigate to Accuracy Log (#/dogruluk)
-      await page.getByRole('link', { name: 'Doğruluk Kaydı' }).click();
+      // 3. Navigate to Kasa & Kuponlar (#/kuponlar)
+      await page.getByRole('link', { name: /Kasa & Kuponlar/i }).click();
+      await expect(page).toHaveURL(/#\/kuponlar/);
+      await expect(page.getByTestId('bankroll-equity')).toContainText('TL');
+      const couponCards = await page.getByTestId('coupon-card').count();
+      expect(couponCards).toBe(5);
+      const overflowCoupons = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      expect(overflowCoupons).toBe(false);
+      await page.screenshot({ path: `test-results/${vp.name}-coupons.png`, fullPage: false });
+
+      // 4. Navigate to Accuracy Log (#/dogruluk)
+      await page.getByRole('link', { name: /Doğruluk/i }).click();
       await expect(page).toHaveURL(/#\/dogruluk/);
       await expect(page.getByRole('heading', { name: /Doğruluk kaydı/i })).toBeVisible();
 
