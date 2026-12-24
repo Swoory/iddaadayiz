@@ -13,6 +13,7 @@ web/dist/
 web/public/data/
 web/playwright-report/
 web/test-results/
+*.tsbuildinfo
 
 # Ephemeral raw HTTP cache (permanent active-season cache in data/cache/matches/ IS tracked)
 data/cache/iddaa_events/
