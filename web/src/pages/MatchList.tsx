@@ -1,7 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Filters, type DateFilter, type QuickFilter, type SortMode } from '../components/Filters';
-import { formatOdds, formatPct, formatShortDateTR, formatTimeTR, getTodayAndTomorrowTR, trCalendarDay } from '../lib/format';
+import {
+  formatOdds,
+  formatPct,
+  formatShortDateTR,
+  formatTimeTR,
+  getTodayAndTomorrowTR,
+  trCalendarDay,
+} from '../lib/format';
 import type { MatchPredictionRecord, PublicSnapshot } from '../lib/types';
 
 interface MatchListProps {
@@ -77,13 +84,16 @@ export function MatchList({ snapshot }: MatchListProps) {
         totalVisible={filtered.length}
       />
 
-      <main className="mx-auto max-w-5xl px-4 py-4">
+      <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
         {filtered.length === 0 ? (
-          <div className="border border-[#1e222a] bg-[#0d0f13] px-4 py-10 text-center text-sm text-[#9aa3b2]">
-            Seçili filtrelerle eşleşen maç bulunamadı.
+          <div className="rounded-lg border border-[rgba(237,239,244,0.09)] bg-[#101216] px-4 py-12 text-center text-sm text-[#a4aab6]">
+            Seçili filtrelerle eşleşen maç bulunamadı
           </div>
         ) : (
-          <div className="divide-y divide-[#1e222a] border border-[#1e222a] bg-[#0d0f13]" data-testid="match-list">
+          <div
+            className="divide-y divide-[rgba(237,239,244,0.09)] rounded-lg border border-[rgba(237,239,244,0.09)] bg-[#101216]"
+            data-testid="match-list"
+          >
             {filtered.map((m) => {
               const picks = getTopCorePicks(m);
               const isReady = m.status === 'READY' || m.status === 'PARTIAL';
@@ -94,44 +104,44 @@ export function MatchList({ snapshot }: MatchListProps) {
                   to={`/mac/${m.id}`}
                   data-testid="match-row"
                   data-status={m.status}
-                  className="block min-h-[64px] px-4 py-3.5 transition-colors hover:bg-[#12151b]"
+                  className="block min-h-[68px] px-4 py-4 hover:bg-[#16191f]"
                 >
-                  <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+                  <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#848e9f]">
-                        <span className="font-mono text-[#c5ccd8] tabular-nums">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#858c9b]">
+                        <span className="font-mono text-[#d4dbe6] tabular-nums">
                           {formatShortDateTR(m.kickoff_utc)} {formatTimeTR(m.kickoff_utc)}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span className="truncate">{m.league_name}</span>
+                        <span className="truncate text-[#a4aab6]">{m.league_name}</span>
                         {m.tier === 1 ? (
-                          <span className="border border-[#343c4d] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#d4dce8]">
+                          <span className="rounded border border-[rgba(237,239,244,0.18)] px-1.5 py-0.5 text-xs text-[#edeff4]">
                             Tier 1
                           </span>
                         ) : null}
                         {m.derby_label ? (
-                          <span className="border border-[#54462c] px-1.5 py-0.5 text-[10px] font-medium text-[#dfc088]">
+                          <span className="rounded border border-[#d4a45c]/40 px-1.5 py-0.5 text-xs text-[#e4c287]">
                             {m.derby_label}
                           </span>
                         ) : null}
                         {m.is_neutral_venue ? (
-                          <span className="border border-[#363d4a] px-1.5 py-0.5 text-[10px] text-[#b4bece]">
+                          <span className="rounded border border-[rgba(237,239,244,0.14)] px-1.5 py-0.5 text-xs text-[#a4aab6]">
                             Tarafsız saha
                           </span>
                         ) : null}
                         {m.sample_badge ? (
-                          <span className="border border-[#54462c] px-1.5 py-0.5 text-[10px] text-[#dfc088]">
+                          <span className="rounded border border-[#d4a45c]/40 px-1.5 py-0.5 text-xs text-[#e4c287]">
                             {m.sample_badge}
                           </span>
                         ) : null}
                       </div>
 
-                      <div className="mt-1 text-sm font-semibold text-[#f1f4f9] sm:text-base">
-                        {m.home_team} <span className="font-normal text-[#6c7586]">—</span> {m.away_team}
+                      <div className="mt-1 text-base font-medium text-[#edeff4]">
+                        {m.home_team} <span className="font-normal text-[#858c9b]">—</span> {m.away_team}
                       </div>
 
                       {!isReady ? (
-                        <p className="mt-1 text-xs text-[#6c7586]">
+                        <p className="mt-1 text-xs text-[#858c9b]">
                           {m.status_note || 'Yetersiz doğrulanmış veri — tahmin üretilmedi'}
                         </p>
                       ) : null}
@@ -142,19 +152,19 @@ export function MatchList({ snapshot }: MatchListProps) {
                         {picks.map((pk) => (
                           <div
                             key={`${pk.market_key}-${pk.line ?? ''}`}
-                            className="flex items-center gap-2 border border-[#1e222a] bg-[#0a0b0d] px-2.5 py-1.5 text-xs"
+                            className="flex flex-wrap items-center gap-2 rounded border border-[rgba(237,239,244,0.09)] bg-[#0b0c0f] px-3 py-2 text-xs"
                           >
-                            <span className="text-[#848e9f]">{pk.market_name}:</span>
-                            <span className="font-semibold text-[#f4f6fa]">{pk.primary_pick}</span>
-                            <span className="font-mono text-[#c5ccd8] tabular-nums">
+                            <span className="text-[#858c9b]">{pk.market_name}:</span>
+                            <span className="font-medium text-[#edeff4]">{pk.primary_pick}</span>
+                            <span className="font-mono text-[#d4dbe6] tabular-nums">
                               {formatPct(pk.primary_prob)}
                             </span>
                             {pk.odds_iddaa != null ? (
-                              <span className="font-mono text-[#848e9f] tabular-nums">
+                              <span className="font-mono text-[#a4aab6] tabular-nums">
                                 ({formatOdds(pk.odds_iddaa)})
                               </span>
                             ) : null}
-                            <span className="border-l border-[#1e222a] pl-2 font-mono text-[11px] text-[#9aa3b2] tabular-nums">
+                            <span className="border-l border-[rgba(237,239,244,0.09)] pl-2 font-mono text-xs text-[#a4aab6] tabular-nums">
                               G:{pk.confidence_score}
                             </span>
                           </div>

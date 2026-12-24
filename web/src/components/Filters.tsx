@@ -32,17 +32,17 @@ export function Filters({
   totalVisible,
 }: FiltersProps) {
   const btnCls = (active: boolean) =>
-    `inline-flex min-h-[44px] items-center justify-center border px-3 text-xs font-medium transition-colors ${
+    `inline-flex min-h-[44px] items-center justify-center rounded border px-3 text-xs font-medium ${
       active
-        ? 'border-[#556075] bg-[#171b22] text-[#f4f6fa]'
-        : 'border-[#1e222a] bg-[#0e1014] text-[#9aa3b2] hover:border-[#2d3340] hover:text-[#e6e9ef]'
+        ? 'border-[rgba(237,239,244,0.28)] bg-[#16191f] text-[#edeff4]'
+        : 'border-[rgba(237,239,244,0.09)] bg-[#101216] text-[#a4aab6] hover:border-[rgba(237,239,244,0.18)] hover:text-[#edeff4]'
     }`;
 
   return (
-    <section className="border-b border-[#1e222a] bg-[#0c0e11] py-3" aria-label="Filtreler">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4">
+    <section className="border-b border-[rgba(237,239,244,0.09)] bg-[#0b0c0f] py-4" aria-label="Filtreler">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Tarih filtresi">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tarih filtresi">
             <button type="button" className={btnCls(dateFilter === 'today')} onClick={() => onDateFilter('today')}>
               Bugün
             </button>
@@ -54,7 +54,7 @@ export function Filters({
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Hızlı filtre">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Hızlı filtre">
             <button type="button" className={btnCls(quickFilter === 'all')} onClick={() => onQuickFilter('all')}>
               Tümü
             </button>
@@ -72,13 +72,13 @@ export function Filters({
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
           <label className="sm:col-span-5">
-            <span className="sr-only">Takım ara</span>
+            <span className="sr-only">Takım veya lig ara</span>
             <input
               type="search"
               value={search}
               onChange={(e) => onSearch(e.target.value)}
-              placeholder="Takım veya lig ara..."
-              className="min-h-[44px] w-full border border-[#1e222a] bg-[#0a0b0d] px-3 text-sm text-[#e6e9ef] placeholder:text-[#6c7586] focus:border-[#556075] focus:outline-none"
+              placeholder="Takım veya lig ara"
+              className="min-h-[44px] w-full rounded border border-[rgba(237,239,244,0.09)] bg-[#101216] px-3 text-sm text-[#edeff4] placeholder:text-[#858c9b] focus:border-[rgba(237,239,244,0.28)]"
             />
           </label>
 
@@ -87,9 +87,9 @@ export function Filters({
             <select
               value={leagueFilter}
               onChange={(e) => onLeagueFilter(e.target.value)}
-              className="min-h-[44px] w-full border border-[#1e222a] bg-[#0a0b0d] px-3 text-sm text-[#e6e9ef] focus:border-[#556075] focus:outline-none"
+              className="min-h-[44px] w-full rounded border border-[rgba(237,239,244,0.09)] bg-[#101216] px-3 text-sm text-[#edeff4] focus:border-[rgba(237,239,244,0.28)]"
             >
-              <option value="ALL">Tüm Ligler ({leagues.length})</option>
+              <option value="ALL">Tüm ligler ({leagues.length})</option>
               {leagues.map((lg) => (
                 <option key={lg} value={lg}>
                   {lg}
@@ -98,7 +98,7 @@ export function Filters({
             </select>
           </label>
 
-          <div className="flex items-center gap-1.5 sm:col-span-3" role="group" aria-label="Sıralama">
+          <div className="flex items-center gap-2 sm:col-span-3" role="group" aria-label="Sıralama">
             <button
               type="button"
               className={`${btnCls(sortMode === 'time')} flex-1`}
@@ -116,7 +116,7 @@ export function Filters({
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-[#6c7586] tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#858c9b] tabular-nums">
           <span>{totalVisible} maç listeleniyor</span>
           <span>Sıralama: {sortMode === 'confidence' ? 'Çekirdek market güveni' : 'Başlama saati (TR)'}</span>
         </div>

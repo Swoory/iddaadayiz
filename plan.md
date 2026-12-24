@@ -405,8 +405,8 @@ Bir çalıştırmanın yeni `snapshot.json` ve `accuracy.json` yayınlayabilmesi
 - **Kabul Kriteri:** Sıfır console hatası, sıfır sahte/hardcoded veri, gerçek `snapshot.json`, `accuracy.json`, `status.json` ile uçtan uca render ve sayfa yenilemede 0 adet 404.
 
 ### Faz 5 — `heydamir/unslop` Tasarım Rafine Etme
-- [ ] `.agents/skills/unslop/` kurulumu → audit → Bölüm 10.2'deki 5 satırlık koyu terminal yönü → 9 sıralı tur (`Spacing → Motion`).
-- [ ] Playwright ile `390×844` (Android) ve `1440×900` (Masaüstü) görsel doğrulama.
+- [x] `.agents/skills/unslop/` kurulumu → audit → Bölüm 10.2'deki 5 satırlık koyu terminal yönü → 9 sıralı tur (`Spacing → Motion`).
+- [x] Playwright ile `390×844` (Android) ve `1440×900` (Masaüstü) görsel doğrulama.
 - **Kabul Kriteri:** Kontrast, `tabular-nums` hizalaması, taşma/kırılma ve `≥ 44px` dokunma alanı kusursuz; mor/neon/AI slop izi yok.
 
 ### Faz 6 — GitHub Actions Otomasyonu & GitHub Pages Canlı Yayın

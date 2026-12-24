@@ -2,18 +2,19 @@
 
 :root {
   color-scheme: dark;
-  --bg-canvas: #0a0b0d;
+  --bg-canvas: #0b0c0f;
   --bg-surface: #101216;
-  --bg-elevated: #14171d;
-  --border-hairline: #1e222a;
-  --border-strong: #2d3340;
-  --text-primary: #e6e9ef;
-  --text-secondary: #9aa3b2;
-  --text-muted: #6c7586;
-  --accent-neutral: #c8d2e0;
-  --positive: #74b88d;
-  --warning: #d4a45c;
-  --danger: #d97373;
+  --bg-raised: #16191f;
+  --border-hairline: rgba(237, 239, 244, 0.09);
+  --border-strong: rgba(237, 239, 244, 0.22);
+  --text-primary: #edeff4;
+  --text-secondary: #a4aab6;
+  --text-muted: #858c9b;
+  --accent-neutral: #d4dbe6;
+  --sem-positive: #4cc38a;
+  --sem-warning: #d4a45c;
+  --sem-negative: #e5484d;
+  --ease-terminal: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * {
@@ -27,7 +28,25 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
   overflow-x: clip;
+}
+
+button,
+a,
+input,
+select {
+  transition-property: color, background-color, border-color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-terminal);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 1px solid var(--accent-neutral);
+  outline-offset: 2px;
 }
 
 .tabular-nums {

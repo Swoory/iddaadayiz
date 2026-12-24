@@ -12,16 +12,16 @@ export function MarketRow({ market }: MarketRowProps) {
 
   if (market.status !== 'PREDICTED') {
     return (
-      <div className="border-b border-[#1e222a] py-3 last:border-b-0">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0">
+      <div className="border-b border-[rgba(237,239,244,0.09)] py-4 last:border-b-0">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-medium text-[#c5ccd8]">{market.market_name}</span>
-              <span className="border border-[#262b35] px-1.5 py-0.5 text-[11px] text-[#848e9f]">
+              <span className="text-sm font-medium text-[#edeff4]">{market.market_name}</span>
+              <span className="rounded border border-[rgba(237,239,244,0.12)] px-2 py-0.5 text-xs text-[#858c9b]">
                 {market.status === 'UNMAPPED' ? 'Modellenmedi' : 'Kilitli'}
               </span>
             </div>
-            <p className="mt-1 text-xs text-[#6c7586]">
+            <p className="mt-1 text-xs text-[#858c9b]">
               {market.lock_reason || 'Bu market için doğrulanmış veri yok — tahmin üretilmedi'}
             </p>
           </div>
@@ -30,22 +30,22 @@ export function MarketRow({ market }: MarketRowProps) {
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="inline-flex min-h-[44px] items-center border border-[#1e222a] px-3 text-xs text-[#9aa3b2] hover:border-[#2d3340] hover:text-[#e6e9ef]"
+              className="inline-flex min-h-[44px] items-center rounded border border-[rgba(237,239,244,0.09)] bg-[#0b0c0f] px-3 text-xs font-medium text-[#a4aab6] hover:border-[rgba(237,239,244,0.22)] hover:text-[#edeff4]"
             >
-              {expanded ? 'Oranları Gizle' : `Oranlar (${outcomes.length})`}
+              {expanded ? 'Oranları gizle' : `Oranlar (${outcomes.length})`}
             </button>
           ) : null}
         </div>
 
         {expanded && outcomes.length > 0 ? (
-          <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
             {outcomes.map((o) => (
               <div
                 key={o.name}
-                className="flex items-center justify-between border border-[#1e222a] bg-[#0c0e11] px-2.5 py-1.5 text-xs"
+                className="flex items-center justify-between rounded border border-[rgba(237,239,244,0.09)] bg-[#0b0c0f] px-3 py-2 text-xs"
               >
-                <span className="truncate text-[#9aa3b2]">{o.name}</span>
-                <span className="ml-2 font-mono text-[#e6e9ef] tabular-nums">
+                <span className="truncate text-[#a4aab6]">{o.name}</span>
+                <span className="ml-2 font-mono text-[#edeff4] tabular-nums">
                   {o.is_tradable === false || o.odds_iddaa == null ? 'Kapalı' : formatOdds(o.odds_iddaa)}
                 </span>
               </div>
@@ -56,79 +56,79 @@ export function MarketRow({ market }: MarketRowProps) {
     );
   }
 
-  const confColor =
+  const confTone =
     market.confidence_label === 'Yüksek'
-      ? 'border-[#395544] text-[#95cea9]'
+      ? 'border-[#4cc38a]/40 text-[#7fd4ab]'
       : market.confidence_label === 'Orta'
-        ? 'border-[#54462c] text-[#dfc088]'
-        : 'border-[#333845] text-[#9aa3b2]';
+        ? 'border-[#d4a45c]/40 text-[#e4c287]'
+        : 'border-[rgba(237,239,244,0.14)] text-[#a4aab6]';
 
-  const evColor =
+  const evTone =
     market.ev !== null && market.ev !== undefined
       ? market.ev >= 0.03
-        ? 'text-[#89c49d]'
+        ? 'text-[#7fd4ab]'
         : market.ev <= -0.08
-          ? 'text-[#d98c8c]'
-          : 'text-[#c5ccd8]'
-      : 'text-[#6c7586]';
+          ? 'text-[#ee8d90]'
+          : 'text-[#edeff4]'
+      : 'text-[#858c9b]';
 
   return (
-    <div className="border-b border-[#1e222a] py-3.5 last:border-b-0">
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+    <div className="border-b border-[rgba(237,239,244,0.09)] py-4 last:border-b-0">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium text-[#e6e9ef]">{market.market_name}</span>
+            <span className="text-sm font-medium text-[#edeff4]">{market.market_name}</span>
             {market.is_core_market ? (
-              <span className="border border-[#2d3340] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[#9aa3b2]">
+              <span className="rounded border border-[rgba(237,239,244,0.16)] px-2 py-0.5 text-xs text-[#a4aab6]">
                 Çekirdek
               </span>
             ) : null}
-            <span className={`border px-1.5 py-0.5 text-[11px] tabular-nums ${confColor}`}>
-              {market.confidence_label} ({market.confidence_score})
+            <span className={`rounded border px-2 py-0.5 text-xs tabular-nums ${confTone}`}>
+              {market.confidence_label} · {market.confidence_score}
             </span>
             {market.divergence_note ? (
-              <span className="border border-[#4c3e26] px-1.5 py-0.5 text-[11px] text-[#d4a45c]">
+              <span className="rounded border border-[#d4a45c]/40 px-2 py-0.5 text-xs text-[#e4c287]">
                 {market.divergence_note}
               </span>
             ) : null}
           </div>
 
           {market.rationale ? (
-            <p className="mt-1 text-xs text-[#848e9f]">{market.rationale}</p>
+            <p className="mt-1 text-xs text-[#858c9b]">{market.rationale}</p>
           ) : null}
 
           {market.value_note ? (
-            <p className="mt-1 text-xs font-medium text-[#89c49d] tabular-nums">{market.value_note}</p>
+            <p className="mt-1 text-xs font-medium text-[#7fd4ab] tabular-nums">{market.value_note}</p>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 md:justify-end">
-          <div className="grid grid-cols-5 gap-2 border border-[#1e222a] bg-[#0c0e11] px-3 py-2 text-right">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:justify-end">
+          <div className="grid grid-cols-5 gap-2 rounded border border-[rgba(237,239,244,0.09)] bg-[#0b0c0f] px-3 py-2 text-right">
             <div className="text-left">
-              <div className="text-[10px] uppercase tracking-wider text-[#6c7586]">Seçim</div>
-              <div className="mt-0.5 text-xs font-semibold text-[#f4f6fa]">{market.primary_pick}</div>
+              <div className="text-xs text-[#858c9b]">Seçim</div>
+              <div className="mt-0.5 truncate text-xs font-medium text-[#edeff4]">{market.primary_pick}</div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-[#6c7586]">Olasılık</div>
-              <div className="mt-0.5 font-mono text-xs text-[#e6e9ef] tabular-nums">
+              <div className="text-xs text-[#858c9b]">Olasılık</div>
+              <div className="mt-0.5 font-mono text-xs text-[#edeff4] tabular-nums">
                 {formatPct(market.primary_prob)}
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-[#6c7586]">Adil</div>
-              <div className="mt-0.5 font-mono text-xs text-[#9aa3b2] tabular-nums">
+              <div className="text-xs text-[#858c9b]">Adil</div>
+              <div className="mt-0.5 font-mono text-xs text-[#a4aab6] tabular-nums">
                 {formatOdds(market.fair_odds)}
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-[#6c7586]">İddaa</div>
-              <div className="mt-0.5 font-mono text-xs text-[#e6e9ef] tabular-nums">
+              <div className="text-xs text-[#858c9b]">İddaa</div>
+              <div className="mt-0.5 font-mono text-xs text-[#edeff4] tabular-nums">
                 {market.odds_iddaa != null ? formatOdds(market.odds_iddaa) : 'Kapalı'}
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-[#6c7586]">EV</div>
-              <div className={`mt-0.5 font-mono text-xs tabular-nums ${evColor}`}>
+              <div className="text-xs text-[#858c9b]">EV</div>
+              <div className={`mt-0.5 font-mono text-xs tabular-nums ${evTone}`}>
                 {formatEv(market.ev)}
               </div>
             </div>
@@ -138,7 +138,7 @@ export function MarketRow({ market }: MarketRowProps) {
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="inline-flex min-h-[44px] items-center border border-[#1e222a] px-3 text-xs text-[#9aa3b2] hover:border-[#2d3340] hover:text-[#e6e9ef]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded border border-[rgba(237,239,244,0.09)] bg-[#0b0c0f] px-3 text-xs font-medium text-[#a4aab6] hover:border-[rgba(237,239,244,0.22)] hover:text-[#edeff4]"
             >
               {expanded ? 'Kapat' : `Tümü (${outcomes.length})`}
             </button>
@@ -147,15 +147,15 @@ export function MarketRow({ market }: MarketRowProps) {
       </div>
 
       {expanded && outcomes.length > 0 ? (
-        <div className="mt-3 overflow-x-auto border border-[#1e222a] bg-[#0c0e11]">
+        <div className="mt-3 overflow-x-auto rounded border border-[rgba(237,239,244,0.09)] bg-[#0b0c0f]">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#1e222a] text-[11px] text-[#6c7586]">
+              <tr className="border-b border-[rgba(237,239,244,0.09)] text-xs text-[#858c9b]">
                 <th className="px-3 py-2 font-medium">Seçenek</th>
                 <th className="px-3 py-2 text-right font-medium">Model %</th>
-                <th className="px-3 py-2 text-right font-medium">Adil Oran</th>
-                <th className="px-3 py-2 text-right font-medium">İddaa Oran</th>
-                <th className="px-3 py-2 text-right font-medium">EV Farkı</th>
+                <th className="px-3 py-2 text-right font-medium">Adil oran</th>
+                <th className="px-3 py-2 text-right font-medium">İddaa oranı</th>
+                <th className="px-3 py-2 text-right font-medium">EV farkı</th>
               </tr>
             </thead>
             <tbody>
@@ -164,24 +164,22 @@ export function MarketRow({ market }: MarketRowProps) {
                 return (
                   <tr
                     key={o.name}
-                    className={`border-b border-[#181b22] last:border-b-0 ${isPrimary ? 'bg-[#12161d]' : ''}`}
+                    className={`border-b border-[rgba(237,239,244,0.06)] last:border-b-0 ${isPrimary ? 'bg-[#16191f]' : ''}`}
                   >
-                    <td className="px-3 py-2 font-medium text-[#e6e9ef]">
+                    <td className="px-3 py-2 font-medium text-[#edeff4]">
                       {o.name}
-                      {isPrimary ? (
-                        <span className="ml-2 text-[10px] uppercase tracking-wider text-[#9aa3b2]">Ana</span>
-                      ) : null}
+                      {isPrimary ? <span className="ml-2 text-xs font-normal text-[#a4aab6]">Ana seçim</span> : null}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-[#e6e9ef] tabular-nums">
+                    <td className="px-3 py-2 text-right font-mono text-[#edeff4] tabular-nums">
                       {formatPct(o.p_model)}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-[#9aa3b2] tabular-nums">
+                    <td className="px-3 py-2 text-right font-mono text-[#a4aab6] tabular-nums">
                       {formatOdds(o.fair_odds)}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-[#e6e9ef] tabular-nums">
+                    <td className="px-3 py-2 text-right font-mono text-[#edeff4] tabular-nums">
                       {o.is_tradable === false || o.odds_iddaa == null ? 'Oran kapalı' : formatOdds(o.odds_iddaa)}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-[#c5ccd8] tabular-nums">
+                    <td className="px-3 py-2 text-right font-mono text-[#a4aab6] tabular-nums">
                       {formatEv(o.ev)}
                     </td>
                   </tr>
