@@ -1,0 +1,242 @@
+{
+  "generated_at_utc": "2026-12-24T14:17:01.848113+00:00",
+  "active_season": "2026-27",
+  "iddaa": {
+    "events_endpoint": {
+      "url": "https://sportsbookv2.iddaa.com/sportsbook/events?st=1&type=0&version=0",
+      "http_status": 200,
+      "sha256": "9509f03e42278231333c70b50bb7c6c30f5c01ec676c1d5ea290bb59bb6d874c",
+      "soccer_event_count": 343
+    },
+    "competitions_endpoint": {
+      "url": "https://sportsbookv2.iddaa.com/sportsbook/competitions",
+      "http_status": 200,
+      "sha256": "19da296af4ba7ff0bc56103cbbc5a741b5ace51de24d62e9dc48129231484753",
+      "soccer_competition_count": 115
+    },
+    "market_config_endpoint": {
+      "url": "https://sportsbookv2.iddaa.com/sportsbook/get_market_config",
+      "http_status": 200,
+      "sha256": "dc2094df1ddcd0cca88293a6878b32d96f2618a379d2ae066bd3bb7ff5f72c09",
+      "market_definition_count": 835
+    },
+    "sample_event_detail": {
+      "event_id": 3407303,
+      "home": "Aston Villa",
+      "away": "Leeds United",
+      "kickoff_epoch": 1798288200,
+      "http_status": 200,
+      "sha256": "0660d14da27d2a7a92da78e53c1cb428326c7045af17793ca5ec3aa85398f9a6",
+      "open_markets_count": 87,
+      "sample_market_keys": [
+        "2_7",
+        "2_84",
+        "2_603",
+        "2_727",
+        "2_603",
+        "2_861",
+        "2_60",
+        "2_862",
+        "2_700",
+        "2_7"
+      ]
+    }
+  },
+  "espn_tier1": [
+    {
+      "slug": "tur.1",
+      "label": "Türkiye Süper Lig",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 Turkish Super Lig",
+      "team_count": 18,
+      "sha256": "a8fefd08665b1a4e80184eaf78eb56a5ab0bfcbef39d6e775b25cb5d01306445"
+    },
+    {
+      "slug": "eng.1",
+      "label": "İngiltere Premier Lig",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 English Premier League",
+      "team_count": 20,
+      "sha256": "38e84a3922cac17b2f1f612e2af06503189439be25879613ce66ed7cf1800bdc"
+    },
+    {
+      "slug": "esp.1",
+      "label": "İspanya La Liga",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 Spanish LALIGA",
+      "team_count": 20,
+      "sha256": "40eded1614d8e3cf8f0d44de7a3d445c117407665d4c59ee5c3f425a8c700c13"
+    },
+    {
+      "slug": "ita.1",
+      "label": "İtalya Serie A",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 Italian Serie A",
+      "team_count": 20,
+      "sha256": "a174fd819262c4830c23a1c399d0397c9ef98d9f6fcfd277aab15d98a263d86f"
+    },
+    {
+      "slug": "ger.1",
+      "label": "Almanya Bundesliga",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 German Bundesliga",
+      "team_count": 18,
+      "sha256": "49973e6ad249eb9d6f2560809ed7cd8abd46bcd16dad83e6acb6cb399292ec03"
+    },
+    {
+      "slug": "fra.1",
+      "label": "Fransa Ligue 1",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 French Ligue 1",
+      "team_count": 18,
+      "sha256": "690e3bd35964e1c0a3460bf1f96c8718e0a8e4033dcf6a8d6950de70b2ab2298"
+    },
+    {
+      "slug": "ned.1",
+      "label": "Hollanda Eredivisie",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 Dutch Eredivisie",
+      "team_count": 18,
+      "sha256": "0a56527a08a1026e5102748c26d706ca56869a682e541719c795a4e6f875d90d"
+    },
+    {
+      "slug": "por.1",
+      "label": "Portekiz Premier Lig",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 Portuguese Primeira Liga",
+      "team_count": 18,
+      "sha256": "bc3cd115e0af017f3ef56c514c697032d5cec0ab63f7e652e35d90db1ce40ae0"
+    },
+    {
+      "slug": "uefa.champions",
+      "label": "UEFA Şampiyonlar Ligi",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 UEFA Champions League",
+      "team_count": 36,
+      "sha256": "133c33f0d727250c24ad931117b9a0ef21247cb220ef1ad8803d7f9330514637"
+    },
+    {
+      "slug": "uefa.europa",
+      "label": "UEFA Avrupa Ligi",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 UEFA Europa League",
+      "team_count": 36,
+      "sha256": "75c034c6ddd8367effaa707443e2f20680498cb7909aeb15caa72d3d3f2ac8a7"
+    },
+    {
+      "slug": "uefa.europa.conf",
+      "label": "UEFA Avrupa Konferans Ligi",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 UEFA Conference League",
+      "team_count": 36,
+      "sha256": "aa074889aeb83083d2fbf08427d3b217eafd2ea0da2c9df37da3e32d46b5b396"
+    },
+    {
+      "slug": "uefa.nations",
+      "label": "UEFA Uluslar Ligi",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026-27 UEFA Nations League",
+      "team_count": 54,
+      "sha256": "b275f94fe99eb89bd5777786de38115cb8c2b45e8a1311a0e1b049fb4a3fe902"
+    },
+    {
+      "slug": "fifa.world",
+      "label": "FIFA Dünya Kupası",
+      "http_status": 200,
+      "teams_http_status": 200,
+      "season_display": "2026 FIFA World Cup",
+      "team_count": 48,
+      "sha256": "4fa53ffbf91f2f50904ea968a9ac88e4e8b434600e928a996be81e10bc33eca9"
+    }
+  ],
+  "betradar_complementary": {
+    "event_id": 3407303,
+    "match_card": {
+      "http_status": 200,
+      "sha256": "971619de6e13acb8b6e726acee1842c42cf6da32465a34de2a8f0c1e8f479157",
+      "is_success": true,
+      "has_neutral_flag_inv": true,
+      "src": "BetRadar"
+    },
+    "card_corners": {
+      "http_status": 200,
+      "sha256": "c0425703660a1395eb8f726ea6fb01cd7fb644bf2fcda81052a1d7aea2ba213f",
+      "is_success": true,
+      "home_recent_count": 6,
+      "away_recent_count": 6
+    },
+    "lineup": {
+      "http_status": 200,
+      "sha256": "4f56614d71d762c92f93ef1aabe4e423c79d989ed009d58247f3f2ca6c34cb56",
+      "is_success": true,
+      "has_manager": true
+    }
+  },
+  "quota_budget": {
+    "paid_api_keys_required": 0,
+    "cost_usd_per_month": 0.0,
+    "daily_runs": 3,
+    "run_08_00_tr_estimated_requests": {
+      "iddaa_bulletin_and_config": 3,
+      "iddaa_event_details_changed_v": "~40-150 (cached by event version v)",
+      "espn_yesterday_results_and_boxscores": "~15-45 (completed matches cached permanently in data/cache/)",
+      "betradar_48h_lineup_and_corners": "~30-80 (priority: 48h Tier 1 -> 48h Tier 2)"
+    },
+    "run_14_00_and_18_30_tr_estimated_requests": {
+      "iddaa_bulletin": 1,
+      "iddaa_event_details_delta": "~10-40 (only changed v within 48h)",
+      "betradar_lineup_delta": "~10-30 (official XI / missing players for upcoming 48h)"
+    },
+    "fits_daily_budget": true
+  },
+  "adapter_decision": {
+    "primary_bulletin": "sportsbookv2.iddaa.com (pre-match soccer events, competitions, market_config, event details)",
+    "independent_stats_and_bootstrap": "site.api.espn.com (2026-27 active season full archive, Tier 1 + major Tier 2, box-scores, neutralSite, 90-min linescores)",
+    "complementary_context": "statisticsv2.iddaa.com (BetRadar official match-card inv, recent-matches 90m rs, card-corners, past-match-detail 1H corners & red-card minutes, lineups/managers, Turkish Cup ci=1983)",
+    "closed_side_odd_rule": "iddaa odd==1.0 with tradable sibling odd>1.0 is parsed as closed/non-bettable (odds_iddaa=None, is_tradable=False); any tradable odd<=1.0 fails Gate 2."
+  },
+  "espn_boxscore_sample": {
+    "event_id": "401888326",
+    "http_status": 200,
+    "sha256": "83302637d9770650ad22afbc2117ce2bca54d97a678f906b04063f88bd3ce942",
+    "available_boxscore_fields": [
+      "foulsCommitted",
+      "yellowCards",
+      "redCards",
+      "offsides",
+      "wonCorners",
+      "saves",
+      "possessionPct",
+      "totalShots",
+      "shotsOnTarget",
+      "shotPct",
+      "penaltyKickGoals",
+      "penaltyKickShots",
+      "accuratePasses",
+      "totalPasses",
+      "passPct",
+      "crossPct",
+      "longballPct",
+      "blockedShots",
+      "effectiveTackles",
+      "totalTackles",
+      "tacklePct",
+      "effectiveClearance",
+      "totalClearance"
+    ],
+    "rosters_present": true,
+    "key_events_count": 18
+  }
+}
