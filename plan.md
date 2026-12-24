@@ -399,9 +399,9 @@ Bir çalıştırmanın yeni `snapshot.json` ve `accuracy.json` yayınlayabilmesi
 - **Kabul Kriteri:** Tüm korelasyonlu market olasılıkları `±0.001` içinde tutarlı; Tier 1'de türetilebilir hiçbir market boş değil; oyuncu/özel marketler uydurulmadan kilitli.
 
 ### Faz 4 — Frontend İskeleti (`web/`) & PWA
-- [ ] React + Vite + TypeScript + Tailwind + `HashRouter` + dinamik GitHub Pages `base` + `vite-plugin-pwa` + `noindex`.
-- [ ] 3 ekran: `MatchList`, `MatchDetail`, `AccuracyLog` + Bölüm 10.1'deki filtreler + `status.json` ve 14 saat istemci bayatlık şeridi.
-- [ ] Offline son snapshot önbelleği.
+- [x] React + Vite + TypeScript + Tailwind + `HashRouter` + dinamik GitHub Pages `base` + `vite-plugin-pwa` + `noindex`.
+- [x] 3 ekran: `MatchList`, `MatchDetail`, `AccuracyLog` + Bölüm 10.1'deki filtreler + `status.json` ve 14 saat istemci bayatlık şeridi.
+- [x] Offline son snapshot önbelleği.
 - **Kabul Kriteri:** Sıfır console hatası, sıfır sahte/hardcoded veri, gerçek `snapshot.json`, `accuracy.json`, `status.json` ile uçtan uca render ve sayfa yenilemede 0 adet 404.
 
 ### Faz 5 — `heydamir/unslop` Tasarım Rafine Etme
