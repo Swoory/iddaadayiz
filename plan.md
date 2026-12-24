@@ -381,9 +381,9 @@ Bir çalıştırmanın yeni `snapshot.json` ve `accuracy.json` yayınlayabilmesi
 - **Kabul Kriteri:** Gerçek, sıfır sahte verili örnek JSON çıktıları ve yazılı adaptör + bootstrap kararı olmadan Faz 1'e geçilmez.
 
 ### Faz 1 — Çekirdek Veri Katmanı, Tier 1 Ön Eşleştirme & Doğrulama Kapıları
-- [ ] `pydantic` şemaları, `iddaa` adaptörü, `StatsProvider` adaptörleri, `bootstrap` komutu (aktif sezon), `data/cache/` kalıcı önbellek, `status.json` ve `audit` (30 gün temizlikli).
-- [ ] `entity_matcher.py` + **aktif sezondaki tüm Tier 1 takımlarının %100 ön eşleştirildiği** `team_aliases.json` + `tier1_leagues.json` + `unmatched.json` karantina sistemi.
-- [ ] `pytest` golden test seti ve fail-closed doğrulama kapıları (Bölüm 12).
+- [x] `pydantic` şemaları, `iddaa` adaptörü, `StatsProvider` adaptörleri, `bootstrap` komutu (aktif sezon), `data/cache/` kalıcı önbellek, `status.json` ve `audit` (30 gün temizlikli).
+- [x] `entity_matcher.py` + **aktif sezondaki tüm Tier 1 takımlarının %100 ön eşleştirildiği** `team_aliases.json` + `tier1_leagues.json` + `unmatched.json` karantina sistemi.
+- [x] `pytest` golden test seti ve fail-closed doğrulama kapıları (Bölüm 12).
 - **Kabul Kriteri:** Tier 1 maçlarının %100'ü eksiksiz provenance ile eşleşir veya belirsizse karantinaya alınır; bozuk test enjeksiyonunda `snapshot.json` korunup `status.json` `"failed"` yazar.
 
 ### Faz 2 — Takım Güçleri, Son 5 Maç, 90 dk / Tarafsız Saha, Derbi & Bağlam Motoru

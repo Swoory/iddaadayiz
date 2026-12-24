@@ -1,0 +1,7700 @@
+{
+  "active_season": "2026-27",
+  "updated_at_utc": "2026-12-24T14:24:00.197818+00:00",
+  "team_count": 519,
+  "teams": [
+    {
+      "canonical_id": "int_anderlecht_441",
+      "display_name": "Anderlecht",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "441",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league",
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Anderlecht"
+      ]
+    },
+    {
+      "canonical_id": "be_antwerp_17544",
+      "display_name": "Antwerp",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "17544",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Antwerp"
+      ]
+    },
+    {
+      "canonical_id": "be_cercle_brugge_ksv_3610",
+      "display_name": "Cercle Brugge KSV",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "3610",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Cercle Brugge KSV",
+        "Cercle Brugge"
+      ]
+    },
+    {
+      "canonical_id": "int_club_brugge_570",
+      "display_name": "Club Brugge",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "570",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_champions_league",
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Club Brugge",
+        "C.Brugge"
+      ]
+    },
+    {
+      "canonical_id": "int_kaa_gent_3611",
+      "display_name": "KAA Gent",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "3611",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league",
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "KAA Gent"
+      ]
+    },
+    {
+      "canonical_id": "be_kv_kortrijk_5786",
+      "display_name": "KV Kortrijk",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "5786",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "KV Kortrijk"
+      ]
+    },
+    {
+      "canonical_id": "be_kv_mechelen_7879",
+      "display_name": "KV Mechelen",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "7879",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "KV Mechelen"
+      ]
+    },
+    {
+      "canonical_id": "be_kvc_westerlo_606",
+      "display_name": "KVC Westerlo",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "606",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "KVC Westerlo",
+        "Westerlo"
+      ]
+    },
+    {
+      "canonical_id": "be_lommel_sk_22269",
+      "display_name": "Lommel SK",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "22269",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Lommel SK"
+      ]
+    },
+    {
+      "canonical_id": "be_oh_leuven_5579",
+      "display_name": "OH Leuven",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "5579",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "OH Leuven",
+        "Oud-Heverlee Leuven"
+      ]
+    },
+    {
+      "canonical_id": "be_raal_la_louviere_131235",
+      "display_name": "RAAL La Louvière",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "131235",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "RAAL La Louvière",
+        "La Louvière"
+      ]
+    },
+    {
+      "canonical_id": "be_racing_genk_938",
+      "display_name": "Racing Genk",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "938",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Racing Genk",
+        "Genk"
+      ]
+    },
+    {
+      "canonical_id": "be_royal_charleroi_sc_3616",
+      "display_name": "Royal Charleroi SC",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "3616",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Royal Charleroi SC",
+        "Royal Charleroi"
+      ]
+    },
+    {
+      "canonical_id": "int_sint_truidense_936",
+      "display_name": "Sint-Truidense",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "936",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league",
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Sint-Truidense"
+      ]
+    },
+    {
+      "canonical_id": "be_standard_liege_559",
+      "display_name": "Standard Liege",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "559",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Standard Liege"
+      ]
+    },
+    {
+      "canonical_id": "int_union_st_gilloise_5807",
+      "display_name": "Union St.-Gilloise",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "5807",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league",
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Union St.-Gilloise",
+        "Union SG"
+      ]
+    },
+    {
+      "canonical_id": "be_waasland_beveren_13450",
+      "display_name": "Waasland-Beveren",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "13450",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Waasland-Beveren"
+      ]
+    },
+    {
+      "canonical_id": "be_zulte_waregem_4691",
+      "display_name": "Zulte-Waregem",
+      "country": "BE",
+      "category": "SENIOR_MEN",
+      "espn_id": "4691",
+      "betradar_id": null,
+      "league_keys": [
+        "bel_pro_league"
+      ],
+      "aliases": [
+        "Zulte-Waregem"
+      ]
+    },
+    {
+      "canonical_id": "de_1_fc_heidenheim_1846_6418",
+      "display_name": "1. FC Heidenheim 1846",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "6418",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "1. FC Heidenheim 1846",
+        "Heidenheim"
+      ]
+    },
+    {
+      "canonical_id": "de_1_fc_magdeburg_10382",
+      "display_name": "1. FC Magdeburg",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "10382",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "1. FC Magdeburg",
+        "Magdeburg"
+      ]
+    },
+    {
+      "canonical_id": "de_1_fc_nurnberg_269",
+      "display_name": "1. FC Nürnberg",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "269",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "1. FC Nürnberg"
+      ]
+    },
+    {
+      "canonical_id": "de_1_fc_union_berlin_598",
+      "display_name": "1. FC Union Berlin",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "598",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "1. FC Union Berlin",
+        "Union Berlin"
+      ]
+    },
+    {
+      "canonical_id": "de_arminia_bielefeld_2506",
+      "display_name": "Arminia Bielefeld",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "2506",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "Arminia Bielefeld",
+        "Bielefeld"
+      ]
+    },
+    {
+      "canonical_id": "de_bayer_leverkusen_131",
+      "display_name": "Bayer Leverkusen",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "131",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Bayer Leverkusen",
+        "Leverkusen",
+        "B.Leverkusen"
+      ]
+    },
+    {
+      "canonical_id": "de_bayern_munich_132",
+      "display_name": "Bayern Munich",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "132",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Bayern Munich",
+        "Bayern",
+        "Bayern Münih",
+        "B.Münih"
+      ]
+    },
+    {
+      "canonical_id": "de_borussia_dortmund_124",
+      "display_name": "Borussia Dortmund",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "124",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Borussia Dortmund",
+        "Dortmund",
+        "B.Dortmund"
+      ]
+    },
+    {
+      "canonical_id": "de_borussia_monchengladbach_268",
+      "display_name": "Borussia Mönchengladbach",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "268",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "Borussia Mönchengladbach",
+        "Gladbach",
+        "M'gladbach",
+        "Mönchengladbach",
+        "B.Mönchengladbach"
+      ]
+    },
+    {
+      "canonical_id": "de_dynamo_dresden_7017",
+      "display_name": "Dynamo Dresden",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "7017",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "Dynamo Dresden",
+        "D Dresden"
+      ]
+    },
+    {
+      "canonical_id": "de_eintracht_frankfurt_125",
+      "display_name": "Eintracht Frankfurt",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "125",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "Eintracht Frankfurt",
+        "Frankfurt",
+        "E.Frankfurt"
+      ]
+    },
+    {
+      "canonical_id": "de_energie_cottbus_123",
+      "display_name": "Energie Cottbus",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "123",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "Energie Cottbus",
+        "Cottbus"
+      ]
+    },
+    {
+      "canonical_id": "de_fc_augsburg_3841",
+      "display_name": "FC Augsburg",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "3841",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "FC Augsburg",
+        "Augsburg"
+      ]
+    },
+    {
+      "canonical_id": "de_fc_cologne_122",
+      "display_name": "FC Cologne",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "122",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "FC Cologne",
+        "Cologne"
+      ]
+    },
+    {
+      "canonical_id": "de_hamburg_sv_127",
+      "display_name": "Hamburg SV",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "127",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "Hamburg SV",
+        "Hamburg"
+      ]
+    },
+    {
+      "canonical_id": "de_hannover_96_2428",
+      "display_name": "Hannover 96",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "2428",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "Hannover 96",
+        "Hannover"
+      ]
+    },
+    {
+      "canonical_id": "de_hertha_berlin_129",
+      "display_name": "Hertha Berlin",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "129",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "Hertha Berlin",
+        "Hertha"
+      ]
+    },
+    {
+      "canonical_id": "de_holstein_kiel_7884",
+      "display_name": "Holstein Kiel",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "7884",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "Holstein Kiel"
+      ]
+    },
+    {
+      "canonical_id": "de_kaiserslautern_130",
+      "display_name": "Kaiserslautern",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "130",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "Kaiserslautern"
+      ]
+    },
+    {
+      "canonical_id": "de_karlsruher_sc_4471",
+      "display_name": "Karlsruher SC",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "4471",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "Karlsruher SC",
+        "Karlsruher"
+      ]
+    },
+    {
+      "canonical_id": "de_mainz_2950",
+      "display_name": "Mainz",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "2950",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "Mainz"
+      ]
+    },
+    {
+      "canonical_id": "de_rb_leipzig_11420",
+      "display_name": "RB Leipzig",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "11420",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "RB Leipzig",
+        "Leipzig"
+      ]
+    },
+    {
+      "canonical_id": "de_sc_freiburg_126",
+      "display_name": "SC Freiburg",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "126",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga",
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "SC Freiburg",
+        "Freiburg"
+      ]
+    },
+    {
+      "canonical_id": "de_sc_paderborn_07_3307",
+      "display_name": "SC Paderborn 07",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "3307",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "SC Paderborn 07",
+        "Paderborn"
+      ]
+    },
+    {
+      "canonical_id": "de_sv_darmstadt_98_3812",
+      "display_name": "SV Darmstadt 98",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "3812",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "SV Darmstadt 98",
+        "Darmstadt"
+      ]
+    },
+    {
+      "canonical_id": "de_sv_elversberg_10388",
+      "display_name": "SV Elversberg",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "10388",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "SV Elversberg",
+        "Elversberg"
+      ]
+    },
+    {
+      "canonical_id": "de_schalke_04_133",
+      "display_name": "Schalke 04",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "133",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "Schalke 04",
+        "Schalke"
+      ]
+    },
+    {
+      "canonical_id": "de_spvgg_greuther_furth_3070",
+      "display_name": "SpVgg Greuther Fürth",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "3070",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "SpVgg Greuther Fürth",
+        "Greuther Furth"
+      ]
+    },
+    {
+      "canonical_id": "de_st_pauli_270",
+      "display_name": "St. Pauli",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "270",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "St. Pauli"
+      ]
+    },
+    {
+      "canonical_id": "de_tsg_hoffenheim_7911",
+      "display_name": "TSG Hoffenheim",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "7911",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "TSG Hoffenheim",
+        "Hoffenheim"
+      ]
+    },
+    {
+      "canonical_id": "de_tsv_eintracht_braunschweig_3067",
+      "display_name": "TSV Eintracht Braunschweig",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "3067",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "TSV Eintracht Braunschweig",
+        "E Braunschweig"
+      ]
+    },
+    {
+      "canonical_id": "de_vfb_stuttgart_134",
+      "display_name": "VfB Stuttgart",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "134",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "VfB Stuttgart",
+        "Stuttgart"
+      ]
+    },
+    {
+      "canonical_id": "de_vfl_bochum_121",
+      "display_name": "VfL Bochum",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "121",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "VfL Bochum",
+        "Bochum"
+      ]
+    },
+    {
+      "canonical_id": "de_vfl_osnabruck_7013",
+      "display_name": "VfL Osnabruck",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "7013",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "VfL Osnabruck",
+        "Osnabruck"
+      ]
+    },
+    {
+      "canonical_id": "de_vfl_wolfsburg_138",
+      "display_name": "VfL Wolfsburg",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "138",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_2_bundesliga"
+      ],
+      "aliases": [
+        "VfL Wolfsburg",
+        "Wolfsburg"
+      ]
+    },
+    {
+      "canonical_id": "de_werder_bremen_137",
+      "display_name": "Werder Bremen",
+      "country": "DE",
+      "category": "SENIOR_MEN",
+      "espn_id": "137",
+      "betradar_id": null,
+      "league_keys": [
+        "ger_bundesliga"
+      ],
+      "aliases": [
+        "Werder Bremen",
+        "Bremen",
+        "W.Bremen"
+      ]
+    },
+    {
+      "canonical_id": "es_alaves_96",
+      "display_name": "Alavés",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "96",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Alavés"
+      ]
+    },
+    {
+      "canonical_id": "es_albacete_2737",
+      "display_name": "Albacete",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "2737",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Albacete"
+      ]
+    },
+    {
+      "canonical_id": "es_almeria_6832",
+      "display_name": "Almería",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "6832",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Almería"
+      ]
+    },
+    {
+      "canonical_id": "es_athletic_club_93",
+      "display_name": "Athletic Club",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "93",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Athletic Club",
+        "Athletic",
+        "Ath. Bilbao",
+        "Athletic Bilbao",
+        "Bilbao"
+      ]
+    },
+    {
+      "canonical_id": "es_atletico_madrid_1068",
+      "display_name": "Atlético Madrid",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "1068",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Atlético Madrid",
+        "Atlético",
+        "A.Madrid",
+        "Atletico Madrid",
+        "Atl. Madrid"
+      ]
+    },
+    {
+      "canonical_id": "es_barcelona_83",
+      "display_name": "Barcelona",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "83",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Barcelona",
+        "Barca"
+      ]
+    },
+    {
+      "canonical_id": "es_burgos_12597",
+      "display_name": "Burgos",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "12597",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Burgos"
+      ]
+    },
+    {
+      "canonical_id": "es_cd_sabadell_11487",
+      "display_name": "CD Sabadell",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "11487",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "CD Sabadell"
+      ]
+    },
+    {
+      "canonical_id": "es_castellon_4438",
+      "display_name": "Castellón",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "4438",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Castellón"
+      ]
+    },
+    {
+      "canonical_id": "es_celta_vigo_85",
+      "display_name": "Celta Vigo",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "85",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Celta Vigo",
+        "Celta"
+      ]
+    },
+    {
+      "canonical_id": "es_ceuta_5404",
+      "display_name": "Ceuta",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "5404",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Ceuta"
+      ]
+    },
+    {
+      "canonical_id": "es_cadiz_3842",
+      "display_name": "Cádiz",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "3842",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Cádiz"
+      ]
+    },
+    {
+      "canonical_id": "es_cordoba_8447",
+      "display_name": "Córdoba",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "8447",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Córdoba"
+      ]
+    },
+    {
+      "canonical_id": "es_deportivo_90",
+      "display_name": "Deportivo",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "90",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Deportivo"
+      ]
+    },
+    {
+      "canonical_id": "es_eibar_3752",
+      "display_name": "Eibar",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "3752",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Eibar"
+      ]
+    },
+    {
+      "canonical_id": "es_elche_3751",
+      "display_name": "Elche",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "3751",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Elche"
+      ]
+    },
+    {
+      "canonical_id": "es_eldense_7320",
+      "display_name": "Eldense",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "7320",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Eldense"
+      ]
+    },
+    {
+      "canonical_id": "es_espanyol_88",
+      "display_name": "Espanyol",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "88",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Espanyol"
+      ]
+    },
+    {
+      "canonical_id": "es_fc_andorra_20179",
+      "display_name": "FC Andorra",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "20179",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "FC Andorra"
+      ]
+    },
+    {
+      "canonical_id": "es_getafe_2922",
+      "display_name": "Getafe",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "2922",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga",
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Getafe"
+      ]
+    },
+    {
+      "canonical_id": "es_girona_9812",
+      "display_name": "Girona",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "9812",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Girona"
+      ]
+    },
+    {
+      "canonical_id": "es_granada_3747",
+      "display_name": "Granada",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "3747",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Granada"
+      ]
+    },
+    {
+      "canonical_id": "es_las_palmas_98",
+      "display_name": "Las Palmas",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "98",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Las Palmas"
+      ]
+    },
+    {
+      "canonical_id": "es_leganes_17534",
+      "display_name": "Leganés",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "17534",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Leganés"
+      ]
+    },
+    {
+      "canonical_id": "es_levante_1538",
+      "display_name": "Levante",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "1538",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Levante"
+      ]
+    },
+    {
+      "canonical_id": "es_mallorca_84",
+      "display_name": "Mallorca",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "84",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Mallorca"
+      ]
+    },
+    {
+      "canonical_id": "es_malaga_99",
+      "display_name": "Málaga",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "99",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Málaga"
+      ]
+    },
+    {
+      "canonical_id": "es_osasuna_97",
+      "display_name": "Osasuna",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "97",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Osasuna"
+      ]
+    },
+    {
+      "canonical_id": "es_rc_celta_fortuna_131858",
+      "display_name": "RC Celta Fortuna",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "131858",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "RC Celta Fortuna",
+        "Celta Fortuna"
+      ]
+    },
+    {
+      "canonical_id": "es_racing_santander_87",
+      "display_name": "Racing Santander",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "87",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Racing Santander",
+        "Racing"
+      ]
+    },
+    {
+      "canonical_id": "es_rayo_vallecano_101",
+      "display_name": "Rayo Vallecano",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "101",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Rayo Vallecano",
+        "Rayo",
+        "Vallecano"
+      ]
+    },
+    {
+      "canonical_id": "es_real_betis_244",
+      "display_name": "Real Betis",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "244",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Real Betis",
+        "Betis"
+      ]
+    },
+    {
+      "canonical_id": "es_real_madrid_86",
+      "display_name": "Real Madrid",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "86",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Real Madrid",
+        "R.Madrid"
+      ]
+    },
+    {
+      "canonical_id": "es_real_oviedo_92",
+      "display_name": "Real Oviedo",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "92",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Real Oviedo"
+      ]
+    },
+    {
+      "canonical_id": "es_real_sociedad_89",
+      "display_name": "Real Sociedad",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "89",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Real Sociedad",
+        "R.Sociedad"
+      ]
+    },
+    {
+      "canonical_id": "es_real_sociedad_ii_20983",
+      "display_name": "Real Sociedad II",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "20983",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Real Sociedad II"
+      ]
+    },
+    {
+      "canonical_id": "es_real_valladolid_95",
+      "display_name": "Real Valladolid",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "95",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Real Valladolid",
+        "Valladolid"
+      ]
+    },
+    {
+      "canonical_id": "es_sevilla_243",
+      "display_name": "Sevilla",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "243",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Sevilla"
+      ]
+    },
+    {
+      "canonical_id": "es_sporting_gijon_3788",
+      "display_name": "Sporting Gijón",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "3788",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Sporting Gijón",
+        "Gijón"
+      ]
+    },
+    {
+      "canonical_id": "es_tenerife_245",
+      "display_name": "Tenerife",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "245",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga_2"
+      ],
+      "aliases": [
+        "Tenerife"
+      ]
+    },
+    {
+      "canonical_id": "es_valencia_94",
+      "display_name": "Valencia",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "94",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga"
+      ],
+      "aliases": [
+        "Valencia"
+      ]
+    },
+    {
+      "canonical_id": "es_villarreal_102",
+      "display_name": "Villarreal",
+      "country": "ES",
+      "category": "SENIOR_MEN",
+      "espn_id": "102",
+      "betradar_id": null,
+      "league_keys": [
+        "esp_la_liga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Villarreal"
+      ]
+    },
+    {
+      "canonical_id": "fr_aj_auxerre_172",
+      "display_name": "AJ Auxerre",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "172",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "AJ Auxerre",
+        "Auxerre"
+      ]
+    },
+    {
+      "canonical_id": "fr_as_monaco_174",
+      "display_name": "AS Monaco",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "174",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1",
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "AS Monaco",
+        "Monaco"
+      ]
+    },
+    {
+      "canonical_id": "fr_as_nancy_lorraine_3267",
+      "display_name": "AS Nancy Lorraine",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "3267",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "AS Nancy Lorraine",
+        "Nancy"
+      ]
+    },
+    {
+      "canonical_id": "fr_angers_7868",
+      "display_name": "Angers",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "7868",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "Angers"
+      ]
+    },
+    {
+      "canonical_id": "fr_annecy_18066",
+      "display_name": "Annecy",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "18066",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Annecy"
+      ]
+    },
+    {
+      "canonical_id": "fr_boulogne_7869",
+      "display_name": "Boulogne",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "7869",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Boulogne"
+      ]
+    },
+    {
+      "canonical_id": "fr_brest_6997",
+      "display_name": "Brest",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "6997",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "Brest"
+      ]
+    },
+    {
+      "canonical_id": "fr_clermont_foot_3171",
+      "display_name": "Clermont Foot",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "3171",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Clermont Foot"
+      ]
+    },
+    {
+      "canonical_id": "fr_dijon_fco_3170",
+      "display_name": "Dijon FCO",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "3170",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Dijon FCO"
+      ]
+    },
+    {
+      "canonical_id": "fr_dunkerque_7732",
+      "display_name": "Dunkerque",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "7732",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Dunkerque"
+      ]
+    },
+    {
+      "canonical_id": "fr_grenoble_6994",
+      "display_name": "Grenoble",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "6994",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Grenoble"
+      ]
+    },
+    {
+      "canonical_id": "fr_guingamp_171",
+      "display_name": "Guingamp",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "171",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Guingamp"
+      ]
+    },
+    {
+      "canonical_id": "fr_le_havre_ac_3236",
+      "display_name": "Le Havre AC",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "3236",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "Le Havre AC"
+      ]
+    },
+    {
+      "canonical_id": "fr_le_mans_2697",
+      "display_name": "Le Mans",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "2697",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "Le Mans"
+      ]
+    },
+    {
+      "canonical_id": "fr_lens_175",
+      "display_name": "Lens",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "175",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Lens"
+      ]
+    },
+    {
+      "canonical_id": "fr_lille_166",
+      "display_name": "Lille",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "166",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Lille",
+        "LOSC Lille"
+      ]
+    },
+    {
+      "canonical_id": "fr_lorient_273",
+      "display_name": "Lorient",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "273",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "Lorient"
+      ]
+    },
+    {
+      "canonical_id": "fr_lyon_167",
+      "display_name": "Lyon",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "167",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Lyon"
+      ]
+    },
+    {
+      "canonical_id": "fr_marseille_176",
+      "display_name": "Marseille",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "176",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Marseille"
+      ]
+    },
+    {
+      "canonical_id": "fr_metz_177",
+      "display_name": "Metz",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "177",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Metz"
+      ]
+    },
+    {
+      "canonical_id": "fr_montpellier_274",
+      "display_name": "Montpellier",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "274",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Montpellier"
+      ]
+    },
+    {
+      "canonical_id": "fr_nantes_165",
+      "display_name": "Nantes",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "165",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Nantes"
+      ]
+    },
+    {
+      "canonical_id": "fr_nice_2502",
+      "display_name": "Nice",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "2502",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "Nice"
+      ]
+    },
+    {
+      "canonical_id": "fr_paris_fc_6851",
+      "display_name": "Paris FC",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "6851",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "Paris FC"
+      ]
+    },
+    {
+      "canonical_id": "fr_paris_saint_germain_160",
+      "display_name": "Paris Saint-Germain",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "160",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Paris Saint-Germain",
+        "PSG",
+        "Paris SG"
+      ]
+    },
+    {
+      "canonical_id": "fr_pau_10678",
+      "display_name": "Pau",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "10678",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Pau"
+      ]
+    },
+    {
+      "canonical_id": "fr_red_star_fc_93_11884",
+      "display_name": "Red Star FC 93",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "11884",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Red Star FC 93",
+        "Red Star FC"
+      ]
+    },
+    {
+      "canonical_id": "fr_rodez_aveyron_7719",
+      "display_name": "Rodez Aveyron",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "7719",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Rodez Aveyron"
+      ]
+    },
+    {
+      "canonical_id": "fr_saint_etienne_178",
+      "display_name": "Saint-Étienne",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "178",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Saint-Étienne",
+        "St. Étienne"
+      ]
+    },
+    {
+      "canonical_id": "fr_sochaux_272",
+      "display_name": "Sochaux",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "272",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Sochaux"
+      ]
+    },
+    {
+      "canonical_id": "fr_stade_laval_3266",
+      "display_name": "Stade Laval",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "3266",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Stade Laval"
+      ]
+    },
+    {
+      "canonical_id": "fr_stade_rennais_169",
+      "display_name": "Stade Rennais",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "169",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Stade Rennais",
+        "Rennes"
+      ]
+    },
+    {
+      "canonical_id": "fr_stade_de_reims_3243",
+      "display_name": "Stade de Reims",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "3243",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_2"
+      ],
+      "aliases": [
+        "Stade de Reims",
+        "Reims"
+      ]
+    },
+    {
+      "canonical_id": "fr_strasbourg_180",
+      "display_name": "Strasbourg",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "180",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "Strasbourg"
+      ]
+    },
+    {
+      "canonical_id": "fr_toulouse_179",
+      "display_name": "Toulouse",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "179",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "Toulouse"
+      ]
+    },
+    {
+      "canonical_id": "fr_troyes_170",
+      "display_name": "Troyes",
+      "country": "FR",
+      "category": "SENIOR_MEN",
+      "espn_id": "170",
+      "betradar_id": null,
+      "league_keys": [
+        "fra_ligue_1"
+      ],
+      "aliases": [
+        "Troyes"
+      ]
+    },
+    {
+      "canonical_id": "gb_afc_bournemouth_349",
+      "display_name": "AFC Bournemouth",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "349",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "uefa_europa_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "AFC Bournemouth",
+        "Bournemouth"
+      ]
+    },
+    {
+      "canonical_id": "gb_afc_fylde_13884",
+      "display_name": "AFC Fylde",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "13884",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "AFC Fylde"
+      ]
+    },
+    {
+      "canonical_id": "gb_afc_hornchurch_10167",
+      "display_name": "AFC Hornchurch",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "10167",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "AFC Hornchurch",
+        "Hornchurh"
+      ]
+    },
+    {
+      "canonical_id": "gb_afc_wimbledon_3802",
+      "display_name": "AFC Wimbledon",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "3802",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "AFC Wimbledon",
+        "Wimbledon"
+      ]
+    },
+    {
+      "canonical_id": "gb_aberdeen_263",
+      "display_name": "Aberdeen",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "263",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_premiership"
+      ],
+      "aliases": [
+        "Aberdeen"
+      ]
+    },
+    {
+      "canonical_id": "gb_accrington_stanley_2731",
+      "display_name": "Accrington Stanley",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "2731",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Accrington Stanley",
+        "Accrington"
+      ]
+    },
+    {
+      "canonical_id": "gb_aldershot_town_632",
+      "display_name": "Aldershot Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "632",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Aldershot Town",
+        "Aldershot"
+      ]
+    },
+    {
+      "canonical_id": "gb_altrincham_633",
+      "display_name": "Altrincham",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "633",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Altrincham"
+      ]
+    },
+    {
+      "canonical_id": "gb_arbroath_252",
+      "display_name": "Arbroath",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "252",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_championship"
+      ],
+      "aliases": [
+        "Arbroath"
+      ]
+    },
+    {
+      "canonical_id": "gb_arsenal_359",
+      "display_name": "Arsenal",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "359",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "uefa_champions_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Arsenal"
+      ]
+    },
+    {
+      "canonical_id": "gb_aston_villa_362",
+      "display_name": "Aston Villa",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "362",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "uefa_champions_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Aston Villa",
+        "A.Villa"
+      ]
+    },
+    {
+      "canonical_id": "gb_ayr_united_248",
+      "display_name": "Ayr United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "248",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_championship"
+      ],
+      "aliases": [
+        "Ayr United",
+        "Ayr"
+      ]
+    },
+    {
+      "canonical_id": "gb_barnet_280",
+      "display_name": "Barnet",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "280",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Barnet"
+      ]
+    },
+    {
+      "canonical_id": "gb_barnsley_397",
+      "display_name": "Barnsley",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "397",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Barnsley"
+      ]
+    },
+    {
+      "canonical_id": "gb_barrow_642",
+      "display_name": "Barrow",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "642",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Barrow"
+      ]
+    },
+    {
+      "canonical_id": "gb_birmingham_city_392",
+      "display_name": "Birmingham City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "392",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Birmingham City",
+        "Birmingham"
+      ]
+    },
+    {
+      "canonical_id": "gb_blackburn_rovers_365",
+      "display_name": "Blackburn Rovers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "365",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Blackburn Rovers",
+        "Blackburn"
+      ]
+    },
+    {
+      "canonical_id": "gb_blackpool_346",
+      "display_name": "Blackpool",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "346",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Blackpool"
+      ]
+    },
+    {
+      "canonical_id": "gb_bolton_wanderers_358",
+      "display_name": "Bolton Wanderers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "358",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Bolton Wanderers",
+        "Bolton"
+      ]
+    },
+    {
+      "canonical_id": "gb_boreham_wood_2595",
+      "display_name": "Boreham Wood",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "2595",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Boreham Wood"
+      ]
+    },
+    {
+      "canonical_id": "gb_boston_united_3256",
+      "display_name": "Boston United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "3256",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Boston United",
+        "Boston Utd"
+      ]
+    },
+    {
+      "canonical_id": "gb_bradford_city_387",
+      "display_name": "Bradford City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "387",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Bradford City",
+        "Bradford"
+      ]
+    },
+    {
+      "canonical_id": "gb_brentford_337",
+      "display_name": "Brentford",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "337",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Brentford"
+      ]
+    },
+    {
+      "canonical_id": "gb_brighton_hove_albion_331",
+      "display_name": "Brighton & Hove Albion",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "331",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "uefa_conference_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Brighton & Hove Albion",
+        "Brighton"
+      ]
+    },
+    {
+      "canonical_id": "gb_bristol_city_333",
+      "display_name": "Bristol City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "333",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Bristol City"
+      ]
+    },
+    {
+      "canonical_id": "gb_bristol_rovers_308",
+      "display_name": "Bristol Rovers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "308",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Bristol Rovers"
+      ]
+    },
+    {
+      "canonical_id": "gb_bromley_3129",
+      "display_name": "Bromley",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "3129",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Bromley"
+      ]
+    },
+    {
+      "canonical_id": "gb_burnley_379",
+      "display_name": "Burnley",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "379",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Burnley"
+      ]
+    },
+    {
+      "canonical_id": "gb_burton_albion_2567",
+      "display_name": "Burton Albion",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "2567",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Burton Albion"
+      ]
+    },
+    {
+      "canonical_id": "gb_cambridge_united_351",
+      "display_name": "Cambridge United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "351",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Cambridge United",
+        "Cambridge"
+      ]
+    },
+    {
+      "canonical_id": "gb_cardiff_city_347",
+      "display_name": "Cardiff City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "347",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Cardiff City",
+        "Cardiff"
+      ]
+    },
+    {
+      "canonical_id": "gb_carlisle_united_322",
+      "display_name": "Carlisle United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "322",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Carlisle United",
+        "Carlisle"
+      ]
+    },
+    {
+      "canonical_id": "int_celtic_256",
+      "display_name": "Celtic",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "256",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league",
+        "sco_premiership"
+      ],
+      "aliases": [
+        "Celtic"
+      ]
+    },
+    {
+      "canonical_id": "gb_charlton_athletic_372",
+      "display_name": "Charlton Athletic",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "372",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Charlton Athletic",
+        "Charlton"
+      ]
+    },
+    {
+      "canonical_id": "gb_chelsea_363",
+      "display_name": "Chelsea",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "363",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Chelsea"
+      ]
+    },
+    {
+      "canonical_id": "gb_cheltenham_town_320",
+      "display_name": "Cheltenham Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "320",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Cheltenham Town",
+        "Cheltenham"
+      ]
+    },
+    {
+      "canonical_id": "gb_chesterfield_343",
+      "display_name": "Chesterfield",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "343",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Chesterfield"
+      ]
+    },
+    {
+      "canonical_id": "gb_colchester_united_339",
+      "display_name": "Colchester United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "339",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Colchester United",
+        "Colchester"
+      ]
+    },
+    {
+      "canonical_id": "gb_coventry_city_388",
+      "display_name": "Coventry City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "388",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Coventry City",
+        "Coventry"
+      ]
+    },
+    {
+      "canonical_id": "gb_crawley_town_2594",
+      "display_name": "Crawley Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "2594",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Crawley Town",
+        "Crawley"
+      ]
+    },
+    {
+      "canonical_id": "gb_crewe_alexandra_396",
+      "display_name": "Crewe Alexandra",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "396",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Crewe Alexandra",
+        "Crewe"
+      ]
+    },
+    {
+      "canonical_id": "gb_crystal_palace_384",
+      "display_name": "Crystal Palace",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "384",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "uefa_europa_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Crystal Palace",
+        "C Palace",
+        "C.Palace"
+      ]
+    },
+    {
+      "canonical_id": "gb_derby_county_374",
+      "display_name": "Derby County",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "374",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Derby County",
+        "Derby"
+      ]
+    },
+    {
+      "canonical_id": "gb_doncaster_rovers_279",
+      "display_name": "Doncaster Rovers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "279",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Doncaster Rovers",
+        "Doncaster"
+      ]
+    },
+    {
+      "canonical_id": "gb_dundee_261",
+      "display_name": "Dundee",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "261",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_premiership"
+      ],
+      "aliases": [
+        "Dundee"
+      ]
+    },
+    {
+      "canonical_id": "gb_dundee_united_264",
+      "display_name": "Dundee United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "264",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_premiership"
+      ],
+      "aliases": [
+        "Dundee United",
+        "Dundee Utd"
+      ]
+    },
+    {
+      "canonical_id": "gb_dunfermline_athletic_265",
+      "display_name": "Dunfermline Athletic",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "265",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_championship"
+      ],
+      "aliases": [
+        "Dunfermline Athletic",
+        "Dunfermline"
+      ]
+    },
+    {
+      "canonical_id": "gb_eastleigh_3897",
+      "display_name": "Eastleigh",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "3897",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Eastleigh"
+      ]
+    },
+    {
+      "canonical_id": "gb_everton_368",
+      "display_name": "Everton",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "368",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Everton"
+      ]
+    },
+    {
+      "canonical_id": "gb_exeter_city_324",
+      "display_name": "Exeter City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "324",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Exeter City",
+        "Exeter"
+      ]
+    },
+    {
+      "canonical_id": "gb_fc_halifax_town_312",
+      "display_name": "FC Halifax Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "312",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "FC Halifax Town",
+        "Halifax"
+      ]
+    },
+    {
+      "canonical_id": "gb_falkirk_254",
+      "display_name": "Falkirk",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "254",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_premiership"
+      ],
+      "aliases": [
+        "Falkirk"
+      ]
+    },
+    {
+      "canonical_id": "gb_fleetwood_town_3891",
+      "display_name": "Fleetwood Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "3891",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Fleetwood Town"
+      ]
+    },
+    {
+      "canonical_id": "gb_forest_green_rovers_282",
+      "display_name": "Forest Green Rovers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "282",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Forest Green Rovers",
+        "Forest Green"
+      ]
+    },
+    {
+      "canonical_id": "gb_fulham_370",
+      "display_name": "Fulham",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "370",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Fulham"
+      ]
+    },
+    {
+      "canonical_id": "gb_gateshead_3138",
+      "display_name": "Gateshead",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "3138",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Gateshead"
+      ]
+    },
+    {
+      "canonical_id": "gb_gillingham_389",
+      "display_name": "Gillingham",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "389",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Gillingham"
+      ]
+    },
+    {
+      "canonical_id": "gb_greenock_morton_411",
+      "display_name": "Greenock Morton",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "411",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_championship"
+      ],
+      "aliases": [
+        "Greenock Morton",
+        "Morton"
+      ]
+    },
+    {
+      "canonical_id": "gb_grimsby_town_386",
+      "display_name": "Grimsby Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "386",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Grimsby Town",
+        "Grimsby"
+      ]
+    },
+    {
+      "canonical_id": "gb_harrogate_town_19262",
+      "display_name": "Harrogate Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "19262",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Harrogate Town",
+        "Harrogate"
+      ]
+    },
+    {
+      "canonical_id": "gb_hartlepool_united_323",
+      "display_name": "Hartlepool United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "323",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Hartlepool United",
+        "Hartlepool"
+      ]
+    },
+    {
+      "canonical_id": "int_heart_of_midlothian_262",
+      "display_name": "Heart of Midlothian",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "262",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league",
+        "sco_premiership"
+      ],
+      "aliases": [
+        "Heart of Midlothian",
+        "Hearts"
+      ]
+    },
+    {
+      "canonical_id": "gb_hibernian_258",
+      "display_name": "Hibernian",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "258",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_premiership"
+      ],
+      "aliases": [
+        "Hibernian"
+      ]
+    },
+    {
+      "canonical_id": "gb_huddersfield_town_335",
+      "display_name": "Huddersfield Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "335",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Huddersfield Town",
+        "Huddersfield"
+      ]
+    },
+    {
+      "canonical_id": "gb_hull_city_306",
+      "display_name": "Hull City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "306",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Hull City",
+        "Hull"
+      ]
+    },
+    {
+      "canonical_id": "gb_inverness_caledonian_thistle_253",
+      "display_name": "Inverness Caledonian Thistle",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "253",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_championship"
+      ],
+      "aliases": [
+        "Inverness Caledonian Thistle",
+        "Inverness CT"
+      ]
+    },
+    {
+      "canonical_id": "gb_ipswich_town_373",
+      "display_name": "Ipswich Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "373",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Ipswich Town",
+        "Ipswich"
+      ]
+    },
+    {
+      "canonical_id": "gb_kidderminster_harriers_319",
+      "display_name": "Kidderminster Harriers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "319",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Kidderminster Harriers",
+        "Kid'minster"
+      ]
+    },
+    {
+      "canonical_id": "gb_kilmarnock_260",
+      "display_name": "Kilmarnock",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "260",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_premiership"
+      ],
+      "aliases": [
+        "Kilmarnock"
+      ]
+    },
+    {
+      "canonical_id": "gb_leeds_united_357",
+      "display_name": "Leeds United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "357",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Leeds United",
+        "Leeds",
+        "Leeds Utd"
+      ]
+    },
+    {
+      "canonical_id": "gb_leicester_city_375",
+      "display_name": "Leicester City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "375",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Leicester City",
+        "Leicester"
+      ]
+    },
+    {
+      "canonical_id": "gb_leyton_orient_309",
+      "display_name": "Leyton Orient",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "309",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Leyton Orient"
+      ]
+    },
+    {
+      "canonical_id": "gb_lincoln_city_314",
+      "display_name": "Lincoln City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "314",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Lincoln City"
+      ]
+    },
+    {
+      "canonical_id": "gb_liverpool_364",
+      "display_name": "Liverpool",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "364",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "uefa_champions_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Liverpool"
+      ]
+    },
+    {
+      "canonical_id": "gb_livingston_259",
+      "display_name": "Livingston",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "259",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_championship"
+      ],
+      "aliases": [
+        "Livingston"
+      ]
+    },
+    {
+      "canonical_id": "gb_luton_town_301",
+      "display_name": "Luton Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "301",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Luton Town",
+        "Luton"
+      ]
+    },
+    {
+      "canonical_id": "gb_manchester_city_382",
+      "display_name": "Manchester City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "382",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "uefa_champions_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Manchester City",
+        "Man City",
+        "Man. City",
+        "M.City"
+      ]
+    },
+    {
+      "canonical_id": "gb_manchester_united_360",
+      "display_name": "Manchester United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "360",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "uefa_champions_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Manchester United",
+        "Man Utd",
+        "Man. Utd",
+        "Manchester Utd",
+        "M.United"
+      ]
+    },
+    {
+      "canonical_id": "gb_mansfield_town_304",
+      "display_name": "Mansfield Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "304",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Mansfield Town",
+        "Mansfield"
+      ]
+    },
+    {
+      "canonical_id": "gb_middlesbrough_369",
+      "display_name": "Middlesbrough",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "369",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Middlesbrough",
+        "Boro"
+      ]
+    },
+    {
+      "canonical_id": "gb_millwall_391",
+      "display_name": "Millwall",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "391",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Millwall"
+      ]
+    },
+    {
+      "canonical_id": "gb_milton_keynes_dons_390",
+      "display_name": "Milton Keynes Dons",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "390",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Milton Keynes Dons",
+        "MK Dons"
+      ]
+    },
+    {
+      "canonical_id": "gb_motherwell_266",
+      "display_name": "Motherwell",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "266",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_premiership"
+      ],
+      "aliases": [
+        "Motherwell"
+      ]
+    },
+    {
+      "canonical_id": "gb_newcastle_united_361",
+      "display_name": "Newcastle United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "361",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Newcastle United",
+        "Newcastle",
+        "Newcastle Utd"
+      ]
+    },
+    {
+      "canonical_id": "gb_newport_county_635",
+      "display_name": "Newport County",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "635",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Newport County",
+        "Newport"
+      ]
+    },
+    {
+      "canonical_id": "gb_northampton_town_353",
+      "display_name": "Northampton Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "353",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Northampton Town",
+        "Northampton"
+      ]
+    },
+    {
+      "canonical_id": "gb_norwich_city_381",
+      "display_name": "Norwich City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "381",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Norwich City"
+      ]
+    },
+    {
+      "canonical_id": "gb_nottingham_forest_393",
+      "display_name": "Nottingham Forest",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "393",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Nottingham Forest",
+        "Nottm Forest",
+        "N.Forest",
+        "Nottingham"
+      ]
+    },
+    {
+      "canonical_id": "gb_notts_county_340",
+      "display_name": "Notts County",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "340",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Notts County"
+      ]
+    },
+    {
+      "canonical_id": "gb_oldham_athletic_332",
+      "display_name": "Oldham Athletic",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "332",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Oldham Athletic",
+        "Oldham"
+      ]
+    },
+    {
+      "canonical_id": "gb_oxford_united_311",
+      "display_name": "Oxford United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "311",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Oxford United",
+        "Oxford Utd"
+      ]
+    },
+    {
+      "canonical_id": "gb_partick_thistle_247",
+      "display_name": "Partick Thistle",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "247",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_championship"
+      ],
+      "aliases": [
+        "Partick Thistle",
+        "Partick"
+      ]
+    },
+    {
+      "canonical_id": "gb_peterborough_united_342",
+      "display_name": "Peterborough United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "342",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Peterborough United",
+        "Peterborough"
+      ]
+    },
+    {
+      "canonical_id": "gb_plymouth_argyle_307",
+      "display_name": "Plymouth Argyle",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "307",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Plymouth Argyle",
+        "Plymouth"
+      ]
+    },
+    {
+      "canonical_id": "gb_port_vale_348",
+      "display_name": "Port Vale",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "348",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Port Vale"
+      ]
+    },
+    {
+      "canonical_id": "gb_portsmouth_385",
+      "display_name": "Portsmouth",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "385",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Portsmouth"
+      ]
+    },
+    {
+      "canonical_id": "gb_preston_north_end_394",
+      "display_name": "Preston North End",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "394",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Preston North End",
+        "Preston"
+      ]
+    },
+    {
+      "canonical_id": "gb_queen_s_park_422",
+      "display_name": "Queen's Park",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "422",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_championship"
+      ],
+      "aliases": [
+        "Queen's Park"
+      ]
+    },
+    {
+      "canonical_id": "gb_queens_park_rangers_334",
+      "display_name": "Queens Park Rangers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "334",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Queens Park Rangers",
+        "QPR"
+      ]
+    },
+    {
+      "canonical_id": "gb_raith_rovers_249",
+      "display_name": "Raith Rovers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "249",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_championship"
+      ],
+      "aliases": [
+        "Raith Rovers",
+        "Raith"
+      ]
+    },
+    {
+      "canonical_id": "gb_rangers_257",
+      "display_name": "Rangers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "257",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_premiership"
+      ],
+      "aliases": [
+        "Rangers",
+        "Glasgow Rangers"
+      ]
+    },
+    {
+      "canonical_id": "gb_reading_338",
+      "display_name": "Reading",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "338",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Reading"
+      ]
+    },
+    {
+      "canonical_id": "gb_rochdale_303",
+      "display_name": "Rochdale",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "303",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Rochdale"
+      ]
+    },
+    {
+      "canonical_id": "gb_rotherham_united_402",
+      "display_name": "Rotherham United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "402",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Rotherham United",
+        "Rotherham"
+      ]
+    },
+    {
+      "canonical_id": "gb_salford_city_4703",
+      "display_name": "Salford City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "4703",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Salford City"
+      ]
+    },
+    {
+      "canonical_id": "gb_scunthorpe_united_313",
+      "display_name": "Scunthorpe United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "313",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Scunthorpe United",
+        "Scunthorpe"
+      ]
+    },
+    {
+      "canonical_id": "gb_sheffield_united_398",
+      "display_name": "Sheffield United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "398",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Sheffield United",
+        "Sheffield Utd",
+        "Sheff Utd"
+      ]
+    },
+    {
+      "canonical_id": "gb_sheffield_wednesday_399",
+      "display_name": "Sheffield Wednesday",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "399",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Sheffield Wednesday",
+        "Sheffield Wed"
+      ]
+    },
+    {
+      "canonical_id": "gb_shrewsbury_town_302",
+      "display_name": "Shrewsbury Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "302",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Shrewsbury Town",
+        "Shrewsbury"
+      ]
+    },
+    {
+      "canonical_id": "gb_solihull_moors_13061",
+      "display_name": "Solihull Moors",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "13061",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Solihull Moors",
+        "Solihull"
+      ]
+    },
+    {
+      "canonical_id": "gb_southampton_376",
+      "display_name": "Southampton",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "376",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Southampton"
+      ]
+    },
+    {
+      "canonical_id": "gb_southend_united_310",
+      "display_name": "Southend United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "310",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Southend United",
+        "Southend Utd"
+      ]
+    },
+    {
+      "canonical_id": "gb_st_johnstone_267",
+      "display_name": "St Johnstone",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "267",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_premiership"
+      ],
+      "aliases": [
+        "St Johnstone"
+      ]
+    },
+    {
+      "canonical_id": "gb_st_mirren_250",
+      "display_name": "St Mirren",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "250",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_premiership"
+      ],
+      "aliases": [
+        "St Mirren"
+      ]
+    },
+    {
+      "canonical_id": "gb_stenhousemuir_405",
+      "display_name": "Stenhousemuir",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "405",
+      "betradar_id": null,
+      "league_keys": [
+        "sco_championship"
+      ],
+      "aliases": [
+        "Stenhousemuir",
+        "Stenhousem'r"
+      ]
+    },
+    {
+      "canonical_id": "gb_stevenage_285",
+      "display_name": "Stevenage",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "285",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Stevenage"
+      ]
+    },
+    {
+      "canonical_id": "gb_stockport_county_400",
+      "display_name": "Stockport County",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "400",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Stockport County",
+        "Stockport"
+      ]
+    },
+    {
+      "canonical_id": "gb_stoke_city_336",
+      "display_name": "Stoke City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "336",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Stoke City",
+        "Stoke"
+      ]
+    },
+    {
+      "canonical_id": "gb_sunderland_366",
+      "display_name": "Sunderland",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "366",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "uefa_europa_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Sunderland"
+      ]
+    },
+    {
+      "canonical_id": "gb_sutton_united_3231",
+      "display_name": "Sutton United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "3231",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Sutton United",
+        "Sutton Utd"
+      ]
+    },
+    {
+      "canonical_id": "gb_swansea_city_318",
+      "display_name": "Swansea City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "318",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Swansea City",
+        "Swansea"
+      ]
+    },
+    {
+      "canonical_id": "gb_swindon_town_341",
+      "display_name": "Swindon Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "341",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Swindon Town",
+        "Swindon"
+      ]
+    },
+    {
+      "canonical_id": "gb_tamworth_645",
+      "display_name": "Tamworth",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "645",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Tamworth"
+      ]
+    },
+    {
+      "canonical_id": "gb_tottenham_hotspur_367",
+      "display_name": "Tottenham Hotspur",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "367",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_premier_league",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Tottenham Hotspur",
+        "Spurs",
+        "Tottenham"
+      ]
+    },
+    {
+      "canonical_id": "gb_tranmere_rovers_345",
+      "display_name": "Tranmere Rovers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "345",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Tranmere Rovers",
+        "Tranmere"
+      ]
+    },
+    {
+      "canonical_id": "gb_walsall_401",
+      "display_name": "Walsall",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "401",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Walsall"
+      ]
+    },
+    {
+      "canonical_id": "gb_watford_395",
+      "display_name": "Watford",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "395",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Watford"
+      ]
+    },
+    {
+      "canonical_id": "gb_wealdstone_3887",
+      "display_name": "Wealdstone",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "3887",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Wealdstone"
+      ]
+    },
+    {
+      "canonical_id": "gb_west_bromwich_albion_383",
+      "display_name": "West Bromwich Albion",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "383",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "West Bromwich Albion",
+        "West Brom",
+        "West Bromwich",
+        "WBA"
+      ]
+    },
+    {
+      "canonical_id": "gb_west_ham_united_371",
+      "display_name": "West Ham United",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "371",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "West Ham United",
+        "West Ham",
+        "West Ham Utd"
+      ]
+    },
+    {
+      "canonical_id": "gb_wigan_athletic_350",
+      "display_name": "Wigan Athletic",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "350",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Wigan Athletic",
+        "Wigan"
+      ]
+    },
+    {
+      "canonical_id": "gb_woking_290",
+      "display_name": "Woking",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "290",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Woking"
+      ]
+    },
+    {
+      "canonical_id": "gb_wolverhampton_wanderers_380",
+      "display_name": "Wolverhampton Wanderers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "380",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Wolverhampton Wanderers",
+        "Wolves",
+        "Wolverhampton"
+      ]
+    },
+    {
+      "canonical_id": "gb_worthing_128663",
+      "display_name": "Worthing",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "128663",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Worthing"
+      ]
+    },
+    {
+      "canonical_id": "gb_wrexham_352",
+      "display_name": "Wrexham",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "352",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_championship",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Wrexham"
+      ]
+    },
+    {
+      "canonical_id": "gb_wycombe_wanderers_344",
+      "display_name": "Wycombe Wanderers",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "344",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_one",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "Wycombe Wanderers",
+        "Wycombe"
+      ]
+    },
+    {
+      "canonical_id": "gb_yeovil_town_284",
+      "display_name": "Yeovil Town",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "284",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_national_league"
+      ],
+      "aliases": [
+        "Yeovil Town",
+        "Yeovil"
+      ]
+    },
+    {
+      "canonical_id": "gb_york_city_315",
+      "display_name": "York City",
+      "country": "GB",
+      "category": "SENIOR_MEN",
+      "espn_id": "315",
+      "betradar_id": null,
+      "league_keys": [
+        "eng_league_two",
+        "eng_efl_cup"
+      ],
+      "aliases": [
+        "York City"
+      ]
+    },
+    {
+      "canonical_id": "int_aek_athens_887",
+      "display_name": "AEK Athens",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "887",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "AEK Athens"
+      ]
+    },
+    {
+      "canonical_id": "int_agf_7853",
+      "display_name": "AGF",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "7853",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "AGF"
+      ]
+    },
+    {
+      "canonical_id": "int_albania_585",
+      "display_name": "Albania",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "585",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Albania"
+      ]
+    },
+    {
+      "canonical_id": "int_algeria_624",
+      "display_name": "Algeria",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "624",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Algeria"
+      ]
+    },
+    {
+      "canonical_id": "int_andorra_587",
+      "display_name": "Andorra",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "587",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Andorra"
+      ]
+    },
+    {
+      "canonical_id": "int_ararat_armenia_20024",
+      "display_name": "Ararat-Armenia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "20024",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Ararat-Armenia"
+      ]
+    },
+    {
+      "canonical_id": "int_argentina_202",
+      "display_name": "Argentina",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "202",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Argentina"
+      ]
+    },
+    {
+      "canonical_id": "int_armenia_579",
+      "display_name": "Armenia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "579",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Armenia"
+      ]
+    },
+    {
+      "canonical_id": "int_australia_628",
+      "display_name": "Australia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "628",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Australia"
+      ]
+    },
+    {
+      "canonical_id": "int_austria_474",
+      "display_name": "Austria",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "474",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Austria"
+      ]
+    },
+    {
+      "canonical_id": "int_azerbaijan_581",
+      "display_name": "Azerbaijan",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "581",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Azerbaijan"
+      ]
+    },
+    {
+      "canonical_id": "int_belarus_583",
+      "display_name": "Belarus",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "583",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Belarus"
+      ]
+    },
+    {
+      "canonical_id": "int_belgium_459",
+      "display_name": "Belgium",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "459",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Belgium"
+      ]
+    },
+    {
+      "canonical_id": "int_bodo_glimt_2980",
+      "display_name": "Bodo/Glimt",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2980",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Bodo/Glimt"
+      ]
+    },
+    {
+      "canonical_id": "int_borac_banja_luka_20710",
+      "display_name": "Borac Banja Luka",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "20710",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Borac Banja Luka",
+        "Borac"
+      ]
+    },
+    {
+      "canonical_id": "int_bosnia_herzegovina_452",
+      "display_name": "Bosnia-Herzegovina",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "452",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Bosnia-Herzegovina",
+        "Bosnia-Herz"
+      ]
+    },
+    {
+      "canonical_id": "int_brazil_205",
+      "display_name": "Brazil",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "205",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Brazil"
+      ]
+    },
+    {
+      "canonical_id": "int_bulgaria_462",
+      "display_name": "Bulgaria",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "462",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Bulgaria"
+      ]
+    },
+    {
+      "canonical_id": "int_cska_sofia_10834",
+      "display_name": "CSKA Sofia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "10834",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "CSKA Sofia"
+      ]
+    },
+    {
+      "canonical_id": "int_canada_206",
+      "display_name": "Canada",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "206",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Canada"
+      ]
+    },
+    {
+      "canonical_id": "int_cape_verde_2597",
+      "display_name": "Cape Verde",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2597",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Cape Verde"
+      ]
+    },
+    {
+      "canonical_id": "int_colombia_208",
+      "display_name": "Colombia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "208",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Colombia"
+      ]
+    },
+    {
+      "canonical_id": "int_congo_dr_2850",
+      "display_name": "Congo DR",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2850",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Congo DR"
+      ]
+    },
+    {
+      "canonical_id": "int_croatia_477",
+      "display_name": "Croatia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "477",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Croatia"
+      ]
+    },
+    {
+      "canonical_id": "int_curacao_11678",
+      "display_name": "Curaçao",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "11678",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Curaçao"
+      ]
+    },
+    {
+      "canonical_id": "int_cyprus_445",
+      "display_name": "Cyprus",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "445",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Cyprus"
+      ]
+    },
+    {
+      "canonical_id": "int_czechia_450",
+      "display_name": "Czechia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "450",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Czechia"
+      ]
+    },
+    {
+      "canonical_id": "int_denmark_479",
+      "display_name": "Denmark",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "479",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Denmark"
+      ]
+    },
+    {
+      "canonical_id": "int_dinamo_zagreb_597",
+      "display_name": "Dinamo Zagreb",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "597",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Dinamo Zagreb"
+      ]
+    },
+    {
+      "canonical_id": "int_ecuador_209",
+      "display_name": "Ecuador",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "209",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Ecuador"
+      ]
+    },
+    {
+      "canonical_id": "int_egnatia_21943",
+      "display_name": "Egnatia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "21943",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Egnatia"
+      ]
+    },
+    {
+      "canonical_id": "int_egypt_2620",
+      "display_name": "Egypt",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2620",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Egypt"
+      ]
+    },
+    {
+      "canonical_id": "int_england_448",
+      "display_name": "England",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "448",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "England"
+      ]
+    },
+    {
+      "canonical_id": "int_estonia_444",
+      "display_name": "Estonia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "444",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Estonia"
+      ]
+    },
+    {
+      "canonical_id": "int_f_c_k_benhavn_909",
+      "display_name": "F.C. København",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "909",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "F.C. København",
+        "København"
+      ]
+    },
+    {
+      "canonical_id": "int_fc_lugano_7672",
+      "display_name": "FC Lugano",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "7672",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "FC Lugano"
+      ]
+    },
+    {
+      "canonical_id": "int_fc_midtjylland_572",
+      "display_name": "FC Midtjylland",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "572",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "FC Midtjylland",
+        "Midtjylland"
+      ]
+    },
+    {
+      "canonical_id": "int_fc_nordsj_lland_3101",
+      "display_name": "FC Nordsjælland",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3101",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "FC Nordsjælland",
+        "Nordsjælland"
+      ]
+    },
+    {
+      "canonical_id": "int_fc_thun_3024",
+      "display_name": "FC Thun",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3024",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "FC Thun"
+      ]
+    },
+    {
+      "canonical_id": "int_faroe_islands_447",
+      "display_name": "Faroe Islands",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "447",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Faroe Islands"
+      ]
+    },
+    {
+      "canonical_id": "int_ferencvaros_622",
+      "display_name": "Ferencvaros",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "622",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Ferencvaros"
+      ]
+    },
+    {
+      "canonical_id": "int_finland_458",
+      "display_name": "Finland",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "458",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Finland"
+      ]
+    },
+    {
+      "canonical_id": "int_france_478",
+      "display_name": "France",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "478",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "France"
+      ]
+    },
+    {
+      "canonical_id": "int_georgia_584",
+      "display_name": "Georgia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "584",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Georgia"
+      ]
+    },
+    {
+      "canonical_id": "int_germany_481",
+      "display_name": "Germany",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "481",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Germany"
+      ]
+    },
+    {
+      "canonical_id": "int_ghana_4469",
+      "display_name": "Ghana",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "4469",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Ghana"
+      ]
+    },
+    {
+      "canonical_id": "int_gibraltar_16721",
+      "display_name": "Gibraltar",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "16721",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Gibraltar"
+      ]
+    },
+    {
+      "canonical_id": "int_greece_455",
+      "display_name": "Greece",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "455",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Greece"
+      ]
+    },
+    {
+      "canonical_id": "int_haiti_2654",
+      "display_name": "Haiti",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2654",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Haiti"
+      ]
+    },
+    {
+      "canonical_id": "int_hajduk_split_489",
+      "display_name": "Hajduk Split",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "489",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Hajduk Split"
+      ]
+    },
+    {
+      "canonical_id": "int_hapoel_be_er_13083",
+      "display_name": "Hapoel Be'er",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "13083",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Hapoel Be'er"
+      ]
+    },
+    {
+      "canonical_id": "int_hungary_480",
+      "display_name": "Hungary",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "480",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Hungary"
+      ]
+    },
+    {
+      "canonical_id": "int_iberia_1999_20025",
+      "display_name": "Iberia 1999",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "20025",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Iberia 1999"
+      ]
+    },
+    {
+      "canonical_id": "int_iceland_470",
+      "display_name": "Iceland",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "470",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Iceland"
+      ]
+    },
+    {
+      "canonical_id": "int_inter_d_escaldes_20703",
+      "display_name": "Inter D'Escaldes",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "20703",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Inter D'Escaldes"
+      ]
+    },
+    {
+      "canonical_id": "int_iran_469",
+      "display_name": "Iran",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "469",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Iran"
+      ]
+    },
+    {
+      "canonical_id": "int_iraq_4375",
+      "display_name": "Iraq",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "4375",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Iraq"
+      ]
+    },
+    {
+      "canonical_id": "int_israel_461",
+      "display_name": "Israel",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "461",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Israel"
+      ]
+    },
+    {
+      "canonical_id": "int_italy_162",
+      "display_name": "Italy",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "162",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Italy"
+      ]
+    },
+    {
+      "canonical_id": "int_ivory_coast_4789",
+      "display_name": "Ivory Coast",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "4789",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Ivory Coast"
+      ]
+    },
+    {
+      "canonical_id": "int_jablonec_7922",
+      "display_name": "Jablonec",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "7922",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Jablonec"
+      ]
+    },
+    {
+      "canonical_id": "int_jagiellonia_bialystok_11505",
+      "display_name": "Jagiellonia Bialystok",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "11505",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Jagiellonia Bialystok",
+        "Jagiellonia"
+      ]
+    },
+    {
+      "canonical_id": "int_japan_627",
+      "display_name": "Japan",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "627",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Japan"
+      ]
+    },
+    {
+      "canonical_id": "int_jordan_2917",
+      "display_name": "Jordan",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2917",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Jordan"
+      ]
+    },
+    {
+      "canonical_id": "int_kairat_almaty_2528",
+      "display_name": "Kairat Almaty",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2528",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Kairat Almaty"
+      ]
+    },
+    {
+      "canonical_id": "int_kauno_zalgiris_20028",
+      "display_name": "Kauno Zalgiris",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "20028",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Kauno Zalgiris"
+      ]
+    },
+    {
+      "canonical_id": "int_kazakhstan_2619",
+      "display_name": "Kazakhstan",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2619",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Kazakhstan"
+      ]
+    },
+    {
+      "canonical_id": "int_kosovo_18272",
+      "display_name": "Kosovo",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "18272",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Kosovo"
+      ]
+    },
+    {
+      "canonical_id": "int_kups_kuopio_8169",
+      "display_name": "KuPS Kuopio",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "8169",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "KuPS Kuopio"
+      ]
+    },
+    {
+      "canonical_id": "int_lask_linz_4411",
+      "display_name": "LASK Linz",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "4411",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "LASK Linz"
+      ]
+    },
+    {
+      "canonical_id": "int_latvia_456",
+      "display_name": "Latvia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "456",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Latvia"
+      ]
+    },
+    {
+      "canonical_id": "int_lech_poznan_2990",
+      "display_name": "Lech Poznan",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2990",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Lech Poznan"
+      ]
+    },
+    {
+      "canonical_id": "int_levski_sofia_490",
+      "display_name": "Levski Sofia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "490",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Levski Sofia"
+      ]
+    },
+    {
+      "canonical_id": "int_liechtenstein_589",
+      "display_name": "Liechtenstein",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "589",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Liechtenstein"
+      ]
+    },
+    {
+      "canonical_id": "int_lillestrom_987",
+      "display_name": "Lillestrom",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "987",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Lillestrom"
+      ]
+    },
+    {
+      "canonical_id": "int_lincoln_red_imps_17856",
+      "display_name": "Lincoln Red Imps",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "17856",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Lincoln Red Imps",
+        "Red Imps"
+      ]
+    },
+    {
+      "canonical_id": "int_lithuania_460",
+      "display_name": "Lithuania",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "460",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Lithuania"
+      ]
+    },
+    {
+      "canonical_id": "int_luxembourg_582",
+      "display_name": "Luxembourg",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "582",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Luxembourg"
+      ]
+    },
+    {
+      "canonical_id": "int_malta_453",
+      "display_name": "Malta",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "453",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Malta"
+      ]
+    },
+    {
+      "canonical_id": "int_mexico_203",
+      "display_name": "Mexico",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "203",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Mexico"
+      ]
+    },
+    {
+      "canonical_id": "int_mjallby_aif_20301",
+      "display_name": "Mjällby AIF",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "20301",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Mjällby AIF",
+        "Mjällby"
+      ]
+    },
+    {
+      "canonical_id": "int_moldova_483",
+      "display_name": "Moldova",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "483",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Moldova"
+      ]
+    },
+    {
+      "canonical_id": "int_montenegro_6775",
+      "display_name": "Montenegro",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "6775",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Montenegro"
+      ]
+    },
+    {
+      "canonical_id": "int_morocco_2869",
+      "display_name": "Morocco",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2869",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Morocco"
+      ]
+    },
+    {
+      "canonical_id": "int_nk_celje_3362",
+      "display_name": "NK Celje",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3362",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "NK Celje"
+      ]
+    },
+    {
+      "canonical_id": "int_netherlands_449",
+      "display_name": "Netherlands",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "449",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Netherlands"
+      ]
+    },
+    {
+      "canonical_id": "int_new_zealand_2666",
+      "display_name": "New Zealand",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2666",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "New Zealand"
+      ]
+    },
+    {
+      "canonical_id": "int_north_macedonia_463",
+      "display_name": "North Macedonia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "463",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "North Macedonia"
+      ]
+    },
+    {
+      "canonical_id": "int_northern_ireland_586",
+      "display_name": "Northern Ireland",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "586",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Northern Ireland",
+        "N Ireland"
+      ]
+    },
+    {
+      "canonical_id": "int_norway_464",
+      "display_name": "Norway",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "464",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Norway"
+      ]
+    },
+    {
+      "canonical_id": "int_ofi_crete_1010",
+      "display_name": "OFI Crete",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "1010",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "OFI Crete"
+      ]
+    },
+    {
+      "canonical_id": "int_olympiacos_435",
+      "display_name": "Olympiacos",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "435",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Olympiacos"
+      ]
+    },
+    {
+      "canonical_id": "int_omonia_nicosia_617",
+      "display_name": "Omonia Nicosia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "617",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Omonia Nicosia",
+        "Omonia"
+      ]
+    },
+    {
+      "canonical_id": "int_pafos_22281",
+      "display_name": "Pafos",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "22281",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Pafos"
+      ]
+    },
+    {
+      "canonical_id": "int_panama_2659",
+      "display_name": "Panama",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2659",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Panama"
+      ]
+    },
+    {
+      "canonical_id": "int_panathinaikos_443",
+      "display_name": "Panathinaikos",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "443",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Panathinaikos"
+      ]
+    },
+    {
+      "canonical_id": "int_paraguay_210",
+      "display_name": "Paraguay",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "210",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Paraguay"
+      ]
+    },
+    {
+      "canonical_id": "int_poland_471",
+      "display_name": "Poland",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "471",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Poland"
+      ]
+    },
+    {
+      "canonical_id": "int_portugal_482",
+      "display_name": "Portugal",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "482",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Portugal"
+      ]
+    },
+    {
+      "canonical_id": "int_qatar_4398",
+      "display_name": "Qatar",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "4398",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Qatar"
+      ]
+    },
+    {
+      "canonical_id": "int_rb_salzburg_2790",
+      "display_name": "RB Salzburg",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2790",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "RB Salzburg"
+      ]
+    },
+    {
+      "canonical_id": "int_red_star_belgrade_2290",
+      "display_name": "Red Star Belgrade",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2290",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Red Star Belgrade",
+        "Red Star"
+      ]
+    },
+    {
+      "canonical_id": "int_republic_of_ireland_476",
+      "display_name": "Republic of Ireland",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "476",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Republic of Ireland",
+        "Rep Ireland"
+      ]
+    },
+    {
+      "canonical_id": "int_riga_fc_19246",
+      "display_name": "Riga FC",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "19246",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Riga FC"
+      ]
+    },
+    {
+      "canonical_id": "int_romania_473",
+      "display_name": "Romania",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "473",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Romania"
+      ]
+    },
+    {
+      "canonical_id": "int_sk_brann_620",
+      "display_name": "SK Brann",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "620",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "SK Brann"
+      ]
+    },
+    {
+      "canonical_id": "int_sk_sturm_graz_3746",
+      "display_name": "SK Sturm Graz",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3746",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "SK Sturm Graz",
+        "Sturm Graz"
+      ]
+    },
+    {
+      "canonical_id": "int_sabah_fk_21922",
+      "display_name": "Sabah FK",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "21922",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Sabah FK",
+        "Sabah"
+      ]
+    },
+    {
+      "canonical_id": "int_san_marino_588",
+      "display_name": "San Marino",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "588",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "San Marino"
+      ]
+    },
+    {
+      "canonical_id": "int_saudi_arabia_655",
+      "display_name": "Saudi Arabia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "655",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Saudi Arabia"
+      ]
+    },
+    {
+      "canonical_id": "int_scotland_580",
+      "display_name": "Scotland",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "580",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Scotland"
+      ]
+    },
+    {
+      "canonical_id": "int_senegal_654",
+      "display_name": "Senegal",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "654",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Senegal"
+      ]
+    },
+    {
+      "canonical_id": "int_serbia_6757",
+      "display_name": "Serbia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "6757",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Serbia"
+      ]
+    },
+    {
+      "canonical_id": "int_shakhtar_donetsk_493",
+      "display_name": "Shakhtar Donetsk",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "493",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Shakhtar Donetsk",
+        "Shakhtar"
+      ]
+    },
+    {
+      "canonical_id": "int_slavia_prague_494",
+      "display_name": "Slavia Prague",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "494",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Slavia Prague"
+      ]
+    },
+    {
+      "canonical_id": "int_slovakia_468",
+      "display_name": "Slovakia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "468",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Slovakia"
+      ]
+    },
+    {
+      "canonical_id": "int_slovan_bratislava_521",
+      "display_name": "Slovan Bratislava",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "521",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Slovan Bratislava",
+        "S Bratislava"
+      ]
+    },
+    {
+      "canonical_id": "int_slovenia_472",
+      "display_name": "Slovenia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "472",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Slovenia"
+      ]
+    },
+    {
+      "canonical_id": "int_south_africa_467",
+      "display_name": "South Africa",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "467",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "South Africa"
+      ]
+    },
+    {
+      "canonical_id": "int_south_korea_451",
+      "display_name": "South Korea",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "451",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "South Korea"
+      ]
+    },
+    {
+      "canonical_id": "int_spain_164",
+      "display_name": "Spain",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "164",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Spain"
+      ]
+    },
+    {
+      "canonical_id": "int_sparta_prague_433",
+      "display_name": "Sparta Prague",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "433",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Sparta Prague",
+        "Sparta"
+      ]
+    },
+    {
+      "canonical_id": "int_sweden_466",
+      "display_name": "Sweden",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "466",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Sweden"
+      ]
+    },
+    {
+      "canonical_id": "int_switzerland_475",
+      "display_name": "Switzerland",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "475",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Switzerland"
+      ]
+    },
+    {
+      "canonical_id": "int_torreense_21615",
+      "display_name": "Torreense",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "21615",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Torreense"
+      ]
+    },
+    {
+      "canonical_id": "int_tunisia_659",
+      "display_name": "Tunisia",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "659",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Tunisia"
+      ]
+    },
+    {
+      "canonical_id": "int_turkiye_465",
+      "display_name": "Türkiye",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "465",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league",
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Türkiye"
+      ]
+    },
+    {
+      "canonical_id": "int_ukraine_457",
+      "display_name": "Ukraine",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "457",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Ukraine"
+      ]
+    },
+    {
+      "canonical_id": "int_united_states_660",
+      "display_name": "United States",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "660",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "United States",
+        "USA"
+      ]
+    },
+    {
+      "canonical_id": "int_universitatea_craiova_8089",
+      "display_name": "Universitatea Craiova",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "8089",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Universitatea Craiova",
+        "Craiova"
+      ]
+    },
+    {
+      "canonical_id": "int_uruguay_212",
+      "display_name": "Uruguay",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "212",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Uruguay"
+      ]
+    },
+    {
+      "canonical_id": "int_uzbekistan_2570",
+      "display_name": "Uzbekistan",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2570",
+      "betradar_id": null,
+      "league_keys": [
+        "fifa_world_cup"
+      ],
+      "aliases": [
+        "Uzbekistan"
+      ]
+    },
+    {
+      "canonical_id": "int_viking_fk_510",
+      "display_name": "Viking FK",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "510",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Viking FK"
+      ]
+    },
+    {
+      "canonical_id": "int_viktoria_plzen_11706",
+      "display_name": "Viktoria Plzen",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "11706",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Viktoria Plzen"
+      ]
+    },
+    {
+      "canonical_id": "int_wales_578",
+      "display_name": "Wales",
+      "country": "INT",
+      "category": "SENIOR_MEN",
+      "espn_id": "578",
+      "betradar_id": null,
+      "league_keys": [
+        "uefa_nations_league"
+      ],
+      "aliases": [
+        "Wales"
+      ]
+    },
+    {
+      "canonical_id": "it_ac_milan_103",
+      "display_name": "AC Milan",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "103",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "AC Milan",
+        "Milan"
+      ]
+    },
+    {
+      "canonical_id": "it_as_roma_104",
+      "display_name": "AS Roma",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "104",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "AS Roma",
+        "Roma"
+      ]
+    },
+    {
+      "canonical_id": "it_arezzo_3345",
+      "display_name": "Arezzo",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3345",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Arezzo"
+      ]
+    },
+    {
+      "canonical_id": "it_ascoli_3346",
+      "display_name": "Ascoli",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3346",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Ascoli"
+      ]
+    },
+    {
+      "canonical_id": "it_atalanta_105",
+      "display_name": "Atalanta",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "105",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a",
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Atalanta"
+      ]
+    },
+    {
+      "canonical_id": "it_benevento_4059",
+      "display_name": "Benevento",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "4059",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Benevento"
+      ]
+    },
+    {
+      "canonical_id": "it_bologna_107",
+      "display_name": "Bologna",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "107",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Bologna"
+      ]
+    },
+    {
+      "canonical_id": "it_cagliari_2925",
+      "display_name": "Cagliari",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2925",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Cagliari"
+      ]
+    },
+    {
+      "canonical_id": "it_carrarese_3988",
+      "display_name": "Carrarese",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3988",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Carrarese"
+      ]
+    },
+    {
+      "canonical_id": "it_catanzaro_3257",
+      "display_name": "Catanzaro",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3257",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Catanzaro"
+      ]
+    },
+    {
+      "canonical_id": "it_cesena_3337",
+      "display_name": "Cesena",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3337",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Cesena"
+      ]
+    },
+    {
+      "canonical_id": "it_como_2572",
+      "display_name": "Como",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2572",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Como"
+      ]
+    },
+    {
+      "canonical_id": "it_cremonese_4050",
+      "display_name": "Cremonese",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "4050",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Cremonese"
+      ]
+    },
+    {
+      "canonical_id": "it_empoli_2574",
+      "display_name": "Empoli",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2574",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Empoli"
+      ]
+    },
+    {
+      "canonical_id": "it_fiorentina_109",
+      "display_name": "Fiorentina",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "109",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Fiorentina"
+      ]
+    },
+    {
+      "canonical_id": "it_frosinone_4057",
+      "display_name": "Frosinone",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "4057",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Frosinone"
+      ]
+    },
+    {
+      "canonical_id": "it_genoa_3263",
+      "display_name": "Genoa",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3263",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Genoa"
+      ]
+    },
+    {
+      "canonical_id": "it_hellas_verona_119",
+      "display_name": "Hellas Verona",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "119",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Hellas Verona",
+        "Verona"
+      ]
+    },
+    {
+      "canonical_id": "it_internazionale_110",
+      "display_name": "Internazionale",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "110",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Internazionale",
+        "Inter Milan"
+      ]
+    },
+    {
+      "canonical_id": "it_juve_stabia_3975",
+      "display_name": "Juve Stabia",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3975",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Juve Stabia"
+      ]
+    },
+    {
+      "canonical_id": "it_juventus_111",
+      "display_name": "Juventus",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "111",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Juventus",
+        "Juve"
+      ]
+    },
+    {
+      "canonical_id": "it_lazio_112",
+      "display_name": "Lazio",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "112",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Lazio"
+      ]
+    },
+    {
+      "canonical_id": "it_lecce_113",
+      "display_name": "Lecce",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "113",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Lecce"
+      ]
+    },
+    {
+      "canonical_id": "it_mantova_3991",
+      "display_name": "Mantova",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3991",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Mantova"
+      ]
+    },
+    {
+      "canonical_id": "it_modena_2573",
+      "display_name": "Modena",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2573",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Modena"
+      ]
+    },
+    {
+      "canonical_id": "it_monza_4007",
+      "display_name": "Monza",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "4007",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Monza"
+      ]
+    },
+    {
+      "canonical_id": "it_napoli_114",
+      "display_name": "Napoli",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "114",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Napoli"
+      ]
+    },
+    {
+      "canonical_id": "it_padova_3952",
+      "display_name": "Padova",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3952",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Padova"
+      ]
+    },
+    {
+      "canonical_id": "it_palermo_2923",
+      "display_name": "Palermo",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2923",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Palermo"
+      ]
+    },
+    {
+      "canonical_id": "it_parma_115",
+      "display_name": "Parma",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "115",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Parma"
+      ]
+    },
+    {
+      "canonical_id": "it_pisa_3956",
+      "display_name": "Pisa",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3956",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Pisa"
+      ]
+    },
+    {
+      "canonical_id": "it_sampdoria_2734",
+      "display_name": "Sampdoria",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2734",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Sampdoria"
+      ]
+    },
+    {
+      "canonical_id": "it_sassuolo_3997",
+      "display_name": "Sassuolo",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3997",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Sassuolo"
+      ]
+    },
+    {
+      "canonical_id": "it_sudtirol_11139",
+      "display_name": "Sudtirol",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "11139",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Sudtirol"
+      ]
+    },
+    {
+      "canonical_id": "it_torino_239",
+      "display_name": "Torino",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "239",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Torino"
+      ]
+    },
+    {
+      "canonical_id": "it_us_avellino_4055",
+      "display_name": "US Avellino",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "4055",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "US Avellino",
+        "Avellino"
+      ]
+    },
+    {
+      "canonical_id": "it_udinese_118",
+      "display_name": "Udinese",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "118",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Udinese"
+      ]
+    },
+    {
+      "canonical_id": "it_venezia_17530",
+      "display_name": "Venezia",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "17530",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_a"
+      ],
+      "aliases": [
+        "Venezia"
+      ]
+    },
+    {
+      "canonical_id": "it_vicenza_120",
+      "display_name": "Vicenza",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "120",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Vicenza"
+      ]
+    },
+    {
+      "canonical_id": "it_virtus_entella_11137",
+      "display_name": "Virtus Entella",
+      "country": "IT",
+      "category": "SENIOR_MEN",
+      "espn_id": "11137",
+      "betradar_id": null,
+      "league_keys": [
+        "ita_serie_b"
+      ],
+      "aliases": [
+        "Virtus Entella"
+      ]
+    },
+    {
+      "canonical_id": "nl_ado_den_haag_2726",
+      "display_name": "ADO Den Haag",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "2726",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "ADO Den Haag"
+      ]
+    },
+    {
+      "canonical_id": "nl_az_alkmaar_140",
+      "display_name": "AZ Alkmaar",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "140",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "AZ Alkmaar",
+        "AZ"
+      ]
+    },
+    {
+      "canonical_id": "nl_ajax_amsterdam_139",
+      "display_name": "Ajax Amsterdam",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "139",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie",
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Ajax Amsterdam",
+        "Ajax"
+      ]
+    },
+    {
+      "canonical_id": "nl_almere_city_5291",
+      "display_name": "Almere City",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "5291",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "Almere City"
+      ]
+    },
+    {
+      "canonical_id": "nl_de_graafschap_144",
+      "display_name": "De Graafschap",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "144",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "De Graafschap"
+      ]
+    },
+    {
+      "canonical_id": "nl_excelsior_2566",
+      "display_name": "Excelsior",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "2566",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "Excelsior"
+      ]
+    },
+    {
+      "canonical_id": "nl_fc_den_bosch_271",
+      "display_name": "FC Den Bosch",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "271",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "FC Den Bosch"
+      ]
+    },
+    {
+      "canonical_id": "nl_fc_dordrecht_4426",
+      "display_name": "FC Dordrecht",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "4426",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "FC Dordrecht",
+        "Dordrecht"
+      ]
+    },
+    {
+      "canonical_id": "nl_fc_eindhoven_3732",
+      "display_name": "FC Eindhoven",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "3732",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "FC Eindhoven"
+      ]
+    },
+    {
+      "canonical_id": "nl_fc_emmen_3707",
+      "display_name": "FC Emmen",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "3707",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "FC Emmen",
+        "Emmen"
+      ]
+    },
+    {
+      "canonical_id": "nl_fc_groningen_145",
+      "display_name": "FC Groningen",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "145",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "FC Groningen"
+      ]
+    },
+    {
+      "canonical_id": "nl_fc_twente_152",
+      "display_name": "FC Twente",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "152",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie",
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "FC Twente",
+        "Twente"
+      ]
+    },
+    {
+      "canonical_id": "nl_fc_utrecht_153",
+      "display_name": "FC Utrecht",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "153",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "FC Utrecht",
+        "Utrecht"
+      ]
+    },
+    {
+      "canonical_id": "nl_fc_volendam_2727",
+      "display_name": "FC Volendam",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "2727",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "FC Volendam"
+      ]
+    },
+    {
+      "canonical_id": "nl_feyenoord_rotterdam_142",
+      "display_name": "Feyenoord Rotterdam",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "142",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Feyenoord Rotterdam",
+        "Feyenoord"
+      ]
+    },
+    {
+      "canonical_id": "nl_fortuna_sittard_143",
+      "display_name": "Fortuna Sittard",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "143",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "Fortuna Sittard",
+        "Fortuna"
+      ]
+    },
+    {
+      "canonical_id": "nl_go_ahead_eagles_3706",
+      "display_name": "Go Ahead Eagles",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "3706",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "Go Ahead Eagles"
+      ]
+    },
+    {
+      "canonical_id": "nl_heerenveen_146",
+      "display_name": "Heerenveen",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "146",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "Heerenveen"
+      ]
+    },
+    {
+      "canonical_id": "nl_helmond_sport_3775",
+      "display_name": "Helmond Sport",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "3775",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "Helmond Sport",
+        "Helmond Spor"
+      ]
+    },
+    {
+      "canonical_id": "nl_heracles_almelo_3708",
+      "display_name": "Heracles Almelo",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "3708",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "Heracles Almelo",
+        "Heracles"
+      ]
+    },
+    {
+      "canonical_id": "nl_jong_az_18748",
+      "display_name": "Jong AZ",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "18748",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "Jong AZ"
+      ]
+    },
+    {
+      "canonical_id": "nl_jong_ajax_10597",
+      "display_name": "Jong Ajax",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "10597",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "Jong Ajax"
+      ]
+    },
+    {
+      "canonical_id": "nl_jong_fc_utrecht_18278",
+      "display_name": "Jong FC Utrecht",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "18278",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "Jong FC Utrecht",
+        "Jong Utrecht"
+      ]
+    },
+    {
+      "canonical_id": "nl_jong_psv_9983",
+      "display_name": "Jong PSV",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "9983",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "Jong PSV"
+      ]
+    },
+    {
+      "canonical_id": "nl_mvv_maastricht_3730",
+      "display_name": "MVV Maastricht",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "3730",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "MVV Maastricht",
+        "Maastricht"
+      ]
+    },
+    {
+      "canonical_id": "nl_nac_breda_141",
+      "display_name": "NAC Breda",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "141",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "NAC Breda"
+      ]
+    },
+    {
+      "canonical_id": "nl_nec_nijmegen_147",
+      "display_name": "NEC Nijmegen",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "147",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "NEC Nijmegen",
+        "NEC"
+      ]
+    },
+    {
+      "canonical_id": "nl_pec_zwolle_2565",
+      "display_name": "PEC Zwolle",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "2565",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "PEC Zwolle"
+      ]
+    },
+    {
+      "canonical_id": "nl_psv_eindhoven_148",
+      "display_name": "PSV Eindhoven",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "148",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "PSV Eindhoven",
+        "PSV"
+      ]
+    },
+    {
+      "canonical_id": "nl_rkc_waalwijk_155",
+      "display_name": "RKC Waalwijk",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "155",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "RKC Waalwijk"
+      ]
+    },
+    {
+      "canonical_id": "nl_roda_jc_kerkrade_149",
+      "display_name": "Roda JC Kerkrade",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "149",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "Roda JC Kerkrade",
+        "Roda JC"
+      ]
+    },
+    {
+      "canonical_id": "nl_sc_cambuur_3736",
+      "display_name": "SC Cambuur",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "3736",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "SC Cambuur",
+        "Cambuur"
+      ]
+    },
+    {
+      "canonical_id": "nl_sparta_rotterdam_151",
+      "display_name": "Sparta Rotterdam",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "151",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "Sparta Rotterdam",
+        "Sparta"
+      ]
+    },
+    {
+      "canonical_id": "nl_top_oss_3728",
+      "display_name": "TOP Oss",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "3728",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "TOP Oss"
+      ]
+    },
+    {
+      "canonical_id": "nl_telstar_3735",
+      "display_name": "Telstar",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "3735",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "Telstar"
+      ]
+    },
+    {
+      "canonical_id": "nl_vvv_venlo_3731",
+      "display_name": "VVV-Venlo",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "3731",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "VVV-Venlo",
+        "VVV Venlo"
+      ]
+    },
+    {
+      "canonical_id": "nl_vitesse_154",
+      "display_name": "Vitesse",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "154",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eerste_divisie"
+      ],
+      "aliases": [
+        "Vitesse"
+      ]
+    },
+    {
+      "canonical_id": "nl_willem_ii_156",
+      "display_name": "Willem II",
+      "country": "NL",
+      "category": "SENIOR_MEN",
+      "espn_id": "156",
+      "betradar_id": null,
+      "league_keys": [
+        "ned_eredivisie"
+      ],
+      "aliases": [
+        "Willem II"
+      ]
+    },
+    {
+      "canonical_id": "pt_academico_de_viseu_21607",
+      "display_name": "Académico de Viseu",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "21607",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Académico de Viseu",
+        "Académico"
+      ]
+    },
+    {
+      "canonical_id": "pt_alverca_21613",
+      "display_name": "Alverca",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "21613",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Alverca"
+      ]
+    },
+    {
+      "canonical_id": "pt_arouca_15784",
+      "display_name": "Arouca",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "15784",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Arouca"
+      ]
+    },
+    {
+      "canonical_id": "pt_benfica_1929",
+      "display_name": "Benfica",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "1929",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Benfica",
+        "SL Benfica"
+      ]
+    },
+    {
+      "canonical_id": "pt_braga_2994",
+      "display_name": "Braga",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2994",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga",
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Braga",
+        "SC Braga"
+      ]
+    },
+    {
+      "canonical_id": "pt_c_d_nacional_3472",
+      "display_name": "C.D. Nacional",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3472",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "C.D. Nacional",
+        "Nacional"
+      ]
+    },
+    {
+      "canonical_id": "pt_casa_pia_21581",
+      "display_name": "Casa Pia",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "21581",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Casa Pia"
+      ]
+    },
+    {
+      "canonical_id": "pt_estoril_12216",
+      "display_name": "Estoril",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "12216",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Estoril"
+      ]
+    },
+    {
+      "canonical_id": "pt_estrela_21610",
+      "display_name": "Estrela",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "21610",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Estrela"
+      ]
+    },
+    {
+      "canonical_id": "pt_fc_famalicao_12698",
+      "display_name": "FC Famalicao",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "12698",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "FC Famalicao"
+      ]
+    },
+    {
+      "canonical_id": "pt_fc_porto_437",
+      "display_name": "FC Porto",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "437",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "FC Porto",
+        "Porto"
+      ]
+    },
+    {
+      "canonical_id": "pt_gil_vicente_3699",
+      "display_name": "Gil Vicente",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3699",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Gil Vicente"
+      ]
+    },
+    {
+      "canonical_id": "pt_maritimo_552",
+      "display_name": "Maritimo",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "552",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Maritimo"
+      ]
+    },
+    {
+      "canonical_id": "pt_moreirense_3696",
+      "display_name": "Moreirense",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3696",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Moreirense"
+      ]
+    },
+    {
+      "canonical_id": "pt_rio_ave_3822",
+      "display_name": "Rio Ave",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "3822",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Rio Ave"
+      ]
+    },
+    {
+      "canonical_id": "pt_santa_clara_12215",
+      "display_name": "Santa Clara",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "12215",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Santa Clara"
+      ]
+    },
+    {
+      "canonical_id": "pt_sporting_cp_2250",
+      "display_name": "Sporting CP",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "2250",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Sporting CP",
+        "Sporting",
+        "Sp. Lizbon",
+        "Sporting Lizbon"
+      ]
+    },
+    {
+      "canonical_id": "pt_vitoria_de_guimaraes_5309",
+      "display_name": "Vitória de Guimaraes",
+      "country": "PT",
+      "category": "SENIOR_MEN",
+      "espn_id": "5309",
+      "betradar_id": null,
+      "league_keys": [
+        "por_primeira_liga"
+      ],
+      "aliases": [
+        "Vitória de Guimaraes",
+        "Vitória"
+      ]
+    },
+    {
+      "canonical_id": "tr_alanyaspor_9078",
+      "display_name": "Alanyaspor",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "9078",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Alanyaspor",
+        "Alanya"
+      ]
+    },
+    {
+      "canonical_id": "tr_amed_sfk_132335",
+      "display_name": "Amed SFK",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "132335",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Amed SFK",
+        "Amedspor",
+        "Amed Sportif"
+      ]
+    },
+    {
+      "canonical_id": "tr_besiktas_1895",
+      "display_name": "Besiktas",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "1895",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig",
+        "uefa_europa_league"
+      ],
+      "aliases": [
+        "Besiktas",
+        "Beşiktaş",
+        "BJK"
+      ]
+    },
+    {
+      "canonical_id": "tr_caykur_rizespor_7656",
+      "display_name": "Caykur Rizespor",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "7656",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Caykur Rizespor",
+        "Ç.Rizespor",
+        "Rizespor",
+        "Çaykur Rizespor"
+      ]
+    },
+    {
+      "canonical_id": "tr_erzurum_bb_19267",
+      "display_name": "Erzurum BB",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "19267",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Erzurum BB",
+        "Erzurum",
+        "Erzurumspor",
+        "Erzurumspor FK"
+      ]
+    },
+    {
+      "canonical_id": "tr_eyupspor_20729",
+      "display_name": "Eyupspor",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "20729",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Eyupspor",
+        "Eyüpspor",
+        "Eyüp"
+      ]
+    },
+    {
+      "canonical_id": "tr_fenerbahce_436",
+      "display_name": "Fenerbahce",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "436",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Fenerbahce",
+        "F.Bahçe",
+        "Fenerbahçe"
+      ]
+    },
+    {
+      "canonical_id": "tr_galatasaray_432",
+      "display_name": "Galatasaray",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "432",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig",
+        "uefa_champions_league"
+      ],
+      "aliases": [
+        "Galatasaray",
+        "G.Saray",
+        "Galatasaray SK"
+      ]
+    },
+    {
+      "canonical_id": "tr_gaziantep_fk_20070",
+      "display_name": "Gaziantep FK",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "20070",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Gaziantep FK",
+        "Gaziantep"
+      ]
+    },
+    {
+      "canonical_id": "tr_genclerbirligi_996",
+      "display_name": "Genclerbirligi",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "996",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Genclerbirligi",
+        "Genclerbirli",
+        "Gençlerbirliği",
+        "G.Birliği"
+      ]
+    },
+    {
+      "canonical_id": "tr_goztepe_789",
+      "display_name": "Goztepe",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "789",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Goztepe",
+        "Göztepe"
+      ]
+    },
+    {
+      "canonical_id": "tr_istanbul_basaksehir_7914",
+      "display_name": "Istanbul Basaksehir",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "7914",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Istanbul Basaksehir",
+        "Istanbul BB",
+        "Başakşehir",
+        "B.Şehir",
+        "İst. Başakşehir",
+        "Rams Başakşehir",
+        "Basaksehir"
+      ]
+    },
+    {
+      "canonical_id": "tr_kasimpasa_6870",
+      "display_name": "Kasimpasa",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "6870",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Kasimpasa",
+        "Kasımpaşa"
+      ]
+    },
+    {
+      "canonical_id": "tr_kocaelispor_995",
+      "display_name": "Kocaelispor",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "995",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Kocaelispor",
+        "Kocaeli"
+      ]
+    },
+    {
+      "canonical_id": "tr_konyaspor_7648",
+      "display_name": "Konyaspor",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "7648",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Konyaspor",
+        "Konya"
+      ]
+    },
+    {
+      "canonical_id": "tr_samsunspor_11429",
+      "display_name": "Samsunspor",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "11429",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Samsunspor",
+        "Samsun"
+      ]
+    },
+    {
+      "canonical_id": "tr_trabzonspor_997",
+      "display_name": "Trabzonspor",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "997",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig",
+        "uefa_conference_league"
+      ],
+      "aliases": [
+        "Trabzonspor",
+        "Trabzon"
+      ]
+    },
+    {
+      "canonical_id": "tr_corum_fk_132334",
+      "display_name": "Çorum FK",
+      "country": "TR",
+      "category": "SENIOR_MEN",
+      "espn_id": "132334",
+      "betradar_id": null,
+      "league_keys": [
+        "tur_super_lig"
+      ],
+      "aliases": [
+        "Çorum FK"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "active_season": "2026-27",
+  "season_start_utc": "2026-07-01T00:00:00Z",
+  "season_end_utc": "2027-06-30T23:59:59Z",
+  "tier1": [
+    {
+      "league_key": "tur_super_lig",
+      "name_tr": "Türkiye Süper Lig",
+      "country": "TR",
+      "competition_type": "league",
+      "iddaa_competition_ids": [584],
+      "espn_slug": "tur.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "tur_cup",
+      "name_tr": "Türkiye Kupası",
+      "country": "TR",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [1983],
+      "espn_slug": null,
+      "has_espn": false,
+      "cross_verify_via_betradar_and_aliases": true
+    },
+    {
+      "league_key": "eng_premier_league",
+      "name_tr": "İngiltere Premier Lig",
+      "country": "GB",
+      "competition_type": "league",
+      "iddaa_competition_ids": [43],
+      "espn_slug": "eng.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "esp_la_liga",
+      "name_tr": "İspanya La Liga",
+      "country": "ES",
+      "competition_type": "league",
+      "iddaa_competition_ids": [129],
+      "espn_slug": "esp.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "ita_serie_a",
+      "name_tr": "İtalya Serie A",
+      "country": "IT",
+      "competition_type": "league",
+      "iddaa_competition_ids": [143],
+      "espn_slug": "ita.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "ger_bundesliga",
+      "name_tr": "Almanya Bundesliga",
+      "country": "DE",
+      "competition_type": "league",
+      "iddaa_competition_ids": [45],
+      "espn_slug": "ger.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "fra_ligue_1",
+      "name_tr": "Fransa Ligue 1",
+      "country": "FR",
+      "competition_type": "league",
+      "iddaa_competition_ids": [381],
+      "espn_slug": "fra.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "ned_eredivisie",
+      "name_tr": "Hollanda Eredivisie",
+      "country": "NL",
+      "competition_type": "league",
+      "iddaa_competition_ids": [322],
+      "espn_slug": "ned.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "por_primeira_liga",
+      "name_tr": "Portekiz Premier Lig",
+      "country": "PT",
+      "competition_type": "league",
+      "iddaa_competition_ids": [566],
+      "espn_slug": "por.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "uefa_champions_league",
+      "name_tr": "UEFA Şampiyonlar Ligi",
+      "country": "INT",
+      "competition_type": "continental_cup",
+      "iddaa_competition_ids": [126, 46194],
+      "espn_slug": "uefa.champions",
+      "has_espn": true
+    },
+    {
+      "league_key": "uefa_europa_league",
+      "name_tr": "UEFA Avrupa Ligi",
+      "country": "INT",
+      "competition_type": "continental_cup",
+      "iddaa_competition_ids": [46195, 588],
+      "espn_slug": "uefa.europa",
+      "has_espn": true
+    },
+    {
+      "league_key": "uefa_conference_league",
+      "name_tr": "UEFA Avrupa Konferans Ligi",
+      "country": "INT",
+      "competition_type": "continental_cup",
+      "iddaa_competition_ids": [23986],
+      "espn_slug": "uefa.europa.conf",
+      "has_espn": true
+    },
+    {
+      "league_key": "uefa_nations_league",
+      "name_tr": "UEFA Uluslar Ligi",
+      "country": "INT",
+      "competition_type": "international",
+      "iddaa_competition_ids": [1407],
+      "espn_slug": "uefa.nations",
+      "has_espn": true
+    },
+    {
+      "league_key": "fifa_world_cup",
+      "name_tr": "FIFA Dünya Kupası",
+      "country": "INT",
+      "competition_type": "international",
+      "iddaa_competition_ids": [1495, 136],
+      "espn_slug": "fifa.world",
+      "has_espn": true
+    }
+  ],
+  "tier2_espn": [
+    {
+      "league_key": "eng_championship",
+      "name_tr": "İngiltere Championship",
+      "country": "GB",
+      "competition_type": "league",
+      "iddaa_competition_ids": [52],
+      "espn_slug": "eng.2",
+      "has_espn": true
+    },
+    {
+      "league_key": "eng_league_one",
+      "name_tr": "İngiltere 1. Lig",
+      "country": "GB",
+      "competition_type": "league",
+      "iddaa_competition_ids": [24],
+      "espn_slug": "eng.3",
+      "has_espn": true
+    },
+    {
+      "league_key": "eng_league_two",
+      "name_tr": "İngiltere 2. Lig",
+      "country": "GB",
+      "competition_type": "league",
+      "iddaa_competition_ids": [12],
+      "espn_slug": "eng.4",
+      "has_espn": true
+    },
+    {
+      "league_key": "eng_national_league",
+      "name_tr": "İngiltere Ulusal Lig",
+      "country": "GB",
+      "competition_type": "league",
+      "iddaa_competition_ids": [401],
+      "espn_slug": "eng.5",
+      "has_espn": true
+    },
+    {
+      "league_key": "eng_efl_cup",
+      "name_tr": "İngiltere EFL Kupası",
+      "country": "GB",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [151],
+      "espn_slug": "eng.league_cup",
+      "has_espn": true
+    },
+    {
+      "league_key": "ita_serie_b",
+      "name_tr": "İtalya Serie B",
+      "country": "IT",
+      "competition_type": "league",
+      "iddaa_competition_ids": [1774],
+      "espn_slug": "ita.2",
+      "has_espn": true
+    },
+    {
+      "league_key": "esp_la_liga_2",
+      "name_tr": "İspanya La Liga 2",
+      "country": "ES",
+      "competition_type": "league",
+      "iddaa_competition_ids": [1951],
+      "espn_slug": "esp.2",
+      "has_espn": true
+    },
+    {
+      "league_key": "ger_2_bundesliga",
+      "name_tr": "Almanya 2. Bundesliga",
+      "country": "DE",
+      "competition_type": "league",
+      "iddaa_competition_ids": [132],
+      "espn_slug": "ger.2",
+      "has_espn": true
+    },
+    {
+      "league_key": "fra_ligue_2",
+      "name_tr": "Fransa Ligue 2",
+      "country": "FR",
+      "competition_type": "league",
+      "iddaa_competition_ids": [614],
+      "espn_slug": "fra.2",
+      "has_espn": true
+    },
+    {
+      "league_key": "ned_eerste_divisie",
+      "name_tr": "Hollanda 1. Lig",
+      "country": "NL",
+      "competition_type": "league",
+      "iddaa_competition_ids": [681],
+      "espn_slug": "ned.2",
+      "has_espn": true
+    },
+    {
+      "league_key": "bel_pro_league",
+      "name_tr": "Belçika Pro Lig",
+      "country": "BE",
+      "competition_type": "league",
+      "iddaa_competition_ids": [148],
+      "espn_slug": "bel.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "sco_premiership",
+      "name_tr": "İskoçya Premier Ligi",
+      "country": "GB",
+      "competition_type": "league",
+      "iddaa_competition_ids": [149],
+      "espn_slug": "sco.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "sco_championship",
+      "name_tr": "İskoçya Championship",
+      "country": "GB",
+      "competition_type": "league",
+      "iddaa_competition_ids": [613],
+      "espn_slug": "sco.2",
+      "has_espn": true
+    },
+    {
+      "league_key": "tur_1_lig",
+      "name_tr": "Türkiye 1. Lig",
+      "country": "TR",
+      "competition_type": "league",
+      "iddaa_competition_ids": [585],
+      "espn_slug": "tur.2",
+      "has_espn": true
+    }
+  ]
+}
