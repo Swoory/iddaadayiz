@@ -410,8 +410,8 @@ Bir çalıştırmanın yeni `snapshot.json` ve `accuracy.json` yayınlayabilmesi
 - **Kabul Kriteri:** Kontrast, `tabular-nums` hizalaması, taşma/kırılma ve `≥ 44px` dokunma alanı kusursuz; mor/neon/AI slop izi yok.
 
 ### Faz 6 — GitHub Actions Otomasyonu & GitHub Pages Canlı Yayın
-- [ ] `update.yml` (`08:00`, `14:00`, `18:30 TR` + `workflow_dispatch` + 30 gün audit temizliği), `ci.yml`, `deploy.yml`.
-- [ ] GitHub Secrets yapılandırması, fail-closed `status.json` koruması ve ilk gerçek canlı yayın.
+- [x] `update.yml` (`08:00`, `14:00`, `18:30 TR` + `workflow_dispatch` + 30 gün audit temizliği), `ci.yml`, `deploy.yml`.
+- [x] GitHub Secrets yapılandırması, fail-closed `status.json` koruması ve ilk gerçek canlı yayın.
 - [ ] Android telefonda tarayıcıdan *"Ana ekrana ekle"* doğrulaması.
 - **Kabul Kriteri:** Bilgisayar tamamen kapalıyken ardışık 3 gün boyunca günde 3 güncelleme hatasız çalışır; kasıtlı bozuk girdi denemesinde canlı `snapshot.json` bozulmaz ve `status.json` hata şeridini gösterir.
 
