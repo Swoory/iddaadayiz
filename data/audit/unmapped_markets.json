@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-24T15:23:28.617109+00:00",
+  "updated_at_utc": "2026-12-24T20:45:06.645332+00:00",
   "count": 4,
   "items": [
     {
@@ -61,16 +61,20 @@
       "line": null,
       "outcomes": [
         "İki Takım da En Az 2 Gol Atar",
+        "Newcastle United Penaltı Atışı Kazanır",
+        "Manchester City Penaltı Atışı Kazanır",
+        "İki Takım da Penaltı Kazanır",
+        "Penaltı Kaçırılır",
         "Herhangi Bir Oyuncu Hat-Trick Yapar",
         "Herhangi Bir Oyuncu 2+ Gol Atar",
-        "Herhangi Bir Oyuncu 2+ Asist Yapar",
         "Maçta Kendi Kalesine Atılan Gol Olur",
         "Yedekten Giren Oyuncu Gol Atar",
+        "Yedekten Giren Oyuncu Kart Görür",
         "Ceza Sahası Dışından Gol Atılır",
         "Kafa Vuruşu İle Gol Atılır",
         "Herhangi Bir Takım Geriden Gelip Kazanır",
         "Herhangi Bir Yarı Berabere Biter",
-        "Gol Dakikaları Toplamı En Az 151 Olur",
+        "Gol Dakikaları Toplamı En Az 159 Olur",
         "00:00-05:00 Dakika Aralığında Gol Olur",
         "00:00-10:00 Dakika Aralığında Gol Olur",
         "00:00-15:00 Dakika Aralığında Gol Olur",
@@ -80,16 +84,7 @@
         "00:00-05:00 Dk. Ara. Korner Kullanılır",
         "00:00-10:00 Dk. Ara. Korner Kullanılır",
         "00:00-15:00 Dk. Ara. 2+Korner Kullanılır",
-        "00:00-15:00 Dk. Ara. Korner Kullanılır",
-        "İki Takım da En Az 4 Korner Kullanır",
-        "İki Takım da En Az 6 Korner Kullanır",
-        "İki Takım da Her Yarı Korner Kullanır",
-        "İki Takım da Her Yarı 2+ Korner Kullanır",
-        "İki Takım da Her Yarı 3+ Korner Kullanır",
-        "İki Takım da Her Yarı 4+ Korner Kullanır",
-        "İki Takım da En Az 2 Kart Görür",
-        "İki Takım da En Az 3 Kart Görür",
-        "İki Takım da Her Yarıda Kart Görür"
+        "00:00-15:00 Dk. Ara. Korner Kullanılır"
       ]
     },
     {
@@ -97,18 +92,19 @@
       "market_name": "Kaleci Kurtarışı (Uzt. Dahil)",
       "line": null,
       "outcomes": [
-        "Antonin Kinsky 3+",
-        "Antonin Kinsky 4+",
-        "Antonin Kinsky 5+",
-        "Dorde Petrovic 3+",
-        "Dorde Petrovic 4+",
-        "Dorde Petrovic 5+",
-        "Dorde Petrovic 6+",
-        "Toplam 5+",
+        "Lukas Hornicek 3+",
+        "Lukas Hornicek 4+",
+        "Lukas Hornicek 5+",
+        "Lukas Hornicek 6+",
+        "Gianluigi Donnarumma 2+",
+        "Gianluigi Donnarumma 3+",
+        "Gianluigi Donnarumma 4+",
+        "Gianluigi Donnarumma 5+",
         "Toplam 6+",
         "Toplam 7+",
         "Toplam 8+",
-        "Toplam 9+"
+        "Toplam 9+",
+        "Toplam 10+"
       ]
     },
     {

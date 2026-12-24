@@ -1,25 +1,7 @@
 {
-  "updated_at_utc": "2026-12-24T15:23:28.617109+00:00",
-  "count": 21,
+  "updated_at_utc": "2026-12-24T20:45:06.645332+00:00",
+  "count": 19,
   "items": [
-    {
-      "iddaa_event_id": 3452289,
-      "tier": 1,
-      "competition": "Türkiye Kupası",
-      "home": "Trabzonspor",
-      "away": "Sebat Spor Kulübü",
-      "kickoff_utc": "2026-12-24T16:00:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: Sebat Spor Kulübü (TR, SENIOR_MEN)"
-    },
-    {
-      "iddaa_event_id": 3452283,
-      "tier": 1,
-      "competition": "Türkiye Kupası",
-      "home": "Beşiktaş",
-      "away": "Eskişehirspor",
-      "kickoff_utc": "2026-12-24T17:30:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: Eskişehirspor (TR, SENIOR_MEN)"
-    },
     {
       "iddaa_event_id": 3407043,
       "tier": 2,
