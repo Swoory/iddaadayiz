@@ -1,0 +1,20 @@
+{
+  "run_at_utc": "2026-12-25T17:30:49.782261+00:00",
+  "mode": "refresh",
+  "status": "ok",
+  "total_fixtures": 299,
+  "ready_or_partial": 71,
+  "tier1_count": 14,
+  "unmatched_count": 19,
+  "unmapped_market_types": 4,
+  "archived_new_predictions": 0,
+  "graded_matches_total": 0,
+  "void_matches_total": 0,
+  "bankroll_equity_tl": 1000.0,
+  "bankroll_available_tl": 880.0,
+  "open_coupons": 5,
+  "current_round_id": 1,
+  "iddaa_http_requests": 96,
+  "betradar_http_requests": 260,
+  "bootstrap_stats": {}
+}
