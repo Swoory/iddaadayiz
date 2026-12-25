@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-24T20:45:06.645332+00:00",
+  "updated_at_utc": "2026-12-25T11:52:34.297937+00:00",
   "count": 4,
   "items": [
     {
@@ -92,19 +92,15 @@
       "market_name": "Kaleci Kurtarışı (Uzt. Dahil)",
       "line": null,
       "outcomes": [
-        "Lukas Hornicek 3+",
-        "Lukas Hornicek 4+",
-        "Lukas Hornicek 5+",
-        "Lukas Hornicek 6+",
-        "Gianluigi Donnarumma 2+",
-        "Gianluigi Donnarumma 3+",
-        "Gianluigi Donnarumma 4+",
-        "Gianluigi Donnarumma 5+",
-        "Toplam 6+",
+        "Senne Lammens 3+",
+        "Senne Lammens 4+",
+        "Senne Lammens 5+",
+        "Matz Sels 4+",
+        "Matz Sels 5+",
+        "Matz Sels 6+",
         "Toplam 7+",
         "Toplam 8+",
-        "Toplam 9+",
-        "Toplam 10+"
+        "Toplam 9+"
       ]
     },
     {
@@ -112,20 +108,20 @@
       "market_name": "Karşılaşma Kombo Bahisleri",
       "line": null,
       "outcomes": [
-        "Aston Villa 1+Gol, 5+Korner",
-        "9+Korner, 5+Kart",
-        "Leeds United 1+Gol, 5+Korner",
         "3+Gol, 9+Korner",
+        "Bournemouth 1+Gol, 5+Korner",
         "3+Gol, 9+Korner, 3+Kart",
-        "3+Gol, 5+Kart",
+        "9+Korner, 5+Kart",
         "3+Gol, 9+Korner, 4+Kart",
-        "Aston Villa 2+Gol, 6+Korner",
+        "3+Gol, 5+Kart",
+        "Tottenham 2+Gol, 6+Korner",
         "4+Gol, 9+Korner",
-        "4+Gol, 9+Korner, 4+Kart",
         "3+Gol, 12+Korner",
+        "4+Gol, 9+Korner, 4+Kart",
+        "Bournemouth 2+Gol, 6+Korner",
         "4+Gol, 9+Korner, 5+Kart",
-        "Leeds United 2+Gol, 6+Korner",
-        "4+Gol, 12+Korner"
+        "4+Gol, 12+Korner",
+        "Tottenham 3+Gol, 7+Korner"
       ]
     }
   ]
