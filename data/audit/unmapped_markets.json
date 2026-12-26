@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-12-25T20:43:20.313732+00:00",
-  "count": 4,
+  "updated_at_utc": "2026-12-26T11:22:24.217568+00:00",
+  "count": 7,
   "items": [
     {
       "market_key": "2_718",
@@ -61,8 +61,8 @@
       "line": null,
       "outcomes": [
         "İki Takım da En Az 2 Gol Atar",
-        "Newcastle United Penaltı Atışı Kazanır",
-        "Manchester City Penaltı Atışı Kazanır",
+        "Crystal Palace Penaltı Atışı Kazanır",
+        "Arsenal Penaltı Atışı Kazanır",
         "İki Takım da Penaltı Kazanır",
         "Penaltı Kaçırılır",
         "Herhangi Bir Oyuncu Hat-Trick Yapar",
@@ -74,7 +74,7 @@
         "Kafa Vuruşu İle Gol Atılır",
         "Herhangi Bir Takım Geriden Gelip Kazanır",
         "Herhangi Bir Yarı Berabere Biter",
-        "Gol Dakikaları Toplamı En Az 159 Olur",
+        "Gol Dakikaları Toplamı En Az 154 Olur",
         "00:00-05:00 Dakika Aralığında Gol Olur",
         "00:00-10:00 Dakika Aralığında Gol Olur",
         "00:00-15:00 Dakika Aralığında Gol Olur",
@@ -84,7 +84,15 @@
         "00:00-05:00 Dk. Ara. Korner Kullanılır",
         "00:00-10:00 Dk. Ara. Korner Kullanılır",
         "00:00-15:00 Dk. Ara. 2+Korner Kullanılır",
-        "00:00-15:00 Dk. Ara. Korner Kullanılır"
+        "00:00-15:00 Dk. Ara. Korner Kullanılır",
+        "İki Takım da En Az 4 Korner Kullanır",
+        "İki Takım da En Az 6 Korner Kullanır",
+        "İki Takım da Her Yarı Korner Kullanır",
+        "İki Takım da Her Yarı 2+ Korner Kullanır",
+        "İki Takım da En Az 2 Kart Görür",
+        "İki Takım da En Az 3 Kart Görür",
+        "İki Takım da Her Yarıda Kart Görür",
+        "Herhangi Bir Oyuncu 2+ Asist Yapar"
       ]
     },
     {
@@ -92,15 +100,15 @@
       "market_name": "Kaleci Kurtarışı (Uzt. Dahil)",
       "line": null,
       "outcomes": [
-        "Senne Lammens 3+",
-        "Senne Lammens 4+",
-        "Senne Lammens 5+",
-        "Matz Sels 4+",
-        "Matz Sels 5+",
-        "Matz Sels 6+",
+        "Dean Henderson 4+",
+        "Dean Henderson 5+",
+        "Dean Henderson 6+",
+        "David Raya 2+",
+        "David Raya 3+",
+        "David Raya 4+",
+        "Toplam 6+",
         "Toplam 7+",
-        "Toplam 8+",
-        "Toplam 9+"
+        "Toplam 8+"
       ]
     },
     {
@@ -108,20 +116,95 @@
       "market_name": "Karşılaşma Kombo Bahisleri",
       "line": null,
       "outcomes": [
+        "Man. City 1+Gol, 5+Korner",
         "3+Gol, 9+Korner",
-        "Bournemouth 1+Gol, 5+Korner",
-        "3+Gol, 9+Korner, 3+Kart",
         "9+Korner, 5+Kart",
-        "3+Gol, 9+Korner, 4+Kart",
+        "New. United 1+Gol, 5+Korner",
         "3+Gol, 5+Kart",
-        "Tottenham 2+Gol, 6+Korner",
+        "3+Gol, 9+Korner, 4+Kart",
+        "3+Gol, 9+Korner, 5+Kart",
         "4+Gol, 9+Korner",
+        "Man. City 2+Gol, 6+Korner",
         "3+Gol, 12+Korner",
-        "4+Gol, 9+Korner, 4+Kart",
-        "Bournemouth 2+Gol, 6+Korner",
         "4+Gol, 9+Korner, 5+Kart",
+        "4+Gol, 9+Korner, 6+Kart",
         "4+Gol, 12+Korner",
-        "Tottenham 3+Gol, 7+Korner"
+        "New. United 2+Gol, 6+Korner",
+        "Man. City 17+Şut, 5+İsb.Şut, 1+Gol",
+        "10+İsb.Şut, 3+Gol",
+        "New. United 13+Şut, 4+İsb.Şut, 1+Gol",
+        "New. United 5+İsb.Şut, 1+Gol",
+        "Man. City 6+İsb.Şut, 2+Gol",
+        "31+Şut, 11+İsb.Şut, 2+Gol",
+        "Man. City 18+Şut, 6+İsb.Şut, 2+Gol",
+        "12+İsb.Şut, 4+Gol",
+        "Man. City 7+İsb.Şut, 3+Gol",
+        "New. United 6+İsb.Şut, 2+Gol",
+        "33+Şut, 13+İsb.Şut, 3+Gol",
+        "New. United 15+Şut, 5+İsb.Şut, 2+Gol",
+        "29+Şut, 9+Korner",
+        "10+İsb.Şut, 9+Korner",
+        "Man. City 17+Şut, 5+Korner",
+        "New. United 12+Şut, 5+Korner",
+        "Man. City 6+İsb.Şut, 5+Korner",
+        "New. United 4+İsb.Şut, 5+Korner",
+        "Man. City 19+Şut, 6+Korner",
+        "Man. City 7+İsb.Şut, 6+Korner",
+        "New. United 14+Şut, 6+Korner",
+        "New. United 5+İsb.Şut, 6+Korner",
+        "33+Şut, 12+Korner",
+        "12+İsb.Şut, 12+Korner",
+        "31+Şut, 15+Kale Vuruşu",
+        "33+Şut, 17+Kale Vuruşu",
+        "34+Taç, 9+Korner",
+        "Man. City 19+Taç, 5+Korner",
+        "New. United 15+Taç, 5+Korner",
+        "Man. City 21+Taç, 6+Korner",
+        "New. United 17+Taç, 6+Korner",
+        "38+Taç, 12+Korner",
+        "28+Faul, 4+Kart",
+        "30+Faul, 5+Kart"
+      ]
+    },
+    {
+      "market_key": "2_917",
+      "market_name": "Takım Taç Atışı",
+      "line": null,
+      "outcomes": [
+        "Manchester United 19+",
+        "Manchester United 21+",
+        "Manchester United 23+",
+        "Nottingham Forest 18+",
+        "Nottingham Forest 20+",
+        "Nottingham Forest 22+",
+        "Toplam 37+",
+        "Toplam 39+",
+        "Toplam 41+"
+      ]
+    },
+    {
+      "market_key": "2_918",
+      "market_name": "Takım Kale Vuruşu",
+      "line": null,
+      "outcomes": [
+        "Manchester United 9+",
+        "Manchester United 10+",
+        "Manchester United 11+",
+        "Nottingham Forest 10+",
+        "Nottingham Forest 11+",
+        "Nottingham Forest 12+",
+        "Toplam 18+",
+        "Toplam 20+",
+        "Toplam 22+"
+      ]
+    },
+    {
+      "market_key": "2_916",
+      "market_name": "Takım Topa Sahip Olma",
+      "line": null,
+      "outcomes": [
+        "Newcastle United %41+",
+        "Manchester City %60+"
       ]
     }
   ]
