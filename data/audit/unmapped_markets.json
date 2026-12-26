@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-26T16:47:46.405707+00:00",
+  "updated_at_utc": "2026-12-26T19:30:48.766642+00:00",
   "count": 10,
   "items": [
     {
@@ -144,6 +144,15 @@
       ]
     },
     {
+      "market_key": "2_916",
+      "market_name": "Takım Topa Sahip Olma",
+      "line": null,
+      "outcomes": [
+        "Newcastle United %41+",
+        "Manchester City %60+"
+      ]
+    },
+    {
       "market_key": "2_937",
       "market_name": "Karşılaşma Kombo Bahisleri",
       "line": null,
@@ -196,15 +205,6 @@
         "39+Taç, 12+Korner",
         "24+Faul, 4+Kart",
         "26+Faul, 5+Kart"
-      ]
-    },
-    {
-      "market_key": "2_916",
-      "market_name": "Takım Topa Sahip Olma",
-      "line": null,
-      "outcomes": [
-        "Newcastle United %41+",
-        "Manchester City %60+"
       ]
     },
     {
