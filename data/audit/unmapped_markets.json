@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-12-26T11:22:24.217568+00:00",
-  "count": 7,
+  "updated_at_utc": "2026-12-26T16:47:46.405707+00:00",
+  "count": 10,
   "items": [
     {
       "market_key": "2_718",
@@ -56,6 +56,22 @@
       ]
     },
     {
+      "market_key": "2_890",
+      "market_name": "Kaleci Kurtarışı (Uzt. Dahil)",
+      "line": null,
+      "outcomes": [
+        "Dean Henderson 4+",
+        "Dean Henderson 5+",
+        "Dean Henderson 6+",
+        "David Raya 2+",
+        "David Raya 3+",
+        "David Raya 4+",
+        "Toplam 6+",
+        "Toplam 7+",
+        "Toplam 8+"
+      ]
+    },
+    {
       "market_key": "2_830",
       "market_name": "Karşılaşma Özel Bahisleri",
       "line": null,
@@ -96,77 +112,6 @@
       ]
     },
     {
-      "market_key": "2_890",
-      "market_name": "Kaleci Kurtarışı (Uzt. Dahil)",
-      "line": null,
-      "outcomes": [
-        "Dean Henderson 4+",
-        "Dean Henderson 5+",
-        "Dean Henderson 6+",
-        "David Raya 2+",
-        "David Raya 3+",
-        "David Raya 4+",
-        "Toplam 6+",
-        "Toplam 7+",
-        "Toplam 8+"
-      ]
-    },
-    {
-      "market_key": "2_937",
-      "market_name": "Karşılaşma Kombo Bahisleri",
-      "line": null,
-      "outcomes": [
-        "Man. City 1+Gol, 5+Korner",
-        "3+Gol, 9+Korner",
-        "9+Korner, 5+Kart",
-        "New. United 1+Gol, 5+Korner",
-        "3+Gol, 5+Kart",
-        "3+Gol, 9+Korner, 4+Kart",
-        "3+Gol, 9+Korner, 5+Kart",
-        "4+Gol, 9+Korner",
-        "Man. City 2+Gol, 6+Korner",
-        "3+Gol, 12+Korner",
-        "4+Gol, 9+Korner, 5+Kart",
-        "4+Gol, 9+Korner, 6+Kart",
-        "4+Gol, 12+Korner",
-        "New. United 2+Gol, 6+Korner",
-        "Man. City 17+Şut, 5+İsb.Şut, 1+Gol",
-        "10+İsb.Şut, 3+Gol",
-        "New. United 13+Şut, 4+İsb.Şut, 1+Gol",
-        "New. United 5+İsb.Şut, 1+Gol",
-        "Man. City 6+İsb.Şut, 2+Gol",
-        "31+Şut, 11+İsb.Şut, 2+Gol",
-        "Man. City 18+Şut, 6+İsb.Şut, 2+Gol",
-        "12+İsb.Şut, 4+Gol",
-        "Man. City 7+İsb.Şut, 3+Gol",
-        "New. United 6+İsb.Şut, 2+Gol",
-        "33+Şut, 13+İsb.Şut, 3+Gol",
-        "New. United 15+Şut, 5+İsb.Şut, 2+Gol",
-        "29+Şut, 9+Korner",
-        "10+İsb.Şut, 9+Korner",
-        "Man. City 17+Şut, 5+Korner",
-        "New. United 12+Şut, 5+Korner",
-        "Man. City 6+İsb.Şut, 5+Korner",
-        "New. United 4+İsb.Şut, 5+Korner",
-        "Man. City 19+Şut, 6+Korner",
-        "Man. City 7+İsb.Şut, 6+Korner",
-        "New. United 14+Şut, 6+Korner",
-        "New. United 5+İsb.Şut, 6+Korner",
-        "33+Şut, 12+Korner",
-        "12+İsb.Şut, 12+Korner",
-        "31+Şut, 15+Kale Vuruşu",
-        "33+Şut, 17+Kale Vuruşu",
-        "34+Taç, 9+Korner",
-        "Man. City 19+Taç, 5+Korner",
-        "New. United 15+Taç, 5+Korner",
-        "Man. City 21+Taç, 6+Korner",
-        "New. United 17+Taç, 6+Korner",
-        "38+Taç, 12+Korner",
-        "28+Faul, 4+Kart",
-        "30+Faul, 5+Kart"
-      ]
-    },
-    {
       "market_key": "2_917",
       "market_name": "Takım Taç Atışı",
       "line": null,
@@ -199,12 +144,112 @@
       ]
     },
     {
+      "market_key": "2_937",
+      "market_name": "Karşılaşma Kombo Bahisleri",
+      "line": null,
+      "outcomes": [
+        "Chelsea 1+Gol, 5+Korner",
+        "3+Gol, 9+Korner",
+        "3+Gol, 9+Korner, 3+Kart",
+        "Chelsea 2+Gol, 6+Korner",
+        "Coventry 1+Gol, 5+Korner",
+        "9+Korner, 5+Kart",
+        "3+Gol, 9+Korner, 4+Kart",
+        "4+Gol, 9+Korner, 2+Kart",
+        "3+Gol, 5+Kart",
+        "3+Gol, 12+Korner, 2+Kart",
+        "4+Gol, 9+Korner, 4+Kart",
+        "4+Gol, 12+Korner",
+        "4+Gol, 9+Korner, 5+Kart",
+        "Coventry 2+Gol, 6+Korner",
+        "Chelsea 17+Şut, 6+İsb.Şut, 1+Gol",
+        "30+Şut, 10+İsb.Şut, 2+Gol",
+        "Chelsea 6+İsb.Şut, 2+Gol",
+        "11+İsb.Şut, 3+Gol",
+        "Coventry 5+İsb.Şut, 1+Gol",
+        "Coventry 14+Şut, 4+İsb.Şut, 1+Gol",
+        "Chelsea 19+Şut, 7+İsb.Şut, 2+Gol",
+        "32+Şut, 12+İsb.Şut, 3+Gol",
+        "Chelsea 7+İsb.Şut, 3+Gol",
+        "13+İsb.Şut, 4+Gol",
+        "Coventry 6+İsb.Şut, 2+Gol",
+        "Coventry 16+Şut, 5+İsb.Şut, 2+Gol",
+        "Chelsea 17+Şut, 5+Korner",
+        "30+Şut, 9+Korner",
+        "Chelsea 6+İsb.Şut, 5+Korner",
+        "Coventry 12+Şut, 5+Korner",
+        "11+İsb.Şut, 9+Korner",
+        "Coventry 4+İsb.Şut, 5+Korner",
+        "Chelsea 19+Şut, 6+Korner",
+        "Chelsea 7+İsb.Şut, 6+Korner",
+        "Coventry 14+Şut, 6+Korner",
+        "33+Şut, 12+Korner",
+        "Coventry 5+İsb.Şut, 6+Korner",
+        "13+İsb.Şut, 12+Korner",
+        "31+Şut, 15+Kale Vuruşu",
+        "33+Şut, 17+Kale Vuruşu",
+        "35+Taç, 9+Korner",
+        "Chelsea 19+Taç, 5+Korner",
+        "Coventry 16+Taç, 5+Korner",
+        "Chelsea 21+Taç, 6+Korner",
+        "Coventry 18+Taç, 6+Korner",
+        "39+Taç, 12+Korner",
+        "24+Faul, 4+Kart",
+        "26+Faul, 5+Kart"
+      ]
+    },
+    {
       "market_key": "2_916",
       "market_name": "Takım Topa Sahip Olma",
       "line": null,
       "outcomes": [
         "Newcastle United %41+",
         "Manchester City %60+"
+      ]
+    },
+    {
+      "market_key": "2_940",
+      "market_name": "Takım Başarılı Driplingi",
+      "line": null,
+      "outcomes": [
+        "Newcastle United 7+",
+        "Newcastle United 9+",
+        "Manchester City 10+",
+        "Manchester City 12+",
+        "Toplam 16+",
+        "Toplam 18+",
+        "Toplam 20+"
+      ]
+    },
+    {
+      "market_key": "2_920",
+      "market_name": "Takım Pas Arası",
+      "line": null,
+      "outcomes": [
+        "Newcastle United 11+",
+        "Newcastle United 13+",
+        "Manchester City 8+",
+        "Manchester City 10+",
+        "Toplam 19+",
+        "Toplam 21+",
+        "Toplam 23+"
+      ]
+    },
+    {
+      "market_key": "2_939",
+      "market_name": "Takım Beklenen Gol (xG)",
+      "line": null,
+      "outcomes": [
+        "Newcastle United 1.50+",
+        "Newcastle United 2.00+",
+        "Newcastle United 2.50+",
+        "Manchester City 2.00+",
+        "Manchester City 2.50+",
+        "Manchester City 3.00+",
+        "Toplam 3.50+",
+        "Toplam 4.00+",
+        "Toplam 4.50+",
+        "Toplam 5.00+"
       ]
     }
   ]

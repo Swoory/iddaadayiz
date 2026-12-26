@@ -1,70 +1,7 @@
 {
-  "updated_at_utc": "2026-12-26T11:22:24.217568+00:00",
-  "count": 19,
+  "updated_at_utc": "2026-12-26T16:47:46.405707+00:00",
+  "count": 13,
   "items": [
-    {
-      "iddaa_event_id": 3407043,
-      "tier": 2,
-      "competition": "Belçika Pro Lig",
-      "home": "Club Brugge",
-      "away": "Charleroi",
-      "kickoff_utc": "2026-12-26T12:30:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: Charleroi (BE, SENIOR_MEN)"
-    },
-    {
-      "iddaa_event_id": 3407042,
-      "tier": 2,
-      "competition": "Belçika Pro Lig",
-      "home": "Kortrijk",
-      "away": "Cercle Brugge",
-      "kickoff_utc": "2026-12-26T15:00:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: Kortrijk (BE, SENIOR_MEN)"
-    },
-    {
-      "iddaa_event_id": 3407171,
-      "tier": 2,
-      "competition": "İskoçya Championship",
-      "home": "P. Thistle",
-      "away": "Queen's Park",
-      "kickoff_utc": "2026-12-26T15:00:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: P. Thistle (GB, SENIOR_MEN)"
-    },
-    {
-      "iddaa_event_id": 3407283,
-      "tier": 2,
-      "competition": "İngiltere 1. Lig",
-      "home": "Oxford",
-      "away": "Plymouth",
-      "kickoff_utc": "2026-12-26T15:00:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: Oxford (GB, SENIOR_MEN)"
-    },
-    {
-      "iddaa_event_id": 3407292,
-      "tier": 2,
-      "competition": "İngiltere Ulusal Lig",
-      "home": "Southend",
-      "away": "Hornchurch",
-      "kickoff_utc": "2026-12-26T15:00:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: Southend (GB, SENIOR_MEN)"
-    },
-    {
-      "iddaa_event_id": 3407308,
-      "tier": 2,
-      "competition": "İngiltere 2. Lig",
-      "home": "Fleetwood",
-      "away": "Crewe Alexandra",
-      "kickoff_utc": "2026-12-26T15:00:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: Fleetwood (GB, SENIOR_MEN)"
-    },
-    {
-      "iddaa_event_id": 3407148,
-      "tier": 2,
-      "competition": "İtalya Serie B",
-      "home": "AS Avellino 1912",
-      "away": "Juve Stabia",
-      "kickoff_utc": "2026-12-26T16:15:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: AS Avellino 1912 (IT, SENIOR_MEN)"
-    },
     {
       "iddaa_event_id": 3407045,
       "tier": 2,
@@ -163,6 +100,15 @@
       "away": "Zulte Waregem",
       "kickoff_utc": "2026-12-27T18:15:00+00:00",
       "reason": "Takım kayıtta bulunamadı: Mechelen (BE, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3412006,
+      "tier": 2,
+      "competition": "İngiltere Ulusal Lig",
+      "home": "Sutton United",
+      "away": "Southend",
+      "kickoff_utc": "2026-12-28T15:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Southend (GB, SENIOR_MEN)"
     },
     {
       "iddaa_event_id": 3409910,
