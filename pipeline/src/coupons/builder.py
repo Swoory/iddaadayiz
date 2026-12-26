@@ -103,7 +103,7 @@ def _extract_candidates(
                         ev=round(ev, 4),
                         confidence_score=int(mk.confidence_score),
                         is_core=bool(mk.is_core_market),
-                        mbc=1,
+                        mbc=max(1, int(mk.mbc)),
                     )
                 )
     return cands
@@ -122,6 +122,8 @@ def _pick_legs(
         chosen: list[_CandidatePick] = []
         used_in_coupon: set[str] = set()
         for _, cand in scored_pool:
+            if cand.mbc > target_legs:
+                continue
             mid = cand.match.id
             if mid in used_in_coupon:
                 continue
@@ -134,6 +136,8 @@ def _pick_legs(
 
         if len(chosen) < 2:
             continue
+        if len(chosen) < max(c.mbc for c in chosen):
+            continue
 
         sig = frozenset((c.match.id, c.market_key, c.line, c.pick) for c in chosen)
         if sig not in existing_signatures:
@@ -141,9 +145,13 @@ def _pick_legs(
 
         # If signature collided, try swapping the last leg with the next best distinct candidate
         for _, alt in scored_pool:
+            if alt.mbc > len(chosen):
+                continue
             if alt.match.id in {c.match.id for c in chosen[:-1]}:
                 continue
             trial = chosen[:-1] + [alt]
+            if len(trial) < max(c.mbc for c in trial):
+                continue
             t_sig = frozenset((c.match.id, c.market_key, c.line, c.pick) for c in trial)
             if t_sig not in existing_signatures and len({c.match.id for c in trial}) == len(trial):
                 return trial

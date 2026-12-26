@@ -156,6 +156,9 @@ def grade_leg_on_scores(
     elif kind == "FT_HANDICAP" and spec.handicap_home_adj is not None:
         adj_h = ft_home + spec.handicap_home_adj
         fn = fold_text(leg.pick)
+        is_asian = "asya" in fold_text(leg.market_name)
+        if is_asian and abs(adj_h - ft_away) < 1e-6 and fn not in ("0", "x", "beraberlik"):
+            return "VOID", f"Asya handikap eşitlik iadesi (1.00) — 90 dk: {ft_home}-{ft_away}"
         if fn in ("1", "ev", "ev sahibi"):
             hit = adj_h > ft_away
         elif fn in ("0", "x", "beraberlik"):

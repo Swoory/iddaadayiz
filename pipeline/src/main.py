@@ -22,9 +22,9 @@ from src.adapters.bootstrap import bootstrap_active_season, load_all_cached_matc
 from src.adapters.iddaa import IddaaAdapter
 from src.adapters.provider_betradar import BetradarContextAdapter
 from src.archive.append_predictions import append_pre_kickoff_predictions
-from src.archive.grade import grade_archive_and_build_accuracy
+from src.archive.grade import evaluate_and_stage_archive_grading
 from src.archive.metrics import run_walk_forward_backtest
-from src.coupons.ledger import has_due_pending_coupon_legs, update_bankroll_and_coupons
+from src.coupons.ledger import has_due_pending_coupon_legs, stage_bankroll_and_coupons
 from src.features.context import build_context_adjustment
 from src.features.derby import DerbyEngine
 from src.features.h2h import compute_h2h
@@ -32,6 +32,7 @@ from src.features.last5 import build_last5_aggregate
 from src.features.neutral import detect_neutral_venue
 from src.features.rest import compute_rest
 from src.markets.derive import derive_all_markets
+from src.models.calibrator import calibrate_goal_matrix_1x2
 from src.models.corners_cards import build_substat_models
 from src.models.dixon_coles import build_dixon_coles_matrix, compute_expected_goals
 from src.models.halves import build_joint_half_distribution
@@ -85,6 +86,11 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
 
     rating_engine = RatingEngine()
     rating_engine.fit_chronological(cached_matches, as_of_utc=now_utc)
+
+    # 2.5 Stage archive grading & walk-forward calibration BEFORE deriving new match markets
+    accuracy, cal_report, commit_graded = evaluate_and_stage_archive_grading(
+        ARCHIVE_DIR, cached_matches, matcher.espn_id_to_canonical, now_utc=now_utc
+    )
 
     # Upcoming ESPN fixtures for independent two-source cross-verification
     espn_upcoming = [m for m in cached_matches if m.kickoff_utc >= now_utc - timedelta(hours=1)]
@@ -146,6 +152,7 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
                         market_key=mk.market_key,
                         market_name=mk.name,
                         line=mk.line,
+                        mbc=max(fx.mbc, mk.mbc),
                         group=spec.group,
                         status="LOCKED_NO_DATA",
                         lock_reason="Maç analiz edilmediği için tahmin kapalı",
@@ -349,6 +356,8 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
         goal_model = build_dixon_coles_matrix(
             lam_h, lam_a, first_half_share_home=sh_h, first_half_share_away=sh_a
         )
+        if cal_report.enabled:
+            goal_model.p_ft = calibrate_goal_matrix_1x2(goal_model.p_ft, cal_report.temperature)
         joint_dist = build_joint_half_distribution(goal_model)
         substats = build_substat_models(home_l5=hl5_all, away_l5=al5_all, derby=derby)
 
@@ -382,6 +391,7 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
             stability_ratio=stability,
             is_partial_sample=is_partial,
             base_rationale=base_rationale,
+            fixture_mbc=fx.mbc,
         )
         for um in unmapped_mk:
             unmapped_markets_seen[f"{um['market_key']}:{um['market_name']}"] = um
@@ -428,12 +438,7 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
             )
         )
 
-    # 6. Append pre-kickoff predictions to immutable archive & grade completed matches
-    archived_new = append_pre_kickoff_predictions(ARCHIVE_DIR, records, now_utc=now_utc)
-    accuracy = grade_archive_and_build_accuracy(
-        ARCHIVE_DIR, cached_matches, matcher.espn_id_to_canonical, now_utc=now_utc
-    )
-
+    # 6. Build candidate snapshot & stage bankroll/coupon update in memory (NO archive writes yet!)
     ready_count = sum(1 for r in records if r.status in ("READY", "PARTIAL"))
     tier1_count = sum(1 for r in records if r.tier == 1)
 
@@ -447,8 +452,7 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
         matches=records,
     )
 
-    # 6.5 Autonomous 1.000 TL bankroll & 5-combined-coupon settlement + next-round builder
-    bankroll = update_bankroll_and_coupons(
+    bankroll, commit_bankroll = stage_bankroll_and_coupons(
         ARCHIVE_DIR,
         snapshot=snapshot,
         cached_matches=cached_matches,
@@ -460,6 +464,11 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
     status_obj = atomic_publish_or_fail_closed(
         PUBLIC_DIR, snapshot=snapshot, accuracy=accuracy, bankroll=bankroll, now_utc=now_utc
     )
+
+    # 7.5 Commit archive & bankroll state ONLY AFTER all verification gates passed and public files published
+    commit_graded()
+    archived_new = append_pre_kickoff_predictions(ARCHIVE_DIR, records, now_utc=now_utc)
+    commit_bankroll()
 
     # 8. Write audit trail + 30-day automatic pruning
     run_summary = {

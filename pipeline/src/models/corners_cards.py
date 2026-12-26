@@ -28,6 +28,7 @@ class CountPairModel:
 @dataclass
 class SubStatModels:
     corners: CountPairModel | None = None
+    corners_ht: CountPairModel | None = None
     cards: CountPairModel | None = None
     red_card_prob: float | None = None
     shots: CountPairModel | None = None
@@ -83,6 +84,20 @@ def build_substat_models(
             mean_home=round(mean_h, 2),
             mean_away=round(mean_a, 2),
             p_joint=joint,
+            sample_home=len(hc_for),
+            sample_away=len(ac_for),
+        )
+        # True 1st-half corner count distribution (~47% of FT corner rate)
+        mean_h_ht = mean_h * 0.47
+        mean_a_ht = mean_a * 0.47
+        pmf_h_ht = _nb_or_poisson_pmf(mean_h_ht, max_k=15, dispersion=0.14)
+        pmf_a_ht = _nb_or_poisson_pmf(mean_a_ht, max_k=15, dispersion=0.14)
+        joint_ht = np.outer(pmf_h_ht, pmf_a_ht)
+        joint_ht /= joint_ht.sum()
+        out.corners_ht = CountPairModel(
+            mean_home=round(mean_h_ht, 2),
+            mean_away=round(mean_a_ht, 2),
+            p_joint=joint_ht,
             sample_home=len(hc_for),
             sample_away=len(ac_for),
         )

@@ -34,12 +34,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update-and-publish:
+  update-data:
     runs-on: ubuntu-latest
+    outputs:
+      pipeline_outcome: ${{ steps.pipeline.outcome }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -72,23 +74,29 @@ jobs:
           python -m src.main "${{ steps.mode.outputs.value }}"
           pytest pipeline/tests -v
 
-      - name: Fail-closed safety belt (preserve snapshot.json, accuracy.json & bankroll.json on error)
+      - name: Fail-closed safety belt (preserve snapshot, accuracy, bankroll & archive on error)
         if: steps.pipeline.outcome != 'success'
         run: |
-          git checkout -- data/public/snapshot.json data/public/accuracy.json data/public/bankroll.json || true
-          echo "Pipeline failed — preserved last valid snapshot.json, accuracy.json, and bankroll.json; status.json records failure."
+          git checkout -- data/public/snapshot.json data/public/accuracy.json data/public/bankroll.json data/archive/ || true
+          git clean -fd data/archive/ || true
+          echo "Pipeline failed — preserved last valid snapshot.json, accuracy.json, bankroll.json, and archive; status.json records failure."
 
       - name: Commit updated data (or failed status.json only)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cache/matches/ data/archive/ data/audit/ data/public/
+          if [ "${{ steps.pipeline.outcome }}" = "success" ]; then
+            git add data/cache/matches/ data/archive/ data/audit/ data/public/
+          else
+            git add data/public/status.json data/audit/
+          fi
           if ! git diff --cached --quiet; then
             if [ "${{ steps.pipeline.outcome }}" = "success" ]; then
               git commit -m "data(${{ steps.mode.outputs.value }}): update verified snapshot and archive"
             else
               git commit -m "data(status): record failed run in status.json (snapshot preserved)"
             fi
+            git pull --rebase --autostash origin main
             git push origin HEAD:main
           fi
 
@@ -110,10 +118,20 @@ jobs:
         with:
           path: web/dist
 
+  deploy:
+    needs: update-data
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
 
       - name: Fail job summary if pipeline failed (after status.json deployed)
-        if: steps.pipeline.outcome != 'success'
+        if: needs.update-data.outputs.pipeline_outcome != 'success'
         run: exit 1

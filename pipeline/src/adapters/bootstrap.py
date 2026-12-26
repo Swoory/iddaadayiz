@@ -348,9 +348,15 @@ async def bootstrap_active_season(
                 and m.is_official
                 and not m.is_awarded
                 and not m.is_abandoned
-                and (m.home_stats is None or m.away_stats is None)
+                and (
+                    m.ft_home is None
+                    or m.ft_away is None
+                    or m.home_stats is None
+                    or m.away_stats is None
+                )
             ]
-            need_bs.sort(key=lambda x: x.kickoff_utc, reverse=True)
+            # Prioritize finished matches missing verified 90-min FT (e.g. AET cup matches), then newest first
+            need_bs.sort(key=lambda x: (x.ft_home is not None and x.ft_away is not None, -x.kickoff_utc.timestamp()))
             # Prioritize recent matches per league so every team gets Last-5 box-scores quickly
             per_league_cap = min(35, max_boxscore_fetches - boxscores_fetched)
             sem = asyncio.Semaphore(6)

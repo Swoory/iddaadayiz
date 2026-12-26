@@ -460,6 +460,31 @@ def _derive_probabilities(
                 probs[o.name] = _prob_2d(p_ft, diff == -1)
         return (probs if len(probs) == len(market.outcomes) else None), None
 
+    if kind == "HT_FT_EXACT_SCORE":
+        covered = 0.0
+        other_name: str | None = None
+        for o in market.outcomes:
+            m_sc = re.match(r"^\s*(\d+)\s*[:\-]\s*(\d+)\s+(\d+)\s*[:\-]\s*(\d+)\s*$", o.name)
+            if m_sc:
+                h1, a1, fth, fta = (
+                    int(m_sc.group(1)),
+                    int(m_sc.group(2)),
+                    int(m_sc.group(3)),
+                    int(m_sc.group(4)),
+                )
+                h2, a2 = fth - h1, fta - a1
+                if 0 <= h1 < N and 0 <= a1 < N and 0 <= h2 < N and 0 <= a2 < N:
+                    p = float(p4[h1, a1, h2, a2])
+                else:
+                    p = 0.0
+                probs[o.name] = p
+                covered += p
+            elif "diger" in fold_text(o.name):
+                other_name = o.name
+        if other_name is not None:
+            probs[other_name] = max(0.0, 1.0 - covered)
+        return (probs if len(probs) == len(market.outcomes) else None), None
+
     if kind in ("FT_EXACT_SCORE", "HT_EXACT_SCORE"):
         mat = p_ft if kind == "FT_EXACT_SCORE" else p_ht
         covered = 0.0
@@ -479,26 +504,25 @@ def _derive_probabilities(
 
     # --- Sub-stat models (market-independent!) ---
     if kind in ("CORNER_TOTAL_OU", "CORNER_HOME_OU", "CORNER_AWAY_OU", "CORNER_HT_OU") and line is not None:
-        if substats.corners is None:
-            return None, LOCKED_NO_DATA_REASON
-        cm = substats.corners
         if kind == "CORNER_HT_OU":
-            # 1H corners ≈ 47% of FT mean
-            p_u, p_o = _count_ou(
-                CountPairModel(cm.mean_home * 0.47, cm.mean_away * 0.47, cm.p_joint, cm.sample_home, cm.sample_away),
-                line / 0.47,
-                "TOTAL",
-            )
+            if substats.corners_ht is None:
+                return None, LOCKED_NO_DATA_REASON
+            cm = substats.corners_ht
+            p_u, p_o = _count_ou(cm, line, "TOTAL")
+            note = f"1. Yarı korner ort: Ev {cm.mean_home:.1f} · Dep {cm.mean_away:.1f}"
         else:
+            if substats.corners is None:
+                return None, LOCKED_NO_DATA_REASON
+            cm = substats.corners
             mode = "TOTAL" if kind == "CORNER_TOTAL_OU" else ("HOME" if kind == "CORNER_HOME_OU" else "AWAY")
             p_u, p_o = _count_ou(cm, line, mode)
+            note = f"Korner ort: Ev {cm.mean_home:.1f} · Dep {cm.mean_away:.1f}"
         for o in market.outcomes:
             fn = fold_text(o.name)
             if "alt" in fn:
                 probs[o.name] = p_u
             elif "ust" in fn:
                 probs[o.name] = p_o
-        note = f"Korner ort: Ev {cm.mean_home:.1f} · Dep {cm.mean_away:.1f}"
         return (probs if len(probs) == len(market.outcomes) else None), note
 
     if kind == "CORNER_1X2":
@@ -572,6 +596,7 @@ def derive_all_markets(
     stability_ratio: float,
     is_partial_sample: bool,
     base_rationale: str,
+    fixture_mbc: int = 1,
 ) -> tuple[list[MarketPrediction], list[dict[str, Any]]]:
     """Derive predictions for all open iddaa markets + collect any unmapped market specs."""
     derived: list[MarketPrediction] = []
@@ -579,6 +604,7 @@ def derive_all_markets(
 
     for mk in iddaa_markets:
         spec = classify_iddaa_market(mk)
+        eff_mbc = max(int(fixture_mbc or 1), int(mk.mbc or 1))
 
         if spec.kind in ("LOCKED", "UNMAPPED"):
             status = "LOCKED_NO_DATA" if spec.kind == "LOCKED" else "UNMAPPED"
@@ -596,6 +622,7 @@ def derive_all_markets(
                     market_key=mk.market_key,
                     market_name=mk.name,
                     line=mk.line,
+                    mbc=eff_mbc,
                     group=spec.group,
                     status=status,
                     lock_reason=spec.lock_reason or (LOCKED_NO_DATA_REASON if status == "LOCKED_NO_DATA" else UNMAPPED_REASON),
@@ -633,6 +660,7 @@ def derive_all_markets(
                     market_key=mk.market_key,
                     market_name=mk.name,
                     line=mk.line,
+                    mbc=eff_mbc,
                     group=spec.group,
                     status=status,
                     lock_reason=extra_note or UNMAPPED_REASON,
@@ -681,6 +709,7 @@ def derive_all_markets(
                 market_key=mk.market_key,
                 market_name=mk.name,
                 line=mk.line,
+                mbc=eff_mbc,
                 group=spec.group,
                 status="PREDICTED",
                 lock_reason=None,

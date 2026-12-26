@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Filters, type DateFilter, type QuickFilter, type SortMode } from '../components/Filters';
 import {
@@ -36,7 +36,23 @@ export function MatchList({ snapshot }: MatchListProps) {
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
   }, [snapshot.matches]);
 
-  const { today, tomorrow } = useMemo(() => getTodayAndTomorrowTR(), []);
+  const [{ today, tomorrow }, setTrDays] = useState(() => getTodayAndTomorrowTR());
+
+  useEffect(() => {
+    const refreshDays = () => {
+      const next = getTodayAndTomorrowTR();
+      setTrDays((prev) => (prev.today === next.today && prev.tomorrow === next.tomorrow ? prev : next));
+    };
+    const timer = window.setInterval(refreshDays, 60_000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshDays();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLocaleLowerCase('tr');

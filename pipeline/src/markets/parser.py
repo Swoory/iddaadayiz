@@ -69,7 +69,14 @@ def classify_iddaa_market(market: IddaaMarket) -> ParsedMarketSpec:
             "turu kim gecer",
             "kupayi kim kazanir",
             "uzatma",
+            "uzt",
             "penalti atislari",
+            "kaleci",
+            "kurtaris",
+            "karsilasma ozel",
+            "karsilasma kombo",
+            "ozel bahis",
+            "kombo bahis",
             "var karari",
             "kendi kalesine",
             "hat trick",
@@ -110,6 +117,8 @@ def classify_iddaa_market(market: IddaaMarket) -> ParsedMarketSpec:
         return ParsedMarketSpec(kind="BOTH_HALVES_UNDER_15", group="İY / Yarılar")
     if "kac farkla kazanir" in fn or mk == "2_11":
         return ParsedMarketSpec(kind="WIN_MARGIN", group="Handikap & Kombine")
+    if mk == "2_718" or "1 yari mac sonucu skorlari" in fn:
+        return ParsedMarketSpec(kind="HT_FT_EXACT_SCORE", group="İY / Yarılar")
     if mk == "2_90" or "1 yari mac sonucu" in fn:
         return ParsedMarketSpec(kind="HT_FT", group="İY / Yarılar")
     if "1 yari sonucu" in fn:

@@ -82,6 +82,7 @@ export interface MarketPrediction {
   market_key: string;
   market_name: string;
   line?: string | null;
+  mbc?: number;
   group: MarketGroup;
   status: 'PREDICTED' | 'LOCKED_NO_DATA' | 'UNMAPPED';
   lock_reason?: string | null;

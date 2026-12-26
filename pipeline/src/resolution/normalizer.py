@@ -91,7 +91,7 @@ def detect_category(team_name: str, competition_name: str = "") -> TeamCategory:
         return "U23"
     if re.search(r"\b(u17|u18|youth|genc|gencler|primavera|juvenil)\b", combined):
         return "YOUTH"
-    if re.search(r"\b(reserves|rezerv|jong)\b", combined) or re.search(r"\b(ii|b)\s*$", fold_text(team_name)):
+    if re.search(r"\b(reserves|rezerv|jong)\b", combined) or re.search(r"\S+\s+(ii|b)\s*$", fold_text(team_name)):
         return "RESERVE_B"
     if re.search(r"\b(amator|amateur)\b", combined):
         return "AMATEUR"

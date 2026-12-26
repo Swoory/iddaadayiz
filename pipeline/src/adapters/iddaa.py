@@ -27,12 +27,20 @@ HEADERS = {
 
 
 def format_market_name(template: str, sov: str | None) -> str:
-    if sov is not None and "{0}" in template:
-        return template.replace("{0}", str(sov)).strip()
-    return template.replace("{0}", "").strip()
+    out = template
+    repl = str(sov).strip() if (sov is not None and str(sov).strip() != "") else ""
+    for token in ("{0}", "{h}", "{s}", "{%s}"):
+        if token in out:
+            out = out.replace(token, repl)
+    return " ".join(out.split()).strip()
 
 
-def parse_iddaa_markets(raw_markets: list[dict[str, Any]], market_config: dict[str, Any]) -> list[IddaaMarket]:
+def parse_iddaa_markets(
+    raw_markets: list[dict[str, Any]],
+    market_config: dict[str, Any],
+    *,
+    event_mbc: int = 1,
+) -> list[IddaaMarket]:
     parsed: list[IddaaMarket] = []
     for m in raw_markets:
         if m.get("s") not in (1, None):
@@ -77,7 +85,7 @@ def parse_iddaa_markets(raw_markets: list[dict[str, Any]], market_config: dict[s
                     market_key=mkey,
                     name=name,
                     line=sov,
-                    mbc=int(m.get("mbc") or 1),
+                    mbc=max(int(event_mbc or 1), int(m.get("mbc") or 1)),
                     outcomes=outcomes,
                 )
             )
@@ -193,7 +201,8 @@ class IddaaAdapter:
                 category = cat_h if cat_h == cat_a else (cat_h if cat_h != "SENIOR_MEN" else cat_a)
 
                 raw_ms, ms_sha = detail_map.get(eid, (ev.get("m", []), ev_sha))
-                markets = parse_iddaa_markets(raw_ms, market_config)
+                ev_mbc = int(ev.get("mbc") or 1)
+                markets = parse_iddaa_markets(raw_ms, market_config, event_mbc=ev_mbc)
 
                 fixtures.append(
                     IddaaFixture(

@@ -70,8 +70,14 @@ def parse_espn_90min_scores(
     """Return (ft_90m, ht, et, pen) strictly separating 90-minute regular time from ET/Pen."""
     linescores = competitor.get("linescores") or []
     detail = str(status_type.get("detail") or "").upper()
+    short_det = str(status_type.get("shortDetail") or "").upper()
+    desc = str(status_type.get("description") or "").upper()
     name = str(status_type.get("name") or "").upper()
-    total_score = _parse_int(competitor.get("score"))
+    raw_sc = competitor.get("score")
+    if isinstance(raw_sc, dict):
+        total_score = _parse_int(raw_sc.get("value") if "value" in raw_sc else raw_sc.get("displayValue"))
+    else:
+        total_score = _parse_int(raw_sc)
 
     ht: int | None = None
     ft_90: int | None = None
@@ -93,10 +99,23 @@ def parse_espn_90min_scores(
     elif len(linescores) == 1:
         ht = _parse_int(linescores[0].get("value") if "value" in linescores[0] else linescores[0].get("displayValue"))
 
-    is_et_match = ("AET" in detail) or ("PEN" in detail) or ("EXTRA" in name) or (et is not None and et > 0)
+    is_et_match = (
+        ("AET" in detail)
+        or ("PEN" in detail)
+        or ("AFTER EXTRA" in detail)
+        or ("AET" in short_det)
+        or ("PEN" in short_det)
+        or ("EXTRA" in name)
+        or ("SHOOTOUT" in name)
+        or ("PEN" in name)
+        or ("EXTRA TIME" in desc)
+        or ("PENALT" in desc)
+        or (et is not None and et > 0)
+        or (pen is not None)
+    )
     if ft_90 is None:
         if is_et_match and total_score is not None:
-            # Without linescores in an ET match, we cannot verify 90-min FT score cleanly
+            # Without linescores in an ET/PEN match, we cannot verify 90-min FT score cleanly
             ft_90 = None
         else:
             ft_90 = total_score
@@ -238,11 +257,6 @@ class EspnStatsProvider(StatsProvider):
                 if m_status == "FINISHED"
                 else (None, None, None, None)
             )
-            # Some team schedule payloads provide integer score dict {"value": 2.0, "displayValue": "2"}
-            if m_status == "FINISHED" and ft_h is None and isinstance(home_c.get("score"), dict):
-                ft_h = _parse_int(home_c["score"].get("value"))
-            if m_status == "FINISHED" and ft_a is None and isinstance(away_c.get("score"), dict):
-                ft_a = _parse_int(away_c["score"].get("value"))
 
             is_official = "friendly" not in league_slug.lower() and "friendly" not in ev_lg_name.lower()
 

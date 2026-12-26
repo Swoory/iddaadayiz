@@ -5,11 +5,12 @@ from __future__ import annotations
 import json
 import math
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from src.models.calibrator import evaluate_walk_forward_calibration
+from src.models.calibrator import CalibrationReport, evaluate_walk_forward_calibration
 from src.resolution.normalizer import fold_text
 from src.verify.schemas import AccuracySummary, CachedMatch, MarketAccuracyRow
 
@@ -75,14 +76,14 @@ def _is_pick_hit(market_key: str, line: str | None, pick: str, ft_h: int, ft_a: 
     return None
 
 
-def grade_archive_and_build_accuracy(
+def evaluate_and_stage_archive_grading(
     archive_dir: Path,
     cached_matches: list[CachedMatch],
     espn_id_to_canonical: dict[str, str],
     *,
     now_utc: datetime | None = None,
-) -> AccuracySummary:
-    """Grade all finished or VOID archived predictions strictly on 90-min FT scores."""
+) -> tuple[AccuracySummary, CalibrationReport, Callable[[], None]]:
+    """Grade all finished or VOID archived predictions in memory and return a deferred commit callback."""
     ref_now = now_utc or datetime.now(timezone.utc)
     archive_dir.mkdir(parents=True, exist_ok=True)
 
@@ -190,7 +191,9 @@ def grade_archive_and_build_accuracy(
             graded_by_id[pid] = rec
             new_graded.append(rec)
 
-    if new_graded:
+    def _commit() -> None:
+        if not new_graded:
+            return
         gfile = archive_dir / f"graded_{ref_now.strftime('%Y-%m')}.jsonl"
         with gfile.open("a", encoding="utf-8") as fh:
             for rec in new_graded:
@@ -241,7 +244,7 @@ def grade_archive_and_build_accuracy(
             )
         )
 
-    return AccuracySummary(
+    summary = AccuracySummary(
         updated_at_utc=ref_now,
         graded_match_count=graded_count,
         void_match_count=void_count,
@@ -249,3 +252,24 @@ def grade_archive_and_build_accuracy(
         calibrator_note=cal_report.note,
         markets=rows,
     )
+    return summary, cal_report, _commit
+
+
+def grade_archive_and_build_accuracy(
+    archive_dir: Path,
+    cached_matches: list[CachedMatch],
+    espn_id_to_canonical: dict[str, str],
+    *,
+    now_utc: datetime | None = None,
+    persist: bool = True,
+) -> AccuracySummary:
+    """Grade all finished or VOID archived predictions strictly on 90-min FT scores."""
+    summary, _, commit_fn = evaluate_and_stage_archive_grading(
+        archive_dir,
+        cached_matches,
+        espn_id_to_canonical,
+        now_utc=now_utc,
+    )
+    if persist:
+        commit_fn()
+    return summary

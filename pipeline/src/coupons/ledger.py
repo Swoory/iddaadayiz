@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -84,17 +85,20 @@ def _append_settled_coupons_jsonl(archive_dir: Path, coupons: list[CouponRecord]
             fh.write(c.model_dump_json() + "\n")
 
 
-def update_bankroll_and_coupons(
+def stage_bankroll_and_coupons(
     archive_dir: Path,
     *,
     snapshot: PublicSnapshot,
     cached_matches: list[CachedMatch],
     espn_id_to_canonical: dict[str, str],
     now_utc: datetime | None = None,
-) -> PublicBankroll:
-    """Autonomous cycle: settle finished coupons -> credit bankroll -> open 5 new coupons when round clears."""
+) -> tuple[PublicBankroll, Callable[[], None]]:
+    """Compute bankroll settlement & next round in memory, returning a deferred commit callback.
+
+    Does NOT write bankroll_state.json or coupons_YYYY-MM.jsonl until the returned callback runs,
+    ensuring fail-closed gate violations never desynchronize archive state from public artifacts.
+    """
     ref_now = now_utc or datetime.now(timezone.utc)
-    archive_dir.mkdir(parents=True, exist_ok=True)
     state = _load_or_init_state(archive_dir, ref_now)
 
     active = [CouponRecord.model_validate(c) for c in state.get("active_coupons", [])]
@@ -172,7 +176,6 @@ def update_bankroll_and_coupons(
             )
 
     if newly_settled:
-        _append_settled_coupons_jsonl(archive_dir, newly_settled, ref_now)
         settled_hist = (list(reversed(newly_settled)) + settled_hist)[:60]
 
     # 2. If all coupons from previous round are settled (0 open), open next round of 5 combined coupons!
@@ -234,12 +237,16 @@ def update_bankroll_and_coupons(
         "settled_coupons": [c.model_dump(mode="json") for c in settled_hist],
         "transactions": [t.model_dump(mode="json") for t in txs_trimmed],
     }
-    sp = _state_path(archive_dir)
-    tmp = sp.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
-    tmp.replace(sp)
+    def _commit() -> None:
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        if newly_settled:
+            _append_settled_coupons_jsonl(archive_dir, newly_settled, ref_now)
+        sp = _state_path(archive_dir)
+        tmp = sp.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(sp)
 
-    return PublicBankroll(
+    public_bankroll = PublicBankroll(
         updated_at_utc=ref_now,
         initial_bankroll_tl=float(state["initial_bankroll_tl"]),
         available_balance_tl=avail,
@@ -261,3 +268,26 @@ def update_bankroll_and_coupons(
         settled_coupons=settled_hist,
         transactions=list(reversed(txs_trimmed)),
     )
+    return public_bankroll, _commit
+
+
+def update_bankroll_and_coupons(
+    archive_dir: Path,
+    *,
+    snapshot: PublicSnapshot,
+    cached_matches: list[CachedMatch],
+    espn_id_to_canonical: dict[str, str],
+    now_utc: datetime | None = None,
+    persist: bool = True,
+) -> PublicBankroll:
+    """Autonomous cycle: settle finished coupons -> credit bankroll -> open 5 new coupons when round clears."""
+    public_bankroll, commit_fn = stage_bankroll_and_coupons(
+        archive_dir,
+        snapshot=snapshot,
+        cached_matches=cached_matches,
+        espn_id_to_canonical=espn_id_to_canonical,
+        now_utc=now_utc,
+    )
+    if persist:
+        commit_fn()
+    return public_bankroll

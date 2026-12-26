@@ -217,6 +217,7 @@ class MarketPrediction(StrictModel):
     market_key: str
     market_name: str
     line: str | None = None
+    mbc: int = 1
     group: MarketGroup
     status: Literal["PREDICTED", "LOCKED_NO_DATA", "UNMAPPED"]
     lock_reason: str | None = None
