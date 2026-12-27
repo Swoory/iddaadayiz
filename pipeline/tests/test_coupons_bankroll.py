@@ -1,4 +1,4 @@
-"""Tests for autonomous 1.000 TL virtual bankroll, 5 distinct combined coupons, 90m FT & VOID settlement, and rollover."""
+"""Tests for autonomous 5.000 TL virtual bankroll, min 100 TL compounding stakes, 5 distinct logical combined coupons, 90m FT & VOID settlement, and rollover."""
 
 from __future__ import annotations
 
@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from src.coupons.ledger import update_bankroll_and_coupons
+from src.coupons.builder import MIN_COUPON_STAKE_TL, build_five_combined_coupons
+from src.coupons.ledger import INITIAL_BANKROLL_TL, update_bankroll_and_coupons
 from src.verify.gates import GateViolationError, verify_bankroll
 from src.verify.schemas import CachedMatch, Provenance, PublicBankroll, PublicSnapshot
 
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_DIR = ROOT / "data" / "public"
 
 
-def test_real_live_snapshot_generates_five_distinct_coupons_from_1000_tl(tmp_path: Path) -> None:
+def test_real_live_snapshot_generates_five_distinct_coupons_from_5000_tl(tmp_path: Path) -> None:
     snap_path = PUBLIC_DIR / "snapshot.json"
     assert snap_path.exists()
     snap = PublicSnapshot.model_validate_json(snap_path.read_text(encoding="utf-8"))
@@ -30,21 +31,47 @@ def test_real_live_snapshot_generates_five_distinct_coupons_from_1000_tl(tmp_pat
     )
 
     verify_bankroll(bank)
-    assert bank.initial_bankroll_tl == 1000.0
+    assert bank.initial_bankroll_tl == INITIAL_BANKROLL_TL == 5000.0
     assert bank.current_round_id == 1
     assert len(bank.active_coupons) == 5, "Must generate 5 distinct combined coupons"
-    assert bank.total_equity_tl == 1000.0
-    assert bank.reserved_in_open_coupons_tl > 0.0
-    assert bank.available_balance_tl < 1000.0
+    assert bank.total_equity_tl == 5000.0
+    assert bank.reserved_in_open_coupons_tl >= 500.0
+    assert bank.available_balance_tl < 5000.0
 
-    # All 5 coupons must have distinct leg sets and zero duplicate matches inside a coupon
+    # All 5 coupons must have stake >= 100 TL, distinct leg sets, and zero duplicate matches inside a coupon
     sigs = set()
     for c in bank.active_coupons:
+        assert c.stake_tl >= MIN_COUPON_STAKE_TL, f"Stake below 100 TL on {c.coupon_id}: {c.stake_tl}"
         assert len(c.legs) >= 2
         assert len({l.match_id for l in c.legs}) == len(c.legs)
         sig = frozenset((l.match_id, l.market_key, l.line, l.pick) for l in c.legs)
         assert sig not in sigs, f"Duplicate coupon combination in {c.coupon_id}"
         sigs.add(sig)
+
+
+def test_low_bankroll_respects_100_tl_minimum_and_opens_affordable_count() -> None:
+    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    # With 350 TL available, can fund at most 3 coupons at 100 TL each (never violating 100 TL floor)
+    coupons, _ = build_five_combined_coupons(
+        snap,
+        round_id=7,
+        available_balance_tl=350.0,
+        now_utc=snap.generated_at_utc,
+    )
+    assert 1 <= len(coupons) <= 3
+    assert sum(c.stake_tl for c in coupons) <= 350.0
+    for c in coupons:
+        assert c.stake_tl >= MIN_COUPON_STAKE_TL
+
+    # Below 100 TL -> opens 0 coupons with explanatory note
+    none_coupons, note = build_five_combined_coupons(
+        snap,
+        round_id=8,
+        available_balance_tl=90.0,
+        now_utc=snap.generated_at_utc,
+    )
+    assert none_coupons == []
+    assert note and "100,00 TL" in note
 
 
 def test_settlement_won_lost_void_and_autonomous_round2_rollover(tmp_path: Path) -> None:

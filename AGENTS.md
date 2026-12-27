@@ -14,7 +14,7 @@ Bu dosya `plan.md`'deki değişmez ürün, veri, matematik ve tasarım kurallar�
 
 ## 2. Kesinlikle Yasaklı Özellikler (Bölüm 3)
 - Kullanıcı kayıt / giriş / şifre / profil / çoklu kullanıcı
-- Gerçek para ile harici bahis hesabına giriş / gerçek bahis oynama *(uygulamanın kendi **1.000,00 TL sanal kasa + 5 farklı kombine kupon + otomatik 90 dk sonuçlandırma/ROI** sistemi aktiftir)*
+- Gerçek para ile harici bahis hesabına giriş / gerçek bahis oynama *(uygulamanın kendi **5.000,00 TL başlangıç sanal kasası + min. 100,00 TL kupon tutarı + 5 farklı mantıklı kombine kupon + otomatik 90 dk sonuçlandırma/ROI** sistemi aktiftir)*
 - Canlı skor takibi veya maç içi canlı bahis tahmini (sadece maç öncesi)
 - Push bildirim, e-posta, Telegram/Discord/WhatsApp botu
 - Yorum, beğeni, sosyal paylaşım, AI sohbet botu veya LLM maç yorumu

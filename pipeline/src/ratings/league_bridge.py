@@ -31,6 +31,20 @@ DEFAULT_LEAGUE_PRIOR: dict[str, float] = {
     "eng_national_league": 1320.0,
     "ned_eerste_divisie": 1390.0,
     "sco_championship": 1380.0,
+    "bra_serie_a": 1545.0,
+    "arg_primera": 1515.0,
+    "mex_liga_mx": 1500.0,
+    "aut_bundesliga": 1495.0,
+    "den_superliga": 1490.0,
+    "gre_super_league": 1485.0,
+    "sui_super_league": 1485.0,
+    "ksa_pro_league": 1485.0,
+    "usa_mls": 1485.0,
+    "jpn_j1_league": 1480.0,
+    "nor_eliteserien": 1470.0,
+    "swe_allsvenskan": 1460.0,
+    "rou_liga_1": 1440.0,
+    "aus_a_league": 1410.0,
 }
 
 

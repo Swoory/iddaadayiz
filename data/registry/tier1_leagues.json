@@ -255,7 +255,248 @@
       "country": "TR",
       "competition_type": "league",
       "iddaa_competition_ids": [585],
+      "iddaa_name_patterns": ["turkiye 1 lig", "tff 1 lig"],
       "espn_slug": "tur.2",
+      "has_espn": true
+    },
+    {
+      "league_key": "gre_super_league",
+      "name_tr": "Yunanistan Süper Lig",
+      "country": "GR",
+      "competition_type": "league",
+      "iddaa_competition_ids": [5441],
+      "iddaa_name_patterns": ["yunanistan super lig"],
+      "espn_slug": "gre.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "aut_bundesliga",
+      "name_tr": "Avusturya Bundesliga",
+      "country": "AT",
+      "competition_type": "league",
+      "iddaa_competition_ids": [1209],
+      "iddaa_name_patterns": ["avusturya bundesliga"],
+      "espn_slug": "aut.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "sui_super_league",
+      "name_tr": "İsviçre Süper Lig",
+      "country": "CH",
+      "competition_type": "league",
+      "iddaa_competition_ids": [45241],
+      "iddaa_name_patterns": ["isvicre super lig"],
+      "espn_slug": "sui.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "den_superliga",
+      "name_tr": "Danimarka Süper Lig",
+      "country": "DK",
+      "competition_type": "league",
+      "iddaa_competition_ids": [1262],
+      "iddaa_name_patterns": ["danimarka super lig", "danimarka superliga"],
+      "espn_slug": "den.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "nor_eliteserien",
+      "name_tr": "Norveç Eliteserien",
+      "country": "NO",
+      "competition_type": "league",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["norvec eliteserien", "norvec 1 lig"],
+      "espn_slug": "nor.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "swe_allsvenskan",
+      "name_tr": "İsveç Allsvenskan",
+      "country": "SE",
+      "competition_type": "league",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["isvec allsvenskan"],
+      "espn_slug": "swe.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "rou_liga_1",
+      "name_tr": "Romanya Liga 1",
+      "country": "RO",
+      "competition_type": "league",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["romanya liga 1", "romanya 1 lig"],
+      "espn_slug": "rou.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "eng_fa_cup",
+      "name_tr": "İngiltere FA Kupası",
+      "country": "GB",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["ingiltere fa kupasi", "ingiltere fa cup"],
+      "espn_slug": "eng.fa",
+      "has_espn": true
+    },
+    {
+      "league_key": "esp_copa_del_rey",
+      "name_tr": "İspanya Kral Kupası",
+      "country": "ES",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["ispanya kral kupasi", "ispanya copa del rey"],
+      "espn_slug": "esp.copa_del_rey",
+      "has_espn": true
+    },
+    {
+      "league_key": "ita_coppa_italia",
+      "name_tr": "İtalya Kupası",
+      "country": "IT",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [605],
+      "iddaa_name_patterns": ["italya kupasi", "coppa italia"],
+      "espn_slug": "ita.coppa_italia",
+      "has_espn": true
+    },
+    {
+      "league_key": "ger_dfb_pokal",
+      "name_tr": "Almanya Kupası",
+      "country": "DE",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [130],
+      "iddaa_name_patterns": ["almanya kupasi", "dfb pokal"],
+      "espn_slug": "ger.dfb_pokal",
+      "has_espn": true
+    },
+    {
+      "league_key": "fra_coupe_de_france",
+      "name_tr": "Fransa Kupası",
+      "country": "FR",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["fransa kupasi", "coupe de france"],
+      "espn_slug": "fra.coupe_de_france",
+      "has_espn": true
+    },
+    {
+      "league_key": "ned_knvb_cup",
+      "name_tr": "Hollanda Kupası",
+      "country": "NL",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["hollanda kupasi", "hollanda knvb"],
+      "espn_slug": "ned.cup",
+      "has_espn": true
+    },
+    {
+      "league_key": "por_taca_portugal",
+      "name_tr": "Portekiz Kupası",
+      "country": "PT",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["portekiz kupasi", "taca de portugal"],
+      "espn_slug": "por.taca.portugal",
+      "has_espn": true
+    },
+    {
+      "league_key": "sco_cup",
+      "name_tr": "İskoçya Kupası",
+      "country": "GB",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["iskocya kupasi", "iskocya fa kupasi"],
+      "espn_slug": "sco.tennents",
+      "has_espn": true
+    },
+    {
+      "league_key": "sco_league_cup",
+      "name_tr": "İskoçya Lig Kupası",
+      "country": "GB",
+      "competition_type": "domestic_cup",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["iskocya lig kupasi"],
+      "espn_slug": "sco.cis",
+      "has_espn": true
+    },
+    {
+      "league_key": "ksa_pro_league",
+      "name_tr": "Suudi Arabistan Pro Lig",
+      "country": "SA",
+      "competition_type": "league",
+      "iddaa_competition_ids": [402],
+      "iddaa_name_patterns": ["suudi arabistan pro lig"],
+      "espn_slug": "ksa.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "aus_a_league",
+      "name_tr": "Avustralya A-Ligi",
+      "country": "AU",
+      "competition_type": "league",
+      "iddaa_competition_ids": [567],
+      "iddaa_name_patterns": ["avustralya a ligi"],
+      "espn_slug": "aus.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "usa_mls",
+      "name_tr": "ABD MLS",
+      "country": "US",
+      "competition_type": "league",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["abd mls", "abd major league"],
+      "espn_slug": "usa.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "bra_serie_a",
+      "name_tr": "Brezilya Serie A",
+      "country": "BR",
+      "competition_type": "league",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["brezilya serie a"],
+      "espn_slug": "bra.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "arg_primera",
+      "name_tr": "Arjantin Profesyonel Lig",
+      "country": "AR",
+      "competition_type": "league",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["arjantin profesyonel lig", "arjantin primera", "arjantin liga profesyonel"],
+      "espn_slug": "arg.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "mex_liga_mx",
+      "name_tr": "Meksika Liga MX",
+      "country": "MX",
+      "competition_type": "league",
+      "iddaa_competition_ids": [],
+      "iddaa_name_patterns": ["meksika primera", "meksika liga mx"],
+      "espn_slug": "mex.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "jpn_j1_league",
+      "name_tr": "Japonya J1 Lig",
+      "country": "JP",
+      "competition_type": "league",
+      "iddaa_competition_ids": [642],
+      "iddaa_name_patterns": ["japonya j lig", "japonya j1"],
+      "espn_slug": "jpn.1",
+      "has_espn": true
+    },
+    {
+      "league_key": "afc_champions_league",
+      "name_tr": "AFC Asya Şampiyonlar Ligi",
+      "country": "INT",
+      "competition_type": "continental_cup",
+      "iddaa_competition_ids": [46260],
+      "iddaa_name_patterns": ["afc asya sampiyonlar ligi", "afc sampiyonlar ligi"],
+      "espn_slug": "afc.champions",
       "has_espn": true
     }
   ]

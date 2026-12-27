@@ -105,8 +105,9 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
     for fx in fixtures_initial:
         if fx.kickoff_utc <= now_utc:
             continue
-        is_t1 = fx.competition_id in matcher.tier1_cis
-        is_mapped_t2 = fx.competition_id in matcher.iddaa_ci_to_league
+        lg_match = matcher.lookup_league(fx.competition_id, fx.country_code, fx.competition_name)
+        is_t1 = (lg_match is not None and int(lg_match.get("tier", 2)) == 1)
+        is_mapped_t2 = lg_match is not None
         if is_t1 or (is_mapped_t2 and fx.kickoff_utc <= cutoff_48h) or is_mapped_t2:
             priority_eids.add(fx.event_id)
 
@@ -174,7 +175,7 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
 
         if not res.matched:
             # Distinguish Tier 2 outside our verified stats catalog (honest insufficient data) vs true UNMATCHED quarantine
-            in_tracked_league = fx.competition_id in matcher.iddaa_ci_to_league
+            in_tracked_league = matcher.lookup_league(fx.competition_id, fx.country_code, fx.competition_name) is not None
             if in_tracked_league:
                 status = "UNMATCHED"
                 note = "Eşleşme doğrulanamadı — güvenlik için tahmin kapalı"
@@ -352,6 +353,7 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
             home_rest=h_rest,
             away_rest=a_rest,
             context=ctx_adj,
+            iddaa_markets=fx.markets,
         )
         goal_model = build_dixon_coles_matrix(
             lam_h, lam_a, first_half_share_home=sh_h, first_half_share_away=sh_a

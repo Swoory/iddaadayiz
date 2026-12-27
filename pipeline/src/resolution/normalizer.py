@@ -60,6 +60,18 @@ CLUB_AFFIXES = {
     "futbol",
     "kulubu",
     "spor",
+    "us",
+    "ss",
+    "ssd",
+    "calcio",
+    "kv",
+    "krc",
+    "ksv",
+    "kaa",
+    "kvc",
+    "raal",
+    "lr",
+    "virtus",
 }
 
 
@@ -101,5 +113,9 @@ def detect_category(team_name: str, competition_name: str = "") -> TeamCategory:
 def normalize_team_name(name: str) -> str:
     """Normalize a club/national team name while preserving distinctive tokens."""
     folded = fold_text(name)
-    tokens = [t for t in folded.split() if t not in CLUB_AFFIXES]
+    tokens = [
+        t
+        for t in folded.split()
+        if t not in CLUB_AFFIXES and not re.match(r"^(18\d\d|19\d\d)$", t)
+    ]
     return " ".join(tokens) if tokens else folded

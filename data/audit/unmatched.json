@@ -1,24 +1,5 @@
 {
-  "updated_at_utc": "2026-12-27T19:54:31.116565+00:00",
-  "count": 2,
-  "items": [
-    {
-      "iddaa_event_id": 3412006,
-      "tier": 2,
-      "competition": "İngiltere Ulusal Lig",
-      "home": "Sutton United",
-      "away": "Southend",
-      "kickoff_utc": "2026-12-28T15:00:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: Southend (GB, SENIOR_MEN)"
-    },
-    {
-      "iddaa_event_id": 3409910,
-      "tier": 1,
-      "competition": "Portekiz Premier Lig",
-      "home": "Porto",
-      "away": "N. Madeira",
-      "kickoff_utc": "2026-12-28T20:45:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: N. Madeira (PT, SENIOR_MEN)"
-    }
-  ]
+  "updated_at_utc": "2026-12-27T23:40:34.116942+00:00",
+  "count": 0,
+  "items": []
 }

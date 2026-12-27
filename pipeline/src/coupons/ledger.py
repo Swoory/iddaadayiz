@@ -18,7 +18,7 @@ from src.verify.schemas import (
     PublicSnapshot,
 )
 
-INITIAL_BANKROLL_TL = 1000.0
+INITIAL_BANKROLL_TL = 5000.0
 
 
 def _state_path(archive_dir: Path) -> Path:
@@ -56,7 +56,7 @@ def _load_or_init_state(archive_dir: Path, now_utc: datetime) -> dict[str, Any]:
         kind="INIT",
         amount_tl=INITIAL_BANKROLL_TL,
         balance_after_tl=INITIAL_BANKROLL_TL,
-        note="Başlangıç sanal kasası tanımlandı (1.000,00 TL)",
+        note="Başlangıç sanal kasası tanımlandı (5.000,00 TL)",
     )
     return {
         "initial_bankroll_tl": INITIAL_BANKROLL_TL,

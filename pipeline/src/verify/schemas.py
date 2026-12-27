@@ -378,7 +378,7 @@ class BankrollTransaction(StrictModel):
 class PublicBankroll(StrictModel):
     schema_version: str = "1.0.0"
     updated_at_utc: datetime
-    initial_bankroll_tl: float = 1000.0
+    initial_bankroll_tl: float = 5000.0
     available_balance_tl: float
     reserved_in_open_coupons_tl: float
     total_equity_tl: float

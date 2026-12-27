@@ -1,50 +1,50 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-12-27T19:54:31.116565Z",
-  "graded_match_count": 66,
+  "updated_at_utc": "2026-12-27T23:40:34.116942Z",
+  "graded_match_count": 68,
   "void_match_count": 1,
   "calibrator_active": false,
-  "calibrator_note": "Kalibrasyon beklemede (66/120 sonuçlanmış maç)",
+  "calibrator_note": "Kalibrasyon beklemede (68/120 sonuçlanmış maç)",
   "markets": [
     {
       "market_key": "1_1",
       "market_name": "Maç Sonucu",
-      "sample_count": 66,
+      "sample_count": 68,
       "hit_count": 33,
-      "hit_rate": 0.5,
-      "brier_score": 0.2437,
-      "log_loss": 0.6807,
-      "avg_realized_ev": -0.0847
+      "hit_rate": 0.4853,
+      "brier_score": 0.2414,
+      "log_loss": 0.6762,
+      "avg_realized_ev": -0.1116
     },
     {
       "market_key": "2_101",
       "market_name": "Alt/Üst 2.5",
-      "sample_count": 66,
+      "sample_count": 68,
       "hit_count": 36,
-      "hit_rate": 0.5455,
-      "brier_score": 0.2397,
-      "log_loss": 0.6723,
-      "avg_realized_ev": -0.1621
+      "hit_rate": 0.5294,
+      "brier_score": 0.2423,
+      "log_loss": 0.6774,
+      "avg_realized_ev": -0.1868
     },
     {
       "market_key": "2_89",
       "market_name": "Karşılıklı Gol",
-      "sample_count": 66,
-      "hit_count": 35,
-      "hit_rate": 0.5303,
-      "brier_score": 0.2455,
-      "log_loss": 0.6842,
-      "avg_realized_ev": -0.2088
+      "sample_count": 68,
+      "hit_count": 37,
+      "hit_rate": 0.5441,
+      "brier_score": 0.2435,
+      "log_loss": 0.6801,
+      "avg_realized_ev": -0.1837
     },
     {
       "market_key": "2_92",
       "market_name": "Çifte Şans",
-      "sample_count": 66,
-      "hit_count": 52,
-      "hit_rate": 0.7879,
-      "brier_score": 0.1595,
-      "log_loss": 0.4945,
-      "avg_realized_ev": -0.1509
+      "sample_count": 68,
+      "hit_count": 53,
+      "hit_rate": 0.7794,
+      "brier_score": 0.1642,
+      "log_loss": 0.5052,
+      "avg_realized_ev": -0.1596
     }
   ]
 }

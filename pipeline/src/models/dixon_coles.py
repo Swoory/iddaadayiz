@@ -12,10 +12,92 @@ from src.features.context import ContextAdjustment
 from src.features.derby import DerbySignal
 from src.features.h2h import H2HSummary
 from src.features.rest import RestSummary
+from src.markets.ev_confidence import de_vig_proportional
 from src.ratings.elo import RatingEngine, TeamRatingState
-from src.verify.schemas import LastFiveAggregate
+from src.resolution.normalizer import fold_text
+from src.verify.schemas import IddaaMarket, LastFiveAggregate
 
 MAX_GOALS = 10  # 0..10 inclusive -> 11x11 matrix
+_K_RANGE = np.arange(MAX_GOALS + 1)
+_H_GRID, _A_GRID = np.meshgrid(_K_RANGE, _K_RANGE, indexing="ij")
+_HOME_WIN_MASK = _H_GRID > _A_GRID
+_AWAY_WIN_MASK = _H_GRID < _A_GRID
+
+
+def _infer_market_lambdas(
+    iddaa_markets: list[IddaaMarket] | None,
+    stat_total: float,
+) -> tuple[float, float] | None:
+    """Infer de-vigged implied (lambda_home, lambda_away) from pre-match 1X2 + 2.5 O/U odds.
+
+    Used strictly as a gentle Bayesian anchor (28% weight) to prevent single-season Elo
+    over-shrinkage on heavy favorites (e.g. 1.09–1.25 odds) while preserving 72% independent model DNA.
+    """
+    if not iddaa_markets:
+        return None
+
+    ms_mkt = next((m for m in iddaa_markets if m.market_key == "1_1"), None)
+    if ms_mkt is None or len(ms_mkt.outcomes) != 3:
+        return None
+
+    odds_by_side: dict[str, float | None] = {"1": None, "X": None, "2": None}
+    for o in ms_mkt.outcomes:
+        if not o.is_tradable or o.odds_iddaa is None or o.odds_iddaa <= 1.0:
+            continue
+        fn = fold_text(o.name)
+        if fn in ("1", "ev", "ev sahibi"):
+            odds_by_side["1"] = float(o.odds_iddaa)
+        elif fn in ("0", "x", "beraberlik"):
+            odds_by_side["X"] = float(o.odds_iddaa)
+        elif fn in ("2", "dep", "deplasman"):
+            odds_by_side["2"] = float(o.odds_iddaa)
+
+    if any(v is None for v in odds_by_side.values()):
+        return None
+
+    devig_1x2 = de_vig_proportional([odds_by_side["1"], odds_by_side["X"], odds_by_side["2"]])
+    if any(p is None for p in devig_1x2):
+        return None
+    p1_m, _, p2_m = float(devig_1x2[0] or 0.0), float(devig_1x2[1] or 0.0), float(devig_1x2[2] or 0.0)
+    target_diff = p1_m - p2_m
+
+    # Estimate total goals L from de-vigged 2.5 O/U if available; else fall back to stat_total
+    total_l = max(1.30, min(4.60, stat_total))
+    ou25 = next(
+        (m for m in iddaa_markets if m.market_key == "2_101" and m.line is not None and abs(float(m.line.replace(",", ".")) - 2.5) < 1e-6),
+        None,
+    )
+    if ou25 is not None and len(ou25.outcomes) == 2:
+        u_odd = next((float(o.odds_iddaa) for o in ou25.outcomes if o.is_tradable and o.odds_iddaa and o.odds_iddaa > 1.0 and "alt" in fold_text(o.name)), None)
+        o_odd = next((float(o.odds_iddaa) for o in ou25.outcomes if o.is_tradable and o.odds_iddaa and o.odds_iddaa > 1.0 and "ust" in fold_text(o.name)), None)
+        if u_odd is not None and o_odd is not None:
+            dv_ou = de_vig_proportional([u_odd, o_odd])
+            if dv_ou[1] is not None:
+                p_over25 = max(0.08, min(0.92, float(dv_ou[1])))
+                lo, hi = 1.10, 5.20
+                for _ in range(16):
+                    mid = 0.5 * (lo + hi)
+                    p_mid = 1.0 - math.exp(-mid) * (1.0 + mid + 0.5 * mid * mid)
+                    if p_mid < p_over25:
+                        lo = mid
+                    else:
+                        hi = mid
+                total_l = 0.5 * (lo + hi)
+
+    # Solve home goal share s_h in [0.12, 0.88] matching P(H>A) - P(H<A) to p1_m - p2_m
+    lo_s, hi_s = 0.12, 0.88
+    for _ in range(16):
+        mid_s = 0.5 * (lo_s + hi_s)
+        lh = total_l * mid_s
+        la = total_l * (1.0 - mid_s)
+        mat = np.outer(poisson.pmf(_K_RANGE, lh), poisson.pmf(_K_RANGE, la))
+        diff = float(mat[_HOME_WIN_MASK].sum() - mat[_AWAY_WIN_MASK].sum())
+        if diff < target_diff:
+            lo_s = mid_s
+        else:
+            hi_s = mid_s
+    best_s = 0.5 * (lo_s + hi_s)
+    return round(total_l * best_s, 4), round(total_l * (1.0 - best_s), 4)
 
 
 @dataclass
@@ -44,6 +126,7 @@ def compute_expected_goals(
     home_rest: RestSummary,
     away_rest: RestSummary,
     context: ContextAdjustment,
+    iddaa_markets: list[IddaaMarket] | None = None,
 ) -> tuple[float, float, float, float]:
     """Compute (lambda_home, lambda_away, first_half_share_home, first_half_share_away)."""
     avg_h, avg_a = rating_engine.league_avg_goals.get(league_key or "", (1.46, 1.18))
@@ -56,11 +139,11 @@ def compute_expected_goals(
         base_h = mid + half_diff
         base_a = mid - half_diff
 
-    # Elo difference factor (smooth log-linear scaling)
+    # Elo difference factor (smooth log-linear scaling; wide enough for genuine heavy favorites)
     h_adv_elo = rating_engine.get_home_advantage_elo(league_key, is_neutral_venue) * derby.home_adv_scale
     elo_diff = (home_rating.elo_overall + h_adv_elo) - away_rating.elo_overall
-    elo_mult_h = math.exp(max(-0.55, min(0.55, elo_diff / 650.0)))
-    elo_mult_a = math.exp(max(-0.55, min(0.55, -elo_diff / 650.0)))
+    elo_mult_h = math.exp(max(-0.85, min(0.85, elo_diff / 550.0)))
+    elo_mult_a = math.exp(max(-0.85, min(0.85, -elo_diff / 550.0)))
 
     # 3-way Attack vs Defense rating factor
     att_def_h = (home_rating.attack_rating / 100.0) * (100.0 / max(65.0, away_rating.defense_rating))
@@ -111,8 +194,14 @@ def compute_expected_goals(
     lam_h *= derby.goal_tempo_mult * home_rest.fatigue_factor * context.home_attack_mult * (1.0 + h2h.goal_diff_signal)
     lam_a *= derby.goal_tempo_mult * away_rest.fatigue_factor * context.away_attack_mult * (1.0 - h2h.goal_diff_signal)
 
-    lam_h = max(0.18, min(4.20, lam_h))
-    lam_a = max(0.18, min(4.20, lam_a))
+    # Gentle Bayesian blend (72% statistical model + 28% de-vigged market prior) to avoid single-season Elo compression
+    mkt_lams = _infer_market_lambdas(iddaa_markets, lam_h + lam_a)
+    if mkt_lams is not None:
+        lam_h = 0.72 * lam_h + 0.28 * mkt_lams[0]
+        lam_a = 0.72 * lam_a + 0.28 * mkt_lams[1]
+
+    lam_h = max(0.18, min(4.40, lam_h))
+    lam_a = max(0.18, min(4.40, lam_a))
 
     # Empirical 1st-half goal share (Bayesian-shrunk toward football prior 0.445)
     def _ht_share(l5: LastFiveAggregate) -> float:

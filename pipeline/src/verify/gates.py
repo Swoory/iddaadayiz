@@ -228,6 +228,10 @@ def verify_bankroll(bankroll: PublicBankroll) -> None:
     for c in [*bankroll.active_coupons, *bankroll.settled_coupons]:
         if c.stake_tl <= 0.0:
             raise GateViolationError(f"Gate 2: Invalid coupon stake {c.stake_tl} on {c.coupon_id}")
+        if c.status == "PENDING" and c.stake_tl < 100.0 - 1e-6:
+            raise GateViolationError(
+                f"Gate 2: Active coupon stake {c.stake_tl} below official 100.00 TL minimum on {c.coupon_id}"
+            )
         if not c.legs:
             raise GateViolationError(f"Gate 2: Empty legs on coupon {c.coupon_id}")
         max_mbc = max(l.mbc for l in c.legs)

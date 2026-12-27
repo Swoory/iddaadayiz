@@ -58,6 +58,7 @@ class EntityMatcher:
 
         # League mappings
         self.iddaa_ci_to_league: dict[int, dict[str, Any]] = {}
+        self.all_leagues: list[dict[str, Any]] = []
         self.tier1_cis: set[int] = set()
         self._load()
 
@@ -65,12 +66,16 @@ class EntityMatcher:
         if self.leagues_path.exists():
             ldata = json.loads(self.leagues_path.read_text(encoding="utf-8"))
             for lg in ldata.get("tier1", []):
+                entry = {**lg, "tier": 1}
+                self.all_leagues.append(entry)
                 for ci in lg.get("iddaa_competition_ids", []):
-                    self.iddaa_ci_to_league[int(ci)] = {**lg, "tier": 1}
+                    self.iddaa_ci_to_league[int(ci)] = entry
                     self.tier1_cis.add(int(ci))
             for lg in ldata.get("tier2_espn", []):
+                entry = {**lg, "tier": 2}
+                self.all_leagues.append(entry)
                 for ci in lg.get("iddaa_competition_ids", []):
-                    self.iddaa_ci_to_league[int(ci)] = {**lg, "tier": 2}
+                    self.iddaa_ci_to_league[int(ci)] = entry
 
         if self.aliases_path.exists():
             adata = json.loads(self.aliases_path.read_text(encoding="utf-8"))
@@ -100,6 +105,56 @@ class EntityMatcher:
                     self.alias_index.setdefault(n_key, [])
                     if entry not in self.alias_index[n_key]:
                         self.alias_index[n_key].append(entry)
+
+    def lookup_league(
+        self,
+        competition_id: int,
+        country_code: str = "",
+        competition_name: str = "",
+    ) -> dict[str, Any] | None:
+        """Resolve an Iddaa competition by explicit ID first, then by dynamic (country, name_pattern)."""
+        by_id = self.iddaa_ci_to_league.get(int(competition_id))
+        if by_id is not None:
+            return by_id
+        if not competition_name:
+            return None
+
+        fn_comp = fold_text(competition_name)
+        if any(
+            bad in fn_comp
+            for bad in (
+                "gunluk bahis",
+                "ozel",
+                "kadin",
+                "women",
+                "u19",
+                "u20",
+                "u21",
+                "u22",
+                "u23",
+                "rezerv",
+            )
+        ):
+            return None
+
+        cc = country_code.upper()
+        gb_set = {"GB", "EN", "ENG", "UK", "SCO", "WAL", "NIR"}
+        for lg in self.all_leagues:
+            patterns = lg.get("iddaa_name_patterns") or []
+            if not patterns:
+                continue
+            lg_cc = str(lg.get("country") or "").upper()
+            country_ok = (
+                lg_cc == "INT"
+                or cc in ("", "INT", "EU", "UEFA", "FIFA")
+                or lg_cc == cc
+                or (lg_cc in gb_set and cc in gb_set)
+            )
+            if not country_ok:
+                continue
+            if any(pat in fn_comp for pat in patterns):
+                return lg
+        return None
 
     def resolve_team(
         self,
@@ -177,7 +232,7 @@ class EntityMatcher:
         betradar_context: dict[str, Any] | None = None,
     ) -> MatchResolutionResult:
         """Fail-closed two-source fixture verification."""
-        lg_info = self.iddaa_ci_to_league.get(fixture.competition_id)
+        lg_info = self.lookup_league(fixture.competition_id, fixture.country_code, fixture.competition_name)
         tier = int(lg_info["tier"]) if lg_info else 2
         league_key = lg_info["league_key"] if lg_info else None
 

@@ -125,7 +125,24 @@ CURATED_IDDAA_ALIASES: dict[str, list[str]] = {
     "rangers": ["Rangers", "Glasgow Rangers"],
     "club brugge": ["Club Brugge", "C.Brugge"],
     "anderlecht": ["Anderlecht"],
-    "union saint gilloise": ["Union SG", "St. Gilloise", "Royale Union SG"],
+    "union saint gilloise": ["Union SG", "St. Gilloise", "Royale Union SG", "Union Saint Gilloise"],
+    "union st gilloise": ["Union Saint Gilloise", "Union SG", "St. Gilloise", "Royale Union SG"],
+    "sint truidense": ["St. Truidense", "Sint-Truiden", "STVV"],
+    "racing genk": ["KRC Genk", "Genk"],
+    "kv mechelen": ["Mechelen", "KV Mechelen"],
+    "waasland beveren": ["SK Beveren", "Beveren", "Waasland-Beveren"],
+    "zulte waregem": ["Zulte Waregem", "SV Zulte Waregem"],
+    "raal la louviere": ["RAAL La Louviere", "La Louviere"],
+    "c d nacional": ["N. Madeira", "Nacional", "Nacional Madeira", "CD Nacional"],
+    "southend united": ["Southend", "Southend Utd"],
+    "palermo": ["US Palermo", "Palermo"],
+    "catanzaro": ["US Catanzaro 1929", "US Catanzaro", "Catanzaro"],
+    "mantova": ["Mantova 1911", "Mantova"],
+    "carrarese": ["Carrarese Calcio 1908", "Carrarese Calcio", "Carrarese"],
+    "arezzo": ["SS Arezzo", "Arezzo"],
+    "vicenza": ["LR Vicenza Virtus", "LR Vicenza", "Vicenza"],
+    "sudtirol": ["FC Sudtirol", "Südtirol", "Sudtirol"],
+    "virtus entella": ["Virtus Entella", "Entella"],
 }
 
 
@@ -296,8 +313,9 @@ async def bootstrap_active_season(
         existing = load_cached_matches(lg_key)
 
         batches: list[CachedMatch] = []
-        if lookback_days is None:
+        if lookback_days is None or not existing:
             # Full active-season fetch via team schedules (1 request per team, concurrent)
+            # Also auto-populates any newly added league that does not yet have a cache file
             try:
                 batches.extend(
                     await provider.fetch_season_matches(

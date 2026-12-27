@@ -360,3 +360,99 @@ def test_detect_category_single_token_acronym_vs_reserve_b() -> None:
     assert detect_category("AB", "Denmark 2nd Division") == "SENIOR_MEN"
     assert detect_category("Real Sociedad B", "Segunda Division") == "RESERVE_B"
     assert detect_category("Sturm Graz II", "2. Liga") == "RESERVE_B"
+
+
+def test_founding_year_normalization_and_dynamic_league_lookup() -> None:
+    from src.resolution.entity_matcher import EntityMatcher
+    from src.resolution.normalizer import normalize_team_name
+
+    assert normalize_team_name("US Catanzaro 1929") == "catanzaro"
+    assert normalize_team_name("Mantova 1911") == "mantova"
+    assert normalize_team_name("Carrarese Calcio 1908") == "carrarese"
+    assert normalize_team_name("SS Arezzo") == "arezzo"
+
+    matcher = EntityMatcher(
+        ROOT / "data" / "registry" / "team_aliases.json",
+        ROOT / "data" / "registry" / "tier1_leagues.json",
+    )
+    # Dynamic name-pattern lookup works for seasonal/cup competitions without hardcoded IDs
+    fa_cup = matcher.lookup_league(999999, "GB", "İngiltere FA Kupası")
+    assert fa_cup is not None and fa_cup["league_key"] == "eng_fa_cup"
+    gre = matcher.lookup_league(999998, "GR", "Yunanistan Süper Lig")
+    assert gre is not None and gre["league_key"] == "gre_super_league"
+    # Special outright pseudo-competitions must NEVER match as league fixtures
+    assert matcher.lookup_league(72872, "GB", "İngiltere Premier Lig Günlük Bahisler") is None
+
+    # Previously UNMATCHED Serie B, Belgian, Portuguese, and National League teams now resolve cleanly
+    for raw, cc, lg in (
+        ("US Palermo", "IT", "ita_serie_b"),
+        ("US Catanzaro 1929", "IT", "ita_serie_b"),
+        ("Union Saint Gilloise", "BE", "bel_pro_league"),
+        ("KRC Genk", "BE", "bel_pro_league"),
+        ("Mechelen", "BE", "bel_pro_league"),
+        ("N. Madeira", "PT", "por_primeira_liga"),
+        ("Southend", "GB", "eng_national_league"),
+    ):
+        entry, err = matcher.resolve_team(raw, country_code=cc, league_key=lg)
+        assert entry is not None, f"Failed to resolve {raw}: {err}"
+
+
+def test_market_prior_blend_prevents_heavy_favorite_over_shrinkage() -> None:
+    from src.features.context import ContextAdjustment
+    from src.features.h2h import H2HSummary
+    from src.features.rest import RestSummary
+    from src.models.dixon_coles import compute_expected_goals
+    from src.ratings.elo import RatingEngine, TeamRatingState
+
+    engine = RatingEngine()
+    hr = TeamRatingState("h", "eng_league_one", elo_overall=1470.0, attack_rating=106.0, defense_rating=102.0)
+    ar = TeamRatingState("a", "eng_league_one", elo_overall=1340.0, attack_rating=92.0, defense_rating=94.0)
+    l5_h = LastFiveAggregate(match_count=5, sample_status="FULL", avg_goals_for=1.6, avg_goals_against=1.0)
+    l5_a = LastFiveAggregate(match_count=5, sample_status="FULL", avg_goals_for=1.0, avg_goals_against=1.5)
+    common = dict(
+        home_rating=hr,
+        away_rating=ar,
+        league_key="eng_league_one",
+        rating_engine=engine,
+        is_neutral_venue=False,
+        home_last5_all=l5_h,
+        away_last5_all=l5_a,
+        home_last5_venue=None,
+        away_last5_venue=None,
+        derby=DerbySignal(is_derby=False),
+        h2h=H2HSummary(),
+        home_rest=RestSummary(rest_days=6.0, matches_last_14d=2, fatigue_factor=1.0),
+        away_rest=RestSummary(rest_days=6.0, matches_last_14d=2, fatigue_factor=1.0),
+        context=ContextAdjustment(),
+    )
+    lam_h_stat, lam_a_stat, _, _ = compute_expected_goals(**common)
+    heavy_markets = [
+        IddaaMarket(
+            market_id=1,
+            market_type=1,
+            market_subtype=1,
+            market_key="1_1",
+            name="Maç Sonucu",
+            outcomes=[
+                IddaaOutcome(no=1, name="1", odds_iddaa=1.12),
+                IddaaOutcome(no=2, name="0", odds_iddaa=6.50),
+                IddaaOutcome(no=3, name="2", odds_iddaa=12.00),
+            ],
+        ),
+        IddaaMarket(
+            market_id=2,
+            market_type=2,
+            market_subtype=101,
+            market_key="2_101",
+            name="Alt/Üst 2.5",
+            line="2.5",
+            outcomes=[
+                IddaaOutcome(no=1, name="Alt", odds_iddaa=2.35),
+                IddaaOutcome(no=2, name="Üst", odds_iddaa=1.45),
+            ],
+        ),
+    ]
+    lam_h_blend, lam_a_blend, _, _ = compute_expected_goals(**common, iddaa_markets=heavy_markets)
+    assert lam_h_blend > lam_h_stat + 0.20, "Heavy favorite market anchor must lift suppressed home lambda"
+    assert lam_a_blend < lam_a_stat
+
