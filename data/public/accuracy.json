@@ -1,50 +1,50 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-12-27T17:17:07.004255Z",
-  "graded_match_count": 62,
+  "updated_at_utc": "2026-12-27T19:54:31.116565Z",
+  "graded_match_count": 66,
   "void_match_count": 1,
   "calibrator_active": false,
-  "calibrator_note": "Kalibrasyon beklemede (62/120 sonuçlanmış maç)",
+  "calibrator_note": "Kalibrasyon beklemede (66/120 sonuçlanmış maç)",
   "markets": [
     {
       "market_key": "1_1",
       "market_name": "Maç Sonucu",
-      "sample_count": 62,
-      "hit_count": 29,
-      "hit_rate": 0.4677,
-      "brier_score": 0.2395,
-      "log_loss": 0.6722,
-      "avg_realized_ev": -0.1569
+      "sample_count": 66,
+      "hit_count": 33,
+      "hit_rate": 0.5,
+      "brier_score": 0.2437,
+      "log_loss": 0.6807,
+      "avg_realized_ev": -0.0847
     },
     {
       "market_key": "2_101",
       "market_name": "Alt/Üst 2.5",
-      "sample_count": 62,
-      "hit_count": 33,
-      "hit_rate": 0.5323,
-      "brier_score": 0.2407,
-      "log_loss": 0.6742,
-      "avg_realized_ev": -0.1931
+      "sample_count": 66,
+      "hit_count": 36,
+      "hit_rate": 0.5455,
+      "brier_score": 0.2397,
+      "log_loss": 0.6723,
+      "avg_realized_ev": -0.1621
     },
     {
       "market_key": "2_89",
       "market_name": "Karşılıklı Gol",
-      "sample_count": 62,
+      "sample_count": 66,
       "hit_count": 35,
-      "hit_rate": 0.5645,
-      "brier_score": 0.2395,
-      "log_loss": 0.6719,
-      "avg_realized_ev": -0.1577
+      "hit_rate": 0.5303,
+      "brier_score": 0.2455,
+      "log_loss": 0.6842,
+      "avg_realized_ev": -0.2088
     },
     {
       "market_key": "2_92",
       "market_name": "Çifte Şans",
-      "sample_count": 62,
-      "hit_count": 48,
-      "hit_rate": 0.7742,
-      "brier_score": 0.1654,
-      "log_loss": 0.5071,
-      "avg_realized_ev": -0.1818
+      "sample_count": 66,
+      "hit_count": 52,
+      "hit_rate": 0.7879,
+      "brier_score": 0.1595,
+      "log_loss": 0.4945,
+      "avg_realized_ev": -0.1509
     }
   ]
 }

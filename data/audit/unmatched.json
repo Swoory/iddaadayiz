@@ -1,16 +1,7 @@
 {
-  "updated_at_utc": "2026-12-27T17:17:07.004255+00:00",
-  "count": 3,
+  "updated_at_utc": "2026-12-27T19:54:31.116565+00:00",
+  "count": 2,
   "items": [
-    {
-      "iddaa_event_id": 3409857,
-      "tier": 2,
-      "competition": "Belçika Pro Lig",
-      "home": "Mechelen",
-      "away": "Zulte Waregem",
-      "kickoff_utc": "2026-12-27T18:15:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: Mechelen (BE, SENIOR_MEN)"
-    },
     {
       "iddaa_event_id": 3412006,
       "tier": 2,

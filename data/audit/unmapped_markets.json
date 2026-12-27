@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-12-27T17:17:07.004255+00:00",
-  "count": 7,
+  "updated_at_utc": "2026-12-27T19:54:31.116565+00:00",
+  "count": 1,
   "items": [
     {
       "market_key": "2_718",
@@ -53,94 +53,6 @@
         "0-3 0-3",
         "0-3 4+",
         "4+ 4+"
-      ]
-    },
-    {
-      "market_key": "2_917",
-      "market_name": "Takım Taç Atışı",
-      "line": null,
-      "outcomes": [
-        "Crystal Palace 16+",
-        "Crystal Palace 18+",
-        "Crystal Palace 20+",
-        "Arsenal 19+",
-        "Arsenal 21+",
-        "Arsenal 23+",
-        "Toplam 35+",
-        "Toplam 37+",
-        "Toplam 39+"
-      ]
-    },
-    {
-      "market_key": "2_918",
-      "market_name": "Takım Kale Vuruşu",
-      "line": null,
-      "outcomes": [
-        "Crystal Palace 11+",
-        "Crystal Palace 12+",
-        "Crystal Palace 13+",
-        "Arsenal 7+",
-        "Arsenal 8+",
-        "Arsenal 9+",
-        "Toplam 16+",
-        "Toplam 18+",
-        "Toplam 20+"
-      ]
-    },
-    {
-      "market_key": "2_916",
-      "market_name": "Takım Topa Sahip Olma",
-      "line": null,
-      "outcomes": [
-        "Crystal Palace %38+",
-        "Arsenal %63+"
-      ]
-    },
-    {
-      "market_key": "2_920",
-      "market_name": "Takım Pas Arası",
-      "line": null,
-      "outcomes": [
-        "Crystal Palace 11+",
-        "Crystal Palace 13+",
-        "Arsenal 9+",
-        "Arsenal 10+",
-        "Arsenal 11+",
-        "Toplam 19+",
-        "Toplam 21+",
-        "Toplam 23+"
-      ]
-    },
-    {
-      "market_key": "2_939",
-      "market_name": "Takım Beklenen Gol (xG)",
-      "line": null,
-      "outcomes": [
-        "Crystal Palace 1.50+",
-        "Crystal Palace 2.00+",
-        "Arsenal 2.50+",
-        "Arsenal 3.00+",
-        "Arsenal 3.50+",
-        "Toplam 4.00+",
-        "Toplam 4.50+",
-        "Toplam 5.00+"
-      ]
-    },
-    {
-      "market_key": "2_940",
-      "market_name": "Takım Başarılı Driplingi",
-      "line": null,
-      "outcomes": [
-        "Crystal Palace 5+",
-        "Crystal Palace 6+",
-        "Crystal Palace 7+",
-        "Arsenal 8+",
-        "Arsenal 9+",
-        "Arsenal 10+",
-        "Toplam 12+",
-        "Toplam 13+",
-        "Toplam 14+",
-        "Toplam 15+"
       ]
     }
   ]
