@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-12-26T19:30:48.766642Z",
+  "updated_at_utc": "2026-12-27T11:30:32.409069Z",
   "initial_bankroll_tl": 1000.0,
   "available_balance_tl": 774.4,
   "reserved_in_open_coupons_tl": 105.6,
@@ -16,7 +16,7 @@
   "lost_coupons_count": 5,
   "void_coupons_count": 0,
   "open_coupons_count": 5,
-  "status_note": "Tur #2 aktif — 5 kombine kupon oynandı",
+  "status_note": "Tur #2 devam ediyor (5 açık kupon sonuç bekleniyor)",
   "active_coupons": [
     {
       "coupon_id": "R002-K1",
@@ -435,11 +435,11 @@
           "odds_iddaa": 3.26,
           "ev": 0.3291,
           "confidence_score": 64,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
+          "status": "LOST",
+          "settled_at_utc": "2026-12-27T11:30:32.409069Z",
+          "ft_score": "1-2",
           "ht_score": null,
-          "settlement_note": null
+          "settlement_note": "90 dk: 1-2"
         },
         {
           "match_id": "iddaa_3409995",

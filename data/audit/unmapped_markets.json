@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-12-26T19:30:48.766642+00:00",
-  "count": 10,
+  "updated_at_utc": "2026-12-27T11:30:32.409069+00:00",
+  "count": 7,
   "items": [
     {
       "market_key": "2_718",
@@ -56,75 +56,19 @@
       ]
     },
     {
-      "market_key": "2_890",
-      "market_name": "Kaleci Kurtarışı (Uzt. Dahil)",
-      "line": null,
-      "outcomes": [
-        "Dean Henderson 4+",
-        "Dean Henderson 5+",
-        "Dean Henderson 6+",
-        "David Raya 2+",
-        "David Raya 3+",
-        "David Raya 4+",
-        "Toplam 6+",
-        "Toplam 7+",
-        "Toplam 8+"
-      ]
-    },
-    {
-      "market_key": "2_830",
-      "market_name": "Karşılaşma Özel Bahisleri",
-      "line": null,
-      "outcomes": [
-        "İki Takım da En Az 2 Gol Atar",
-        "Crystal Palace Penaltı Atışı Kazanır",
-        "Arsenal Penaltı Atışı Kazanır",
-        "İki Takım da Penaltı Kazanır",
-        "Penaltı Kaçırılır",
-        "Herhangi Bir Oyuncu Hat-Trick Yapar",
-        "Herhangi Bir Oyuncu 2+ Gol Atar",
-        "Maçta Kendi Kalesine Atılan Gol Olur",
-        "Yedekten Giren Oyuncu Gol Atar",
-        "Yedekten Giren Oyuncu Kart Görür",
-        "Ceza Sahası Dışından Gol Atılır",
-        "Kafa Vuruşu İle Gol Atılır",
-        "Herhangi Bir Takım Geriden Gelip Kazanır",
-        "Herhangi Bir Yarı Berabere Biter",
-        "Gol Dakikaları Toplamı En Az 154 Olur",
-        "00:00-05:00 Dakika Aralığında Gol Olur",
-        "00:00-10:00 Dakika Aralığında Gol Olur",
-        "00:00-15:00 Dakika Aralığında Gol Olur",
-        "00:00-20:00 Dakika Aralığında Gol Olur",
-        "00:00-25:00 Dakika Aralığında Gol Olur",
-        "00:00-30:00 Dakika Aralığında Gol Olur",
-        "00:00-05:00 Dk. Ara. Korner Kullanılır",
-        "00:00-10:00 Dk. Ara. Korner Kullanılır",
-        "00:00-15:00 Dk. Ara. 2+Korner Kullanılır",
-        "00:00-15:00 Dk. Ara. Korner Kullanılır",
-        "İki Takım da En Az 4 Korner Kullanır",
-        "İki Takım da En Az 6 Korner Kullanır",
-        "İki Takım da Her Yarı Korner Kullanır",
-        "İki Takım da Her Yarı 2+ Korner Kullanır",
-        "İki Takım da En Az 2 Kart Görür",
-        "İki Takım da En Az 3 Kart Görür",
-        "İki Takım da Her Yarıda Kart Görür",
-        "Herhangi Bir Oyuncu 2+ Asist Yapar"
-      ]
-    },
-    {
       "market_key": "2_917",
       "market_name": "Takım Taç Atışı",
       "line": null,
       "outcomes": [
-        "Manchester United 19+",
-        "Manchester United 21+",
-        "Manchester United 23+",
-        "Nottingham Forest 18+",
-        "Nottingham Forest 20+",
-        "Nottingham Forest 22+",
+        "Crystal Palace 16+",
+        "Crystal Palace 18+",
+        "Crystal Palace 20+",
+        "Arsenal 19+",
+        "Arsenal 21+",
+        "Arsenal 23+",
+        "Toplam 35+",
         "Toplam 37+",
-        "Toplam 39+",
-        "Toplam 41+"
+        "Toplam 39+"
       ]
     },
     {
@@ -132,15 +76,15 @@
       "market_name": "Takım Kale Vuruşu",
       "line": null,
       "outcomes": [
-        "Manchester United 9+",
-        "Manchester United 10+",
-        "Manchester United 11+",
-        "Nottingham Forest 10+",
-        "Nottingham Forest 11+",
-        "Nottingham Forest 12+",
+        "Crystal Palace 11+",
+        "Crystal Palace 12+",
+        "Crystal Palace 13+",
+        "Arsenal 7+",
+        "Arsenal 8+",
+        "Arsenal 9+",
+        "Toplam 16+",
         "Toplam 18+",
-        "Toplam 20+",
-        "Toplam 22+"
+        "Toplam 20+"
       ]
     },
     {
@@ -148,77 +92,8 @@
       "market_name": "Takım Topa Sahip Olma",
       "line": null,
       "outcomes": [
-        "Newcastle United %41+",
-        "Manchester City %60+"
-      ]
-    },
-    {
-      "market_key": "2_937",
-      "market_name": "Karşılaşma Kombo Bahisleri",
-      "line": null,
-      "outcomes": [
-        "Chelsea 1+Gol, 5+Korner",
-        "3+Gol, 9+Korner",
-        "3+Gol, 9+Korner, 3+Kart",
-        "Chelsea 2+Gol, 6+Korner",
-        "Coventry 1+Gol, 5+Korner",
-        "9+Korner, 5+Kart",
-        "3+Gol, 9+Korner, 4+Kart",
-        "4+Gol, 9+Korner, 2+Kart",
-        "3+Gol, 5+Kart",
-        "3+Gol, 12+Korner, 2+Kart",
-        "4+Gol, 9+Korner, 4+Kart",
-        "4+Gol, 12+Korner",
-        "4+Gol, 9+Korner, 5+Kart",
-        "Coventry 2+Gol, 6+Korner",
-        "Chelsea 17+Şut, 6+İsb.Şut, 1+Gol",
-        "30+Şut, 10+İsb.Şut, 2+Gol",
-        "Chelsea 6+İsb.Şut, 2+Gol",
-        "11+İsb.Şut, 3+Gol",
-        "Coventry 5+İsb.Şut, 1+Gol",
-        "Coventry 14+Şut, 4+İsb.Şut, 1+Gol",
-        "Chelsea 19+Şut, 7+İsb.Şut, 2+Gol",
-        "32+Şut, 12+İsb.Şut, 3+Gol",
-        "Chelsea 7+İsb.Şut, 3+Gol",
-        "13+İsb.Şut, 4+Gol",
-        "Coventry 6+İsb.Şut, 2+Gol",
-        "Coventry 16+Şut, 5+İsb.Şut, 2+Gol",
-        "Chelsea 17+Şut, 5+Korner",
-        "30+Şut, 9+Korner",
-        "Chelsea 6+İsb.Şut, 5+Korner",
-        "Coventry 12+Şut, 5+Korner",
-        "11+İsb.Şut, 9+Korner",
-        "Coventry 4+İsb.Şut, 5+Korner",
-        "Chelsea 19+Şut, 6+Korner",
-        "Chelsea 7+İsb.Şut, 6+Korner",
-        "Coventry 14+Şut, 6+Korner",
-        "33+Şut, 12+Korner",
-        "Coventry 5+İsb.Şut, 6+Korner",
-        "13+İsb.Şut, 12+Korner",
-        "31+Şut, 15+Kale Vuruşu",
-        "33+Şut, 17+Kale Vuruşu",
-        "35+Taç, 9+Korner",
-        "Chelsea 19+Taç, 5+Korner",
-        "Coventry 16+Taç, 5+Korner",
-        "Chelsea 21+Taç, 6+Korner",
-        "Coventry 18+Taç, 6+Korner",
-        "39+Taç, 12+Korner",
-        "24+Faul, 4+Kart",
-        "26+Faul, 5+Kart"
-      ]
-    },
-    {
-      "market_key": "2_940",
-      "market_name": "Takım Başarılı Driplingi",
-      "line": null,
-      "outcomes": [
-        "Newcastle United 7+",
-        "Newcastle United 9+",
-        "Manchester City 10+",
-        "Manchester City 12+",
-        "Toplam 16+",
-        "Toplam 18+",
-        "Toplam 20+"
+        "Crystal Palace %38+",
+        "Arsenal %63+"
       ]
     },
     {
@@ -226,10 +101,11 @@
       "market_name": "Takım Pas Arası",
       "line": null,
       "outcomes": [
-        "Newcastle United 11+",
-        "Newcastle United 13+",
-        "Manchester City 8+",
-        "Manchester City 10+",
+        "Crystal Palace 11+",
+        "Crystal Palace 13+",
+        "Arsenal 9+",
+        "Arsenal 10+",
+        "Arsenal 11+",
         "Toplam 19+",
         "Toplam 21+",
         "Toplam 23+"
@@ -240,16 +116,31 @@
       "market_name": "Takım Beklenen Gol (xG)",
       "line": null,
       "outcomes": [
-        "Newcastle United 1.50+",
-        "Newcastle United 2.00+",
-        "Newcastle United 2.50+",
-        "Manchester City 2.00+",
-        "Manchester City 2.50+",
-        "Manchester City 3.00+",
-        "Toplam 3.50+",
+        "Crystal Palace 1.50+",
+        "Crystal Palace 2.00+",
+        "Arsenal 2.50+",
+        "Arsenal 3.00+",
+        "Arsenal 3.50+",
         "Toplam 4.00+",
         "Toplam 4.50+",
         "Toplam 5.00+"
+      ]
+    },
+    {
+      "market_key": "2_940",
+      "market_name": "Takım Başarılı Driplingi",
+      "line": null,
+      "outcomes": [
+        "Crystal Palace 5+",
+        "Crystal Palace 6+",
+        "Crystal Palace 7+",
+        "Arsenal 8+",
+        "Arsenal 9+",
+        "Arsenal 10+",
+        "Toplam 12+",
+        "Toplam 13+",
+        "Toplam 14+",
+        "Toplam 15+"
       ]
     }
   ]
