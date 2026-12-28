@@ -1,5 +1,60 @@
 {
-  "updated_at_utc": "2026-12-27T23:40:34.116942+00:00",
-  "count": 0,
-  "items": []
+  "updated_at_utc": "2026-12-28T13:48:09.249510+00:00",
+  "count": 6,
+  "items": [
+    {
+      "iddaa_event_id": 3414317,
+      "tier": 2,
+      "competition": "Avustralya A-Ligi",
+      "home": "Melbourne Victory",
+      "away": "Wellington P",
+      "kickoff_utc": "2026-12-29T08:45:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Wellington P (AU, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3414417,
+      "tier": 2,
+      "competition": "İngiltere 1. Lig",
+      "home": "Bromley",
+      "away": "Oxford",
+      "kickoff_utc": "2026-12-29T19:45:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Oxford (GB, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3414429,
+      "tier": 2,
+      "competition": "İngiltere 2. Lig",
+      "home": "York City",
+      "away": "Fleetwood",
+      "kickoff_utc": "2026-12-29T19:45:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Fleetwood (GB, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3409912,
+      "tier": 1,
+      "competition": "Portekiz Premier Lig",
+      "home": "Estoril Praia",
+      "away": "Alverca FC",
+      "kickoff_utc": "2026-12-30T20:15:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: Estoril Praia (PT, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3418705,
+      "tier": 2,
+      "competition": "Avustralya A-Ligi",
+      "home": "C Mariners",
+      "away": "Melbourne City FC",
+      "kickoff_utc": "2026-12-31T08:00:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: C Mariners (AU, SENIOR_MEN)"
+    },
+    {
+      "iddaa_event_id": 3418708,
+      "tier": 2,
+      "competition": "Suudi Arabistan Pro Lig",
+      "home": "AL Khlood",
+      "away": "AL Hazem FC",
+      "kickoff_utc": "2026-12-31T15:10:00+00:00",
+      "reason": "Takım kayıtta bulunamadı: AL Khlood (SA, SENIOR_MEN)"
+    }
+  ]
 }

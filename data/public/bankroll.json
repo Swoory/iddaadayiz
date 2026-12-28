@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-12-27T23:40:34.116942Z",
+  "updated_at_utc": "2026-12-28T13:48:09.249510Z",
   "initial_bankroll_tl": 5000.0,
   "available_balance_tl": 4300.0,
   "reserved_in_open_coupons_tl": 700.0,
@@ -16,7 +16,7 @@
   "lost_coupons_count": 0,
   "void_coupons_count": 0,
   "open_coupons_count": 5,
-  "status_note": "Tur #1 aktif — 5 kombine kupon oynandı",
+  "status_note": "Tur #1 devam ediyor (5 açık kupon sonuç bekleniyor)",
   "active_coupons": [
     {
       "coupon_id": "R001-K1",
