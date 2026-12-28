@@ -1,50 +1,50 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-12-28T13:48:09.249510Z",
-  "graded_match_count": 68,
+  "updated_at_utc": "2026-12-28T21:24:05.248816Z",
+  "graded_match_count": 80,
   "void_match_count": 1,
   "calibrator_active": false,
-  "calibrator_note": "Kalibrasyon beklemede (68/120 sonuçlanmış maç)",
+  "calibrator_note": "Kalibrasyon beklemede (80/120 sonuçlanmış maç)",
   "markets": [
     {
       "market_key": "1_1",
       "market_name": "Maç Sonucu",
-      "sample_count": 68,
-      "hit_count": 33,
-      "hit_rate": 0.4853,
-      "brier_score": 0.2414,
-      "log_loss": 0.6762,
-      "avg_realized_ev": -0.1116
+      "sample_count": 80,
+      "hit_count": 39,
+      "hit_rate": 0.4875,
+      "brier_score": 0.2416,
+      "log_loss": 0.6765,
+      "avg_realized_ev": -0.1231
     },
     {
       "market_key": "2_101",
       "market_name": "Alt/Üst 2.5",
-      "sample_count": 68,
-      "hit_count": 36,
-      "hit_rate": 0.5294,
-      "brier_score": 0.2423,
-      "log_loss": 0.6774,
-      "avg_realized_ev": -0.1868
+      "sample_count": 80,
+      "hit_count": 45,
+      "hit_rate": 0.5625,
+      "brier_score": 0.2351,
+      "log_loss": 0.6628,
+      "avg_realized_ev": -0.1546
     },
     {
       "market_key": "2_89",
       "market_name": "Karşılıklı Gol",
-      "sample_count": 68,
-      "hit_count": 37,
-      "hit_rate": 0.5441,
-      "brier_score": 0.2435,
-      "log_loss": 0.6801,
-      "avg_realized_ev": -0.1837
+      "sample_count": 80,
+      "hit_count": 46,
+      "hit_rate": 0.575,
+      "brier_score": 0.239,
+      "log_loss": 0.6708,
+      "avg_realized_ev": -0.1444
     },
     {
       "market_key": "2_92",
       "market_name": "Çifte Şans",
-      "sample_count": 68,
-      "hit_count": 53,
-      "hit_rate": 0.7794,
-      "brier_score": 0.1642,
-      "log_loss": 0.5052,
-      "avg_realized_ev": -0.1596
+      "sample_count": 80,
+      "hit_count": 61,
+      "hit_rate": 0.7625,
+      "brier_score": 0.1746,
+      "log_loss": 0.53,
+      "avg_realized_ev": -0.1734
     }
   ]
 }
