@@ -84,7 +84,10 @@ def test_telegram_formatting_escaping_and_chunking(tmp_path: Path) -> None:
                 "status": "WON",
                 "payout_tl": 540.80,
                 "net_profit_tl": 380.80,
-                "legs": [l.model_copy(update={"status": "WON", "ft_score": "2-1"}) for l in coupons[0].legs],
+                "legs": [
+                    coupons[0].legs[0].model_copy(update={"status": "WON", "ft_score": "2-1"}),
+                    *[l.model_copy(update={"status": "LOST", "ft_score": "0-0"}) for l in coupons[0].legs[1:]],
+                ],
             }
         )
     ]
@@ -100,7 +103,8 @@ def test_telegram_formatting_escaping_and_chunking(tmp_path: Path) -> None:
     )
     assert len(s_msgs) == 1
     _assert_valid_telegram_html(s_msgs[0])
-    assert "✅" in s_msgs[0]
+    assert "✅ Brighton &amp; &lt;Hove&gt;" in s_msgs[0]
+    assert "❌ " in s_msgs[0]
     assert "<code>2-1</code>" in s_msgs[0]
     assert "+380,80 TL" in s_msgs[0]
     assert "540,80 TL" in s_msgs[0]

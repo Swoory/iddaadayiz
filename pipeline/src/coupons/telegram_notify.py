@@ -278,7 +278,7 @@ def format_settled_coupons_messages(
 
         leg_chunks: list[str] = []
         for leg in c.legs:
-            icon = "✓" if leg.status == "WON" else ("✗" if leg.status == "LOST" else "○")
+            icon = "✅" if leg.status == "WON" else ("❌" if leg.status == "LOST" else "⚪")
             score_badge = f" <code>{html.escape(leg.ft_score)}</code>" if leg.ft_score else ""
             short_pick = html.escape(_short_pick_label(leg))
             leg_chunks.append(
