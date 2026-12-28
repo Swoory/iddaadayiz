@@ -1,5 +1,5 @@
 export type DateFilter = 'today' | 'tomorrow' | 'all';
-export type QuickFilter = 'all' | 'tier1' | 'derby' | 'ready';
+export type QuickFilter = 'all' | 'ready' | 'tier1' | 'coupons' | 'ev' | 'derby';
 export type SortMode = 'time' | 'confidence';
 
 interface FiltersProps {
@@ -32,17 +32,20 @@ export function Filters({
   totalVisible,
 }: FiltersProps) {
   const btnCls = (active: boolean) =>
-    `inline-flex min-h-[44px] items-center justify-center rounded border px-3 text-xs font-medium ${
+    `inline-flex min-h-[44px] items-center justify-center rounded-lg border px-3 text-xs font-medium ${
       active
-        ? 'border-[rgba(237,239,244,0.28)] bg-[#16191f] text-[#edeff4]'
-        : 'border-[rgba(237,239,244,0.09)] bg-[#101216] text-[#a4aab6] hover:border-[rgba(237,239,244,0.18)] hover:text-[#edeff4]'
+        ? 'border-white/[0.22] bg-[#222225] text-[#ededed]'
+        : 'border-white/[0.08] bg-[#141415] text-[#a1a1a6] hover:border-white/[0.16] hover:text-[#ededed]'
     }`;
 
   return (
-    <section className="border-b border-[rgba(237,239,244,0.09)] bg-[#0b0c0f] py-4" aria-label="Filtreler">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 sm:px-6">
+    <section
+      className="rounded-xl border border-white/[0.08] bg-[#19191b] p-4"
+      aria-label="Filtreler"
+    >
+      <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tarih filtresi">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Tarih filtresi">
             <button type="button" className={btnCls(dateFilter === 'today')} onClick={() => onDateFilter('today')}>
               Bugün
             </button>
@@ -54,18 +57,24 @@ export function Filters({
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Hızlı filtre">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Hızlı filtre">
             <button type="button" className={btnCls(quickFilter === 'all')} onClick={() => onQuickFilter('all')}>
               Tümü
+            </button>
+            <button type="button" className={btnCls(quickFilter === 'ready')} onClick={() => onQuickFilter('ready')}>
+              Tahmin Hazır
             </button>
             <button type="button" className={btnCls(quickFilter === 'tier1')} onClick={() => onQuickFilter('tier1')}>
               Tier 1
             </button>
+            <button type="button" className={btnCls(quickFilter === 'coupons')} onClick={() => onQuickFilter('coupons')}>
+              Kuponda
+            </button>
+            <button type="button" className={btnCls(quickFilter === 'ev')} onClick={() => onQuickFilter('ev')}>
+              +EV Fırsat
+            </button>
             <button type="button" className={btnCls(quickFilter === 'derby')} onClick={() => onQuickFilter('derby')}>
               Derbi
-            </button>
-            <button type="button" className={btnCls(quickFilter === 'ready')} onClick={() => onQuickFilter('ready')}>
-              Tahmin Hazır
             </button>
           </div>
         </div>
@@ -78,7 +87,7 @@ export function Filters({
               value={search}
               onChange={(e) => onSearch(e.target.value)}
               placeholder="Takım veya lig ara"
-              className="min-h-[44px] w-full rounded border border-[rgba(237,239,244,0.09)] bg-[#101216] px-3 text-sm text-[#edeff4] placeholder:text-[#858c9b] focus:border-[rgba(237,239,244,0.28)]"
+              className="min-h-[44px] w-full rounded-lg border border-white/[0.08] bg-[#141415] px-3 text-sm text-[#ededed] placeholder:text-[#85858b] focus:border-white/[0.24]"
             />
           </label>
 
@@ -87,7 +96,7 @@ export function Filters({
             <select
               value={leagueFilter}
               onChange={(e) => onLeagueFilter(e.target.value)}
-              className="min-h-[44px] w-full rounded border border-[rgba(237,239,244,0.09)] bg-[#101216] px-3 text-sm text-[#edeff4] focus:border-[rgba(237,239,244,0.28)]"
+              className="min-h-[44px] w-full rounded-lg border border-white/[0.08] bg-[#141415] px-3 text-sm text-[#ededed] focus:border-white/[0.24]"
             >
               <option value="ALL">Tüm ligler ({leagues.length})</option>
               {leagues.map((lg) => (
@@ -116,7 +125,7 @@ export function Filters({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#858c9b] tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#85858b] tabular-nums">
           <span>{totalVisible} maç listeleniyor</span>
           <span>Sıralama: {sortMode === 'confidence' ? 'Çekirdek market güveni' : 'Başlama saati (TR)'}</span>
         </div>

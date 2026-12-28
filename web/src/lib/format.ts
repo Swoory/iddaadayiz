@@ -81,6 +81,16 @@ export function formatDayMonthYear(iso: string): string {
   return `${pad2(Number(p.day))}.${pad2(Number(p.month))}.${p.year}`;
 }
 
+export function formatLongDateTR(iso?: string | null): string {
+  const d = iso ? new Date(iso) : new Date();
+  return new Intl.DateTimeFormat('tr-TR', {
+    timeZone: TR_TZ,
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(d);
+}
+
 export function formatTL(amount?: number | null, signed = false): string {
   if (amount === null || amount === undefined || Number.isNaN(amount)) return '—';
   const absFormatted = new Intl.NumberFormat('tr-TR', {
