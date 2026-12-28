@@ -1125,8 +1125,12 @@
       "note": "Kupon 5 · Yüksek Oran Mantıklı Kombine oynandı (4 maç, oran 8.88)"
     }
   ],
-  "last_notified_round_opened": 1,
+  "last_notified_round_opened": 2,
   "notified_settled_coupon_ids": [
-    "R001-K4"
+    "R001-K4",
+    "R001-K1",
+    "R001-K2",
+    "R001-K3",
+    "R001-K5"
   ]
 }
