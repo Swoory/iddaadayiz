@@ -72,6 +72,8 @@ def _load_or_init_state(archive_dir: Path, now_utc: datetime) -> dict[str, Any]:
         "active_coupons": [],
         "settled_coupons": [],
         "transactions": [init_tx.model_dump(mode="json")],
+        "last_notified_round_opened": 0,
+        "notified_settled_coupon_ids": [],
     }
 
 
@@ -236,6 +238,8 @@ def stage_bankroll_and_coupons(
         "active_coupons": [c.model_dump(mode="json") for c in still_active],
         "settled_coupons": [c.model_dump(mode="json") for c in settled_hist],
         "transactions": [t.model_dump(mode="json") for t in txs_trimmed],
+        "last_notified_round_opened": int(state.get("last_notified_round_opened", 0)),
+        "notified_settled_coupon_ids": list(state.get("notified_settled_coupon_ids", []))[-120:],
     }
     def _commit() -> None:
         archive_dir.mkdir(parents=True, exist_ok=True)

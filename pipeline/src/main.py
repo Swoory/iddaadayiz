@@ -25,6 +25,7 @@ from src.archive.append_predictions import append_pre_kickoff_predictions
 from src.archive.grade import evaluate_and_stage_archive_grading
 from src.archive.metrics import run_walk_forward_backtest
 from src.coupons.ledger import has_due_pending_coupon_legs, stage_bankroll_and_coupons
+from src.coupons.telegram_notify import sync_telegram_notifications
 from src.features.context import build_context_adjustment
 from src.features.derby import DerbyEngine
 from src.features.h2h import compute_h2h
@@ -472,6 +473,9 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
     archived_new = append_pre_kickoff_predictions(ARCHIVE_DIR, records, now_utc=now_utc)
     commit_bankroll()
 
+    # 7.6 Send optional one-way Telegram coupon/bankroll alerts (fail-open: never blocks published data)
+    telegram_res = sync_telegram_notifications(ARCHIVE_DIR, strict=False)
+
     # 8. Write audit trail + 30-day automatic pruning
     run_summary = {
         "run_at_utc": now_utc.isoformat(),
@@ -489,6 +493,7 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
         "bankroll_available_tl": bankroll.available_balance_tl,
         "open_coupons": bankroll.open_coupons_count,
         "current_round_id": bankroll.current_round_id,
+        "telegram": telegram_res,
         "iddaa_http_requests": len(iddaa.http_log),
         "betradar_http_requests": len(betradar.http_log),
         "bootstrap_stats": bootstrap_stats,

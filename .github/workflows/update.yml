@@ -70,9 +70,11 @@ jobs:
         continue-on-error: true
         env:
           PYTHONPATH: pipeline
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python -m src.main "${{ steps.mode.outputs.value }}"
-          pytest pipeline/tests -v
+          TELEGRAM_BOT_TOKEN="" TELEGRAM_CHAT_ID="" pytest pipeline/tests -v
 
       - name: Fail-closed safety belt (preserve snapshot, accuracy, bankroll & archive on error)
         if: steps.pipeline.outcome != 'success'
