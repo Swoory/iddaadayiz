@@ -5,6 +5,12 @@ env:
 
 on:
   workflow_dispatch:
+    inputs:
+      force_active:
+        description: 'Aktif turu yeniden gönder (force resend)'
+        required: false
+        default: false
+        type: boolean
   push:
     branches: [main]
     paths:
@@ -38,7 +44,12 @@ jobs:
           PYTHONPATH: pipeline
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -m src.coupons.telegram_notify sync
+        run: |
+          if [ "${{ inputs.force_active }}" = "true" ]; then
+            python -m src.coupons.telegram_notify sync --force-active
+          else
+            python -m src.coupons.telegram_notify sync
+          fi
 
       - name: Save notification cursor in bankroll_state.json
         run: |

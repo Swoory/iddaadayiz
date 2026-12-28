@@ -13,6 +13,7 @@ import argparse
 import html
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -20,7 +21,9 @@ from typing import Any
 
 import httpx
 
-from src.verify.schemas import CouponRecord
+from src.markets.parser import classify_iddaa_market
+from src.resolution.normalizer import fold_text
+from src.verify.schemas import CouponLeg, CouponRecord, IddaaMarket
 
 SITE_COUPONS_URL = "https://swoory.github.io/iddaadayiz/#/kuponlar"
 TR_TZ = timezone(timedelta(hours=3))
@@ -28,18 +31,123 @@ MAX_TG_MESSAGE_LEN = 3800
 
 
 def _fmt_tl(amount: float, *, signed: bool = False) -> str:
-    abs_val = abs(float(amount))
-    s = f"{abs_val:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
-    if amount < 0:
+    """Compact TL formatter: whole amounts drop ',00' (5.000 TL), fractions keep 2 decimals (540,80 TL)."""
+    val = float(amount)
+    abs_val = abs(val)
+    if abs(abs_val - round(abs_val)) < 1e-6:
+        s = f"{int(round(abs_val)):,}".replace(",", ".")
+    else:
+        s = f"{abs_val:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    if val < -1e-9:
         return f"-{s} TL"
-    if signed and amount > 0:
+    if signed and val > 1e-9:
         return f"+{s} TL"
     return f"{s} TL"
 
 
+def _fmt_tr_date(dt: datetime) -> str:
+    return dt.astimezone(TR_TZ).strftime("%d.%m")
+
+
+def _fmt_tr_time(dt: datetime) -> str:
+    return dt.astimezone(TR_TZ).strftime("%H:%M")
+
+
 def _fmt_tr_short(dt: datetime) -> str:
-    tr = dt.astimezone(TR_TZ)
-    return tr.strftime("%d.%m %H:%M")
+    return dt.astimezone(TR_TZ).strftime("%d.%m %H:%M")
+
+
+def _short_coupon_title(slot: int, title: str) -> str:
+    """Shorten coupon title for single-line mobile readability."""
+    clean = re.sub(r"^Kupon\s+\d+\s*[·\-:]\s*", "", title.strip())
+    clean = clean.replace(" (+EV)", "").replace("(+EV)", "")
+    clean = clean.replace("Yüksek Oran Mantıklı Kombine", "Yüksek Oran")
+    clean = clean.strip() or title.strip()
+    return f"{slot} · {clean}"
+
+
+def _norm_dc(pick: str) -> str:
+    s = pick.strip()
+    s = re.sub(r"\s+ve\s+", "-", s, flags=re.IGNORECASE)
+    return re.sub(r"\s+", "", s)
+
+
+def _extract_line_str(leg: CouponLeg) -> str:
+    if leg.line and leg.line.strip():
+        return leg.line.strip().replace(",", ".")
+    m = re.search(r"([+-]?\d+(?:[.,]\d+)?|\d+:\d+)", leg.market_name)
+    if m:
+        return m.group(1).replace(",", ".")
+    return ""
+
+
+def _short_pick_label(leg: CouponLeg) -> str:
+    """Convert verbose İddaa market name + pick into crisp Turkish shorthand (plain text, unescaped)."""
+    dummy = IddaaMarket(
+        market_id=0,
+        market_type=0,
+        market_subtype=0,
+        market_key=leg.market_key,
+        name=leg.market_name,
+        line=leg.line,
+        outcomes=[],
+    )
+    spec = classify_iddaa_market(dummy)
+    kind = spec.kind
+    p = leg.pick.strip()
+    ln = _extract_line_str(leg)
+
+    if kind == "FT_1X2":
+        return f"MS {p}"
+    if kind == "FT_DC":
+        return f"ÇŞ {_norm_dc(p)}"
+    if kind == "FT_DNB":
+        return f"Ber. İade {p}"
+    if kind == "FT_BTTS":
+        return f"KG {p}"
+    if kind == "FT_OU":
+        return f"{ln} {p}".strip()
+    if kind == "HOME_OU":
+        return f"Ev {ln} {p}".strip()
+    if kind == "AWAY_OU":
+        return f"Dep {ln} {p}".strip()
+    if kind == "HT_1X2":
+        return f"İY {p}"
+    if kind == "HT_DC":
+        return f"İY ÇŞ {_norm_dc(p)}"
+    if kind == "HT_BTTS":
+        return f"İY KG {p}"
+    if kind == "HT_OU":
+        return f"İY {ln} {p}".strip()
+    if kind == "H2_OU":
+        return f"2Y {ln} {p}".strip()
+    if kind == "H2_1X2":
+        return f"2Y {p}"
+    if kind == "H2_BTTS":
+        return f"2Y KG {p}"
+    if kind == "HT_FT":
+        return f"İY/MS {p.replace(' ', '')}"
+    if kind == "FT_ODD_EVEN":
+        return f"Gol {p}"
+    if kind == "FT_HANDICAP":
+        prefix = "Asya Hnd" if "asya" in fold_text(leg.market_name) else "Hnd"
+        return f"{prefix} ({ln}) {p}" if ln else f"{prefix} {p}"
+
+    parts = [x.strip() for x in re.split(r"\s+ve\s+", p, maxsplit=1, flags=re.IGNORECASE)]
+    if len(parts) == 2:
+        a, b = parts
+        if kind == "COMBO_1X2_OU":
+            return f"MS {a} & {ln} {b}".strip()
+        if kind == "COMBO_1X2_BTTS":
+            return f"MS {a} & KG {b}"
+        if kind == "COMBO_OU_BTTS":
+            return f"{ln} {a} & KG {b}".strip()
+        if kind == "COMBO_DC_OU":
+            return f"ÇŞ {_norm_dc(a)} & {ln} {b}".strip()
+        if kind == "COMBO_DC_BTTS":
+            return f"ÇŞ {_norm_dc(a)} & KG {b}"
+
+    return f"{leg.market_name}: {p}"
 
 
 def _chunk_blocks(header: str, blocks: list[str], footer: str = "") -> list[str]:
@@ -74,39 +182,51 @@ def format_new_round_messages(
     available_balance_tl: float,
     reserved_tl: float,
 ) -> list[str]:
-    """Build clean HTML Telegram messages for a newly opened 5-coupon round."""
+    """Build clean, card-styled HTML Telegram messages for a newly opened 5-coupon round."""
     total_potential = sum(c.potential_payout_tl for c in active_coupons)
+
+    all_kickoffs = sorted(leg.kickoff_utc for c in active_coupons for leg in c.legs)
+    unique_dates: list[str] = []
+    for dt in all_kickoffs:
+        d = _fmt_tr_date(dt)
+        if d not in unique_dates:
+            unique_dates.append(d)
+
+    single_day = len(unique_dates) == 1
+    if single_day:
+        date_badge = f" · {unique_dates[0]}"
+    elif len(unique_dates) > 1:
+        date_badge = f" · {unique_dates[0]}–{unique_dates[-1]}"
+    else:
+        date_badge = ""
+
     header = (
-        f"🎯 <b>YENİ KOMBİNE TURU · TUR #{round_id}</b>\n"
-        f"💼 Kasa Varlığı: <b>{_fmt_tl(total_equity_tl)}</b> "
-        f"(Nakit: {_fmt_tl(available_balance_tl)})\n"
-        f"💵 Yatırılan: <b>{_fmt_tl(reserved_tl)}</b> ({len(active_coupons)} kupon)\n"
-        f"🚀 Toplam Olası Dönüş: <b>{_fmt_tl(total_potential)}</b>"
+        f"<b>iddaadayiz · Tur #{round_id}</b>{date_badge}\n"
+        f"Kasa <b>{_fmt_tl(total_equity_tl)}</b> · "
+        f"Kupon <b>{_fmt_tl(reserved_tl)}</b> · "
+        f"Olası <b>{_fmt_tl(total_potential)}</b>"
     )
 
     blocks: list[str] = []
     for c in active_coupons:
-        title = html.escape(c.title)
-        lines = [
-            f"🔹 <b>{title}</b> (<code>{html.escape(c.coupon_id)}</code>)",
-            (
-                f"Tutar: <b>{_fmt_tl(c.stake_tl)}</b> · "
-                f"Oran: <b>{c.effective_total_odds:.2f}</b> · "
-                f"Model: <b>%{c.combined_prob * 100:.1f}</b> · "
-                f"Olası: <b>{_fmt_tl(c.potential_payout_tl)}</b>"
-            ),
-        ]
+        short_title = html.escape(_short_coupon_title(c.slot, c.title))
+        top = (
+            f"<b>{short_title}</b>\n"
+            f"Oran <b>{c.effective_total_odds:.2f}</b> · "
+            f"{_fmt_tl(c.stake_tl)} → <b>{_fmt_tl(c.potential_payout_tl)}</b>"
+        )
+        leg_chunks: list[str] = []
         for leg in c.legs:
-            ko = _fmt_tr_short(leg.kickoff_utc)
+            ko = _fmt_tr_time(leg.kickoff_utc) if single_day else _fmt_tr_short(leg.kickoff_utc)
             home = html.escape(leg.home_team)
             away = html.escape(leg.away_team)
-            mname = html.escape(leg.market_name)
-            pick = html.escape(leg.pick)
-            lines.append(
-                f"  • <code>{ko}</code> {home} — {away}\n"
-                f"    └ {mname}: <b>{pick}</b> ({leg.odds_iddaa:.2f} · %{leg.p_model * 100:.0f})"
+            short_pick = html.escape(_short_pick_label(leg))
+            leg_chunks.append(
+                f"<code>{ko}</code>  {home} – {away}\n"
+                f"<b>{short_pick}</b> · {leg.odds_iddaa:.2f} <i>(%{leg.p_model * 100:.0f})</i>"
             )
-        blocks.append("\n".join(lines))
+        inner = top + "\n\n" + "\n\n".join(leg_chunks) if leg_chunks else top
+        blocks.append(f"<blockquote>{inner}</blockquote>")
 
     return _chunk_blocks(header, blocks)
 
@@ -122,46 +242,51 @@ def format_settled_coupons_messages(
     lost_count: int,
     void_count: int,
 ) -> list[str]:
-    """Build clean HTML Telegram messages for newly settled coupons & updated bankroll."""
-    batch_stake = sum(c.stake_tl for c in settled_coupons)
-    batch_payout = sum(c.payout_tl for c in settled_coupons)
-    batch_net = round(batch_payout - batch_stake, 2)
+    """Build clean, card-styled HTML Telegram messages for newly settled coupons & updated bankroll."""
+    record_str = f"{won_count}G {lost_count}M"
+    if void_count > 0:
+        record_str += f" {void_count}İ"
 
     header = (
-        f"🏁 <b>KUPON SONUÇLANDI · KASA GÜNCELLEMESİ</b>\n"
-        f"💼 Toplam Kasa: <b>{_fmt_tl(total_equity_tl)}</b> "
-        f"(Nakit: {_fmt_tl(available_balance_tl)})\n"
-        f"📈 Genel Net: <b>{_fmt_tl(realized_pnl_tl, signed=True)}</b> · "
-        f"ROI: <b>{roi_pct:+.1f}%</b>\n"
-        f"📊 Genel Skor: <b>{won_count}G · {lost_count}M · {void_count}İ</b> · "
-        f"Bu parti: <b>{_fmt_tl(batch_net, signed=True)}</b>"
+        f"<b>iddaadayiz · Kupon Sonucu</b>\n"
+        f"Kasa <b>{_fmt_tl(total_equity_tl)}</b> · "
+        f"Net <b>{_fmt_tl(realized_pnl_tl, signed=True)}</b> <i>({roi_pct:+.1f}%)</i> · "
+        f"<b>{record_str}</b>"
     )
 
     blocks: list[str] = []
     for c in settled_coupons:
+        short_title = html.escape(_short_coupon_title(c.slot, c.title))
         if c.status == "WON":
-            st_badge = "✅ KAZANDI"
+            top = (
+                f"✅ <b>{short_title}</b>\n"
+                f"Oran <b>{c.effective_total_odds:.2f}</b> · "
+                f"{_fmt_tl(c.stake_tl)} → <b>{_fmt_tl(c.payout_tl)}</b> "
+                f"({_fmt_tl(c.net_profit_tl, signed=True)})"
+            )
         elif c.status == "VOID":
-            st_badge = "⚪ İADE (1.00)"
+            top = (
+                f"⚪ <b>{short_title}</b>\n"
+                f"İade · {_fmt_tl(c.stake_tl)} → <b>{_fmt_tl(c.payout_tl)}</b>"
+            )
         else:
-            st_badge = "❌ KAYBETTİ"
+            top = (
+                f"❌ <b>{short_title}</b>\n"
+                f"Oran <b>{c.effective_total_odds:.2f}</b> · "
+                f"<b>{_fmt_tl(c.net_profit_tl, signed=True)}</b>"
+            )
 
-        title = html.escape(c.title)
-        lines = [
-            f"{st_badge} · <b>{title}</b> (<code>{html.escape(c.coupon_id)}</code>)",
-            (
-                f"Tutar: {_fmt_tl(c.stake_tl)} · Oran: <b>{c.effective_total_odds:.2f}</b> · "
-                f"Ödeme: <b>{_fmt_tl(c.payout_tl)}</b> ({_fmt_tl(c.net_profit_tl, signed=True)})"
-            ),
-        ]
+        leg_chunks: list[str] = []
         for leg in c.legs:
             icon = "✓" if leg.status == "WON" else ("✗" if leg.status == "LOST" else "○")
-            score = f" [{html.escape(leg.ft_score)}]" if leg.ft_score else ""
-            lines.append(
-                f"  {icon} {html.escape(leg.home_team)} — {html.escape(leg.away_team)}{score} "
-                f"· {html.escape(leg.market_name)}: <b>{html.escape(leg.pick)}</b> ({leg.odds_iddaa:.2f})"
+            score_badge = f" <code>{html.escape(leg.ft_score)}</code>" if leg.ft_score else ""
+            short_pick = html.escape(_short_pick_label(leg))
+            leg_chunks.append(
+                f"{icon} {html.escape(leg.home_team)} – {html.escape(leg.away_team)}{score_badge}\n"
+                f"<b>{short_pick}</b> · {leg.odds_iddaa:.2f}"
             )
-        blocks.append("\n".join(lines))
+        inner = top + "\n\n" + "\n\n".join(leg_chunks) if leg_chunks else top
+        blocks.append(f"<blockquote>{inner}</blockquote>")
 
     return _chunk_blocks(header, blocks)
 
@@ -184,7 +309,7 @@ def _send_telegram_html(
     if with_site_button:
         payload["reply_markup"] = {
             "inline_keyboard": [
-                [{"text": "📊 Kuponları ve Kasayı Sitede Aç", "url": SITE_COUPONS_URL}]
+                [{"text": "Kuponları Sitede Aç ↗", "url": SITE_COUPONS_URL}]
             ]
         }
     resp = client.post(url, json=payload, timeout=20.0)
@@ -201,6 +326,7 @@ def sync_telegram_notifications(
     bot_token: str | None = None,
     chat_id: str | None = None,
     strict: bool = False,
+    force_active: bool = False,
 ) -> dict[str, Any]:
     """Send unnotified settled-coupon and new-round alerts, then persist cursors atomically."""
     tok = (bot_token if bot_token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
@@ -236,7 +362,7 @@ def sync_telegram_notifications(
     current_round_id = int(state.get("current_round_id", 0))
 
     unnotified_settled = [c for c in reversed(settled_coupons) if c.coupon_id not in notified_set]
-    need_new_round = bool(active_coupons) and current_round_id > last_opened
+    need_new_round = bool(active_coupons) and (force_active or current_round_id > last_opened)
 
     if not unnotified_settled and not need_new_round:
         return {
@@ -331,11 +457,20 @@ def sync_telegram_notifications(
 def main() -> int:
     parser = argparse.ArgumentParser(description="iddaadayiz Telegram coupon & bankroll notifier")
     parser.add_argument("action", choices=["sync"], default="sync", nargs="?")
-    parser.parse_args()
+    parser.add_argument(
+        "--force-active",
+        action="store_true",
+        help="Re-send the currently active coupon round even if already notified",
+    )
+    args = parser.parse_args()
 
     archive_dir = Path(__file__).resolve().parents[3] / "data" / "archive"
     try:
-        result = sync_telegram_notifications(archive_dir, strict=True)
+        result = sync_telegram_notifications(
+            archive_dir,
+            strict=True,
+            force_active=args.force_active,
+        )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except Exception as exc:
