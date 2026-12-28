@@ -1,49 +1,49 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-12-28T21:24:05.248816Z",
-  "graded_match_count": 80,
+  "updated_at_utc": "2026-12-28T23:14:59.140704Z",
+  "graded_match_count": 81,
   "void_match_count": 1,
   "calibrator_active": false,
-  "calibrator_note": "Kalibrasyon beklemede (80/120 sonuçlanmış maç)",
+  "calibrator_note": "Kalibrasyon beklemede (81/120 sonuçlanmış maç)",
   "markets": [
     {
       "market_key": "1_1",
       "market_name": "Maç Sonucu",
-      "sample_count": 80,
-      "hit_count": 39,
-      "hit_rate": 0.4875,
-      "brier_score": 0.2416,
-      "log_loss": 0.6765,
+      "sample_count": 81,
+      "hit_count": 40,
+      "hit_rate": 0.4938,
+      "brier_score": 0.2404,
+      "log_loss": 0.674,
       "avg_realized_ev": -0.1231
     },
     {
       "market_key": "2_101",
       "market_name": "Alt/Üst 2.5",
-      "sample_count": 80,
-      "hit_count": 45,
-      "hit_rate": 0.5625,
-      "brier_score": 0.2351,
-      "log_loss": 0.6628,
-      "avg_realized_ev": -0.1546
+      "sample_count": 81,
+      "hit_count": 46,
+      "hit_rate": 0.5679,
+      "brier_score": 0.2342,
+      "log_loss": 0.6608,
+      "avg_realized_ev": -0.1501
     },
     {
       "market_key": "2_89",
       "market_name": "Karşılıklı Gol",
-      "sample_count": 80,
-      "hit_count": 46,
-      "hit_rate": 0.575,
-      "brier_score": 0.239,
-      "log_loss": 0.6708,
-      "avg_realized_ev": -0.1444
+      "sample_count": 81,
+      "hit_count": 47,
+      "hit_rate": 0.5802,
+      "brier_score": 0.2384,
+      "log_loss": 0.6695,
+      "avg_realized_ev": -0.1277
     },
     {
       "market_key": "2_92",
       "market_name": "Çifte Şans",
-      "sample_count": 80,
-      "hit_count": 61,
-      "hit_rate": 0.7625,
-      "brier_score": 0.1746,
-      "log_loss": 0.53,
+      "sample_count": 81,
+      "hit_count": 62,
+      "hit_rate": 0.7654,
+      "brier_score": 0.1728,
+      "log_loss": 0.5257,
       "avg_realized_ev": -0.1734
     }
   ]

@@ -456,3 +456,221 @@ def test_market_prior_blend_prevents_heavy_favorite_over_shrinkage() -> None:
     assert lam_h_blend > lam_h_stat + 0.20, "Heavy favorite market anchor must lift suppressed home lambda"
     assert lam_a_blend < lam_a_stat
 
+
+def test_espn_ht_score_derived_from_goal_details_when_linescores_empty() -> None:
+    from src.adapters.provider_espn import derive_ht_scores_from_goal_events
+
+    # Real Porto 3-1 Nacional scoringPlay details (12', 20', 33', 49') -> verified HT 2-1
+    details = [
+        {"scoringPlay": True, "shootout": False, "team": {"id": "437"}, "clock": {"displayValue": "12'"}},
+        {"scoringPlay": True, "shootout": False, "team": {"id": "3472"}, "clock": {"displayValue": "20'"}},
+        {"scoringPlay": True, "shootout": False, "team": {"id": "437"}, "clock": {"displayValue": "33'"}},
+        {"scoringPlay": True, "shootout": False, "team": {"id": "437"}, "clock": {"displayValue": "49'"}},
+        {"scoringPlay": False, "yellowCard": True, "team": {"id": "3472"}, "clock": {"displayValue": "70'"}},
+    ]
+    assert derive_ht_scores_from_goal_events(
+        details, home_team_id="437", away_team_id="3472", ft_home=3, ft_away=1
+    ) == (2, 1)
+
+    # 0-0 FT mathematically guarantees 0-0 HT even with empty details
+    assert derive_ht_scores_from_goal_events(
+        [], home_team_id="437", away_team_id="3472", ft_home=0, ft_away=0
+    ) == (0, 0)
+
+    # Fail-closed: if goal counts don't match (ft_home, ft_away), return (None, None)
+    assert derive_ht_scores_from_goal_events(
+        details[:2], home_team_id="437", away_team_id="3472", ft_home=3, ft_away=1
+    ) == (None, None)
+
+
+def test_coupon_builder_devig_favorites_closed_heavy_fav_and_hard_reuse_cap() -> None:
+    from collections import Counter
+    from src.coupons.builder import _extract_candidates, _match_favorite_profile
+    from src.verify.schemas import MarketOutcomePrediction, MarketPrediction, MatchPredictionRecord
+
+    now = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)
+    ko = now + timedelta(hours=6)
+
+    # 1. Closed MS 1 heavy favorite (Porto vs Nacional: 1=None, 0=9.55, 2=17.60) must block ALL Under picks
+    m_porto = MatchPredictionRecord(
+        id="iddaa_90001",
+        iddaa_event_id=90001,
+        tier=1,
+        competition_id=10,
+        league_key="por_primeira_liga",
+        league_name="Portekiz Premier Lig",
+        country_code="PT",
+        category="SENIOR_MEN",
+        kickoff_utc=ko,
+        home_team="Porto",
+        away_team="N. Madeira",
+        home_canonical_id="pt_porto",
+        away_canonical_id="pt_nacional",
+        status="READY",
+        markets=[
+            MarketPrediction(
+                market_key="1_1",
+                market_name="Maç Sonucu",
+                group="Ana",
+                status="PREDICTED",
+                is_core_market=True,
+                primary_pick="1",
+                confidence_score=80,
+                outcomes=[
+                    MarketOutcomePrediction(name="1", p_model=0.65, fair_odds=1.54, odds_iddaa=None, is_tradable=False),
+                    MarketOutcomePrediction(name="0", p_model=0.20, fair_odds=5.0, odds_iddaa=9.55, is_tradable=True),
+                    MarketOutcomePrediction(name="2", p_model=0.15, fair_odds=6.67, odds_iddaa=17.6, is_tradable=True),
+                ],
+            ),
+            MarketPrediction(
+                market_key="2_101",
+                market_name="Alt/Üst 2.5",
+                line="2.5",
+                group="Gol",
+                status="PREDICTED",
+                is_core_market=True,
+                primary_pick="Alt",
+                confidence_score=75,
+                outcomes=[
+                    MarketOutcomePrediction(name="Alt", p_model=0.60, fair_odds=1.67, odds_iddaa=1.70, is_tradable=True),
+                    MarketOutcomePrediction(name="Üst", p_model=0.40, fair_odds=2.50, odds_iddaa=1.80, is_tradable=True),
+                ],
+            ),
+            MarketPrediction(
+                market_key="2_60",
+                market_name="1. Yarı Alt/Üst 1.5",
+                line="1.5",
+                group="İY / Yarılar",
+                status="PREDICTED",
+                primary_pick="Alt",
+                confidence_score=75,
+                outcomes=[
+                    MarketOutcomePrediction(name="Alt", p_model=0.60, fair_odds=1.67, odds_iddaa=1.70, is_tradable=True),
+                    MarketOutcomePrediction(name="Üst", p_model=0.40, fair_odds=2.50, odds_iddaa=1.80, is_tradable=True),
+                ],
+            ),
+        ],
+    )
+    fav, heavy, strong, _, _, _, _ = _match_favorite_profile(m_porto)
+    assert fav == "1" and heavy == "1" and strong is True
+
+    # 2. Strong away favorite (Maritimo vs Braga: 1=4.76, 0=3.70, 2=1.45 -> ~17% vig)
+    # Must ALLOW Braga MS 2 via de-vigged edge, and BLOCK underdog Ev 0.5 Üst & KG Var!
+    m_braga = MatchPredictionRecord(
+        id="iddaa_90002",
+        iddaa_event_id=90002,
+        tier=1,
+        competition_id=10,
+        league_key="por_primeira_liga",
+        league_name="Portekiz Premier Lig",
+        country_code="PT",
+        category="SENIOR_MEN",
+        kickoff_utc=ko + timedelta(hours=1),
+        home_team="Maritimo",
+        away_team="Braga",
+        home_canonical_id="pt_maritimo",
+        away_canonical_id="pt_braga",
+        status="READY",
+        markets=[
+            MarketPrediction(
+                market_key="1_1",
+                market_name="Maç Sonucu",
+                group="Ana",
+                status="PREDICTED",
+                is_core_market=True,
+                primary_pick="2",
+                confidence_score=76,
+                outcomes=[
+                    MarketOutcomePrediction(name="1", p_model=0.18, fair_odds=5.56, odds_iddaa=4.76, is_tradable=True),
+                    MarketOutcomePrediction(name="0", p_model=0.22, fair_odds=4.55, odds_iddaa=3.70, is_tradable=True),
+                    MarketOutcomePrediction(name="2", p_model=0.60, fair_odds=1.67, odds_iddaa=1.45, is_tradable=True),
+                ],
+            ),
+            MarketPrediction(
+                market_key="2_603",
+                market_name="Ev Sahibi Alt/Üst 0.5",
+                line="0.5",
+                group="Gol",
+                status="PREDICTED",
+                primary_pick="Üst",
+                confidence_score=74,
+                outcomes=[
+                    MarketOutcomePrediction(name="Alt", p_model=0.28, fair_odds=3.57, odds_iddaa=2.35, is_tradable=True),
+                    MarketOutcomePrediction(name="Üst", p_model=0.72, fair_odds=1.39, odds_iddaa=1.43, is_tradable=True),
+                ],
+            ),
+            MarketPrediction(
+                market_key="2_89",
+                market_name="Karşılıklı Gol",
+                group="Ana",
+                status="PREDICTED",
+                is_core_market=True,
+                primary_pick="Var",
+                confidence_score=74,
+                outcomes=[
+                    MarketOutcomePrediction(name="Var", p_model=0.61, fair_odds=1.64, odds_iddaa=1.66, is_tradable=True),
+                    MarketOutcomePrediction(name="Yok", p_model=0.39, fair_odds=2.56, odds_iddaa=1.80, is_tradable=True),
+                ],
+            ),
+        ],
+    )
+
+    m_third = m_braga.model_copy(
+        update={
+            "id": "iddaa_90003",
+            "iddaa_event_id": 90003,
+            "home_team": "Wrexham",
+            "away_team": "Blackburn",
+            "markets": [
+                MarketPrediction(
+                    market_key="1_1",
+                    market_name="Maç Sonucu",
+                    group="Ana",
+                    status="PREDICTED",
+                    is_core_market=True,
+                    primary_pick="1",
+                    confidence_score=75,
+                    outcomes=[
+                        MarketOutcomePrediction(name="1", p_model=0.58, fair_odds=1.72, odds_iddaa=1.60, is_tradable=True),
+                        MarketOutcomePrediction(name="0", p_model=0.24, fair_odds=4.17, odds_iddaa=3.27, is_tradable=True),
+                        MarketOutcomePrediction(name="2", p_model=0.18, fair_odds=5.56, odds_iddaa=4.15, is_tradable=True),
+                    ],
+                ),
+                MarketPrediction(
+                    market_key="2_101",
+                    market_name="Alt/Üst 2.5",
+                    line="2.5",
+                    group="Gol",
+                    status="PREDICTED",
+                    is_core_market=True,
+                    primary_pick="Üst",
+                    confidence_score=72,
+                    outcomes=[
+                        MarketOutcomePrediction(name="Alt", p_model=0.45, fair_odds=2.22, odds_iddaa=1.75, is_tradable=True),
+                        MarketOutcomePrediction(name="Üst", p_model=0.55, fair_odds=1.82, odds_iddaa=1.78, is_tradable=True),
+                    ],
+                ),
+            ],
+        }
+    )
+
+    mini_snap = PublicSnapshot(
+        generated_at_utc=now,
+        mode="refresh",
+        active_season="2026-27",
+        match_count=3,
+        ready_count=3,
+        tier1_count=3,
+        matches=[m_porto, m_braga, m_third],
+    )
+    cands = _extract_candidates(mini_snap, now_utc=now, horizon_hours=48)
+    assert not any(c.match.id == "iddaa_90001" and c.is_under for c in cands), "Closed-odd heavy fav must block Under"
+    assert any(c.match.id == "iddaa_90002" and c.market_key == "1_1" and c.pick == "2" for c in cands), "De-vigged Braga MS 2 must be allowed"
+    assert not any(c.match.id == "iddaa_90002" and c.market_key in ("2_603", "2_89") for c in cands), "Underdog Ev 0.5 Üst & KG Var must be blocked"
+
+    # 3. Hard portfolio exposure cap: on a small 3-match bulletin, NO match may ever appear in > 2 coupons!
+    coupons, _ = build_five_combined_coupons(mini_snap, round_id=9, available_balance_tl=5000.0, now_utc=now)
+    reuse = Counter(l.match_id for c in coupons for l in c.legs)
+    assert all(cnt <= 2 for cnt in reuse.values()), f"Match reuse exceeded hard cap 2: {reuse}"
+
+

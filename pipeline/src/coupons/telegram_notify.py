@@ -280,7 +280,10 @@ def format_settled_coupons_messages(
         for leg in c.legs:
             icon = "✅" if leg.status == "WON" else ("❌" if leg.status == "LOST" else "⚪")
             score_badge = f" <code>{html.escape(leg.ft_score)}</code>" if leg.ft_score else ""
-            short_pick = html.escape(_short_pick_label(leg))
+            short_pick_raw = _short_pick_label(leg)
+            if leg.ht_score and short_pick_raw.startswith(("İY", "2Y")):
+                score_badge += f" <i>(İY {html.escape(leg.ht_score)})</i>"
+            short_pick = html.escape(short_pick_raw)
             leg_chunks.append(
                 f"{icon} {html.escape(leg.home_team)} – {html.escape(leg.away_team)}{score_badge}\n"
                 f"<b>{short_pick}</b> · {leg.odds_iddaa:.2f}"

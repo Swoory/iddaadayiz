@@ -123,6 +123,67 @@ def parse_espn_90min_scores(
     return ft_90, ht, et, pen
 
 
+def derive_ht_scores_from_goal_events(
+    events_or_details: list[dict[str, Any]],
+    *,
+    home_team_id: str | None,
+    away_team_id: str | None,
+    ft_home: int | None,
+    ft_away: int | None,
+) -> tuple[int | None, int | None]:
+    """Fail-closed 1st-half score derivation from ESPN scoringPlay details/keyEvents.
+
+    Only returns (ht_home, ht_away) when 90-minute goal counts per team strictly equal
+    (ft_home, ft_away), guaranteeing 100% accuracy and zero false half-time scores.
+    """
+    if ft_home is None or ft_away is None or not home_team_id or not away_team_id:
+        return None, None
+    if ft_home == 0 and ft_away == 0:
+        return 0, 0
+
+    g90_h = g90_a = 0
+    g1h_h = g1h_a = 0
+
+    for item in events_or_details:
+        if not bool(item.get("scoringPlay")) or bool(item.get("shootout")):
+            continue
+
+        period_num = _parse_int((item.get("period") or {}).get("number"))
+        clk_str = str((item.get("clock") or {}).get("displayValue") or "")
+        base_min = _parse_int(clk_str.split("'")[0].split("+")[0]) if clk_str else None
+
+        # Ignore extra-time goals (> 90m or period > 2)
+        if (period_num is not None and period_num > 2) or (
+            period_num is None and base_min is not None and base_min > 90
+        ):
+            continue
+
+        tid = str((item.get("team") or {}).get("id") or "")
+        if tid != home_team_id and tid != away_team_id:
+            return None, None
+
+        is_first_half = (
+            (period_num == 1)
+            if period_num is not None
+            else (base_min is not None and base_min <= 45)
+        )
+        if period_num is None and base_min is None:
+            return None, None
+
+        if tid == home_team_id:
+            g90_h += 1
+            if is_first_half:
+                g1h_h += 1
+        else:
+            g90_a += 1
+            if is_first_half:
+                g1h_a += 1
+
+    if g90_h == ft_home and g90_a == ft_away:
+        return g1h_h, g1h_a
+    return None, None
+
+
 def parse_espn_boxscore_team(stats_list: list[dict[str, Any]], early_red: bool | None = None) -> BoxScoreStats:
     by_name: dict[str, str] = {}
     for item in stats_list:
@@ -257,6 +318,21 @@ class EspnStatsProvider(StatsProvider):
                 if m_status == "FINISHED"
                 else (None, None, None, None)
             )
+            if (
+                m_status == "FINISHED"
+                and ft_h is not None
+                and ft_a is not None
+                and (ht_h is None or ht_a is None)
+            ):
+                d_ht_h, d_ht_a = derive_ht_scores_from_goal_events(
+                    comp.get("details") or [],
+                    home_team_id=str(h_team.get("id") or ""),
+                    away_team_id=str(a_team.get("id") or ""),
+                    ft_home=ft_h,
+                    ft_away=ft_a,
+                )
+                if d_ht_h is not None and d_ht_a is not None:
+                    ht_h, ht_a = d_ht_h, d_ht_a
 
             is_official = "friendly" not in league_slug.lower() and "friendly" not in ev_lg_name.lower()
 
@@ -412,6 +488,16 @@ class EspnStatsProvider(StatsProvider):
             if home_c and away_c:
                 ft_h, ht_h, et_h, pen_h = parse_espn_90min_scores(home_c, status_type)
                 ft_a, ht_a, et_a, pen_a = parse_espn_90min_scores(away_c, status_type)
+                if ft_h is not None and ft_a is not None and (ht_h is None or ht_a is None):
+                    d_ht_h, d_ht_a = derive_ht_scores_from_goal_events(
+                        (data.get("keyEvents") or []) or (header_comp.get("details") or []),
+                        home_team_id=home_id,
+                        away_team_id=away_id,
+                        ft_home=ft_h,
+                        ft_away=ft_a,
+                    )
+                    if d_ht_h is not None and d_ht_a is not None:
+                        ht_h, ht_a = d_ht_h, d_ht_a
                 scores_meta.update(
                     {
                         "ft_home": ft_h,

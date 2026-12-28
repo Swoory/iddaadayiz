@@ -344,21 +344,22 @@ async def bootstrap_active_season(
 
         for m in batches:
             prev = existing.get(m.match_id)
-            if prev is not None and prev.home_stats is not None and prev.away_stats is not None:
-                m = m.model_copy(
-                    update={
-                        "home_stats": prev.home_stats,
-                        "away_stats": prev.away_stats,
-                        "ft_home": prev.ft_home if prev.ft_home is not None else m.ft_home,
-                        "ft_away": prev.ft_away if prev.ft_away is not None else m.ft_away,
-                        "ht_home": prev.ht_home if prev.ht_home is not None else m.ht_home,
-                        "ht_away": prev.ht_away if prev.ht_away is not None else m.ht_away,
-                    }
-                )
+            if prev is not None:
+                upd: dict[str, Any] = {
+                    "home_stats": m.home_stats if m.home_stats is not None else prev.home_stats,
+                    "away_stats": m.away_stats if m.away_stats is not None else prev.away_stats,
+                }
+                if m.status == "FINISHED":
+                    upd["ft_home"] = m.ft_home if m.ft_home is not None else prev.ft_home
+                    upd["ft_away"] = m.ft_away if m.ft_away is not None else prev.ft_away
+                    upd["ht_home"] = m.ht_home if m.ht_home is not None else prev.ht_home
+                    upd["ht_away"] = m.ht_away if m.ht_away is not None else prev.ht_away
+                m = m.model_copy(update=upd)
             existing[m.match_id] = m
 
-        # Backfill missing box-scores for most recent finished matches (newest first -> last-5 prioritized!)
+        # Backfill missing box-scores & recent HT scores for most recent finished matches
         if boxscores_fetched < max_boxscore_fetches:
+            recent_cutoff = now_utc - timedelta(days=7)
             need_bs = [
                 m
                 for m in existing.values()
@@ -369,14 +370,21 @@ async def bootstrap_active_season(
                 and (
                     m.ft_home is None
                     or m.ft_away is None
+                    or (m.kickoff_utc >= recent_cutoff and (m.ht_home is None or m.ht_away is None))
                     or m.home_stats is None
                     or m.away_stats is None
                 )
             ]
-            # Prioritize finished matches missing verified 90-min FT (e.g. AET cup matches), then newest first
-            need_bs.sort(key=lambda x: (x.ft_home is not None and x.ft_away is not None, -x.kickoff_utc.timestamp()))
-            # Prioritize recent matches per league so every team gets Last-5 box-scores quickly
-            per_league_cap = min(35, max_boxscore_fetches - boxscores_fetched)
+            # Prioritize: 1) missing 90m FT, 2) recent matches missing HT, 3) newest box-scores
+            need_bs.sort(
+                key=lambda x: (
+                    x.ft_home is not None and x.ft_away is not None,
+                    not (x.kickoff_utc >= recent_cutoff and (x.ht_home is None or x.ht_away is None)),
+                    -x.kickoff_utc.timestamp(),
+                )
+            )
+            # Fair per-league cap so earlier leagues never starve later leagues (e.g. por.1) during refresh
+            per_league_cap = min(6 if lookback_days is not None else 25, max_boxscore_fetches - boxscores_fetched)
             sem = asyncio.Semaphore(6)
 
             async def _fetch_bs(match: CachedMatch) -> None:

@@ -1,13 +1,13 @@
-"""Autonomous 5-Strategy Combined Coupon Builder (Logical Direction + Min 100 TL Compounding).
+"""Autonomous 5-Strategy Combined Coupon Builder (Logical Direction + De-Vigged Edge + Hard Exposure Cap).
 
 Constructs up to 5 distinct combined coupons per round strictly from verified pre-match
 READY/PARTIAL matches in PublicSnapshot, enforcing:
 - Zero started/finished or unverified/quarantined matches
 - Strictly settleable markets (100% gradeable on 90-min FT + HT scores)
-- ZERO anti-favorite / losing-side underdog lottery picks (including Kupon 5)
-- Zero high-divergence trap legs (`divergence_note is None`) and heavy-favorite Under guard
-- At most 1 leg per match inside a single coupon + MBS compliance (`len(legs) >= max(l.mbc)`)
-- Distinct leg combinations across all 5 coupons + zero match overlap when >= 15 matches exist
+- Closed-odd & implied heavy-favorite detection (blocks all Under traps on heavy/strong favorites)
+- De-vigged market edge (`devig_edge`) so İddaa's 13-17% margin never filters out clean consensus favorites
+- Zero underdog Team-Over, zero Team-Under, zero coin-flip Odd/Even, zero 3.5+ Under blowout traps
+- Hard portfolio exposure cap: <= 1 coupon per match when >= 15 matches exist, STRICT <= 2 ceiling always
 - Official İddaa minimum 100,00 TL stake per coupon with compounding bankroll-growth sizing
 """
 
@@ -31,6 +31,7 @@ from src.verify.schemas import (
 
 MIN_COUPON_STAKE_TL = 100.0
 
+# Clean analytical primary markets (excludes coin-flip FT_ODD_EVEN and dead-odds HT/H2 BTTS filler)
 STANDARD_PRIMARY_KINDS = {
     "FT_1X2",
     "FT_DC",
@@ -41,12 +42,9 @@ STANDARD_PRIMARY_KINDS = {
     "AWAY_OU",
     "HT_1X2",
     "HT_DC",
-    "HT_BTTS",
     "HT_OU",
     "H2_OU",
     "H2_1X2",
-    "H2_BTTS",
-    "FT_ODD_EVEN",
 }
 
 SIDE_MARKET_KINDS = {"FT_1X2", "FT_DC", "FT_DNB", "HT_1X2", "HT_DC", "H2_1X2"}
@@ -61,7 +59,15 @@ COMBO_BOOST_KINDS = {
     "HT_FT",
 }
 
-GOAL_KINDS = {"FT_OU", "FT_BTTS", "HOME_OU", "AWAY_OU", "HT_OU", "COMBO_OU_BTTS"}
+GOAL_KINDS = {
+    "FT_OU",
+    "FT_BTTS",
+    "HOME_OU",
+    "AWAY_OU",
+    "HT_OU",
+    "COMBO_OU_BTTS",
+    "COMBO_1X2_OU",
+}
 
 HIGH_ODDS_LOGICAL_KINDS = {
     "COMBO_1X2_OU",
@@ -97,20 +103,24 @@ class _CandidatePick:
     fair_odds: float
     odds_iddaa: float
     ev: float
+    devig_edge: float
     confidence_score: int
     is_core: bool
     mbc: int
     is_under: bool
 
 
-def _match_favorite_profile(match: MatchPredictionRecord) -> tuple[str | None, str | None]:
-    """Return (fav_side, heavy_fav_side) where side is '1', '2', or None."""
+def _match_favorite_profile(
+    match: MatchPredictionRecord,
+) -> tuple[str | None, str | None, bool, float | None, float | None, float, float]:
+    """Return (fav_side, heavy_fav_side, strong_fav, o1, o2, p1, p2) including closed-odd favorites."""
     ms = next((mk for mk in match.markets if mk.market_key == "1_1" and mk.status == "PREDICTED"), None)
     if ms is None:
-        return None, None
+        return None, None, False, None, None, 0.0, 0.0
 
     p1 = p2 = 0.0
     o1: float | None = None
+    o0: float | None = None
     o2: float | None = None
     for o in ms.outcomes:
         fn = fold_text(o.name)
@@ -118,24 +128,49 @@ def _match_favorite_profile(match: MatchPredictionRecord) -> tuple[str | None, s
             p1 = float(o.p_model or 0.0)
             if o.is_tradable and o.odds_iddaa and o.odds_iddaa > 1.0:
                 o1 = float(o.odds_iddaa)
+        elif fn in ("0", "x", "beraberlik"):
+            if o.is_tradable and o.odds_iddaa and o.odds_iddaa > 1.0:
+                o0 = float(o.odds_iddaa)
         elif fn in ("2", "dep", "deplasman"):
             p2 = float(o.p_model or 0.0)
             if o.is_tradable and o.odds_iddaa and o.odds_iddaa > 1.0:
                 o2 = float(o.odds_iddaa)
 
-    fav_side: str | None = None
-    if (p1 >= 0.48 and p1 >= p2 + 0.12) or (o1 is not None and o1 <= 1.80):
-        fav_side = "1"
-    elif (p2 >= 0.48 and p2 >= p1 + 0.12) or (o2 is not None and o2 <= 1.80):
-        fav_side = "2"
-
     heavy_fav_side: str | None = None
-    if (o1 is not None and o1 <= 1.30) or p1 >= 0.72:
+    if (
+        (o1 is not None and o1 <= 1.35)
+        or p1 >= 0.70
+        or (o1 is None and o2 is not None and o2 >= 6.50)
+        or (o2 is not None and o2 >= 8.50 and o0 is not None and o0 >= 5.00)
+    ):
         heavy_fav_side = "1"
-    elif (o2 is not None and o2 <= 1.30) or p2 >= 0.72:
+    elif (
+        (o2 is not None and o2 <= 1.35)
+        or p2 >= 0.70
+        or (o2 is None and o1 is not None and o1 >= 6.50)
+        or (o1 is not None and o1 >= 8.50 and o0 is not None and o0 >= 5.00)
+    ):
         heavy_fav_side = "2"
 
-    return fav_side, heavy_fav_side
+    fav_side: str | None = heavy_fav_side
+    if fav_side is None:
+        if (
+            (p1 >= 0.47 and p1 >= p2 + 0.11)
+            or (o1 is not None and o1 <= 1.85)
+            or (o1 is None and o2 is not None and o2 >= 4.00)
+        ):
+            fav_side = "1"
+        elif (
+            (p2 >= 0.47 and p2 >= p1 + 0.11)
+            or (o2 is not None and o2 <= 1.85)
+            or (o2 is None and o1 is not None and o1 >= 4.00)
+        ):
+            fav_side = "2"
+
+    fav_odd = (o1 if fav_side == "1" else o2) if fav_side else None
+    strong_fav = (heavy_fav_side is not None) or (fav_odd is not None and fav_odd <= 1.58)
+
+    return fav_side, heavy_fav_side, strong_fav, o1, o2, p1, p2
 
 
 def _outcome_backs_side(kind: str, pick: str, side: str) -> bool:
@@ -181,7 +216,7 @@ def _extract_candidates(
         if not (min_ko < m.kickoff_utc <= max_ko):
             continue
 
-        fav_side, heavy_fav_side = _match_favorite_profile(m)
+        fav_side, heavy_fav_side, strong_fav, o1, o2, p1, p2 = _match_favorite_profile(m)
 
         for mk in m.markets:
             if mk.status != "PREDICTED" or mk.confidence_score is None:
@@ -202,57 +237,81 @@ def _extract_candidates(
             spec = classify_iddaa_market(dummy)
             if spec.kind not in SETTLEABLE_MARKET_KINDS:
                 continue
+            if spec.kind not in (STANDARD_PRIMARY_KINDS | COMBO_BOOST_KINDS):
+                continue
 
-            for o in mk.outcomes:
-                if not o.is_tradable or o.odds_iddaa is None or o.p_model is None:
-                    continue
+            tradable = [
+                o
+                for o in mk.outcomes
+                if o.is_tradable and o.odds_iddaa is not None and o.odds_iddaa > 1.0 and o.p_model is not None
+            ]
+            raw_sum = sum(1.0 / float(o.odds_iddaa) for o in tradable)
+            p_sum_tr = sum(float(o.p_model) for o in tradable)
+
+            for o in tradable:
                 odd = float(o.odds_iddaa)
                 p = float(o.p_model)
-                if not (1.20 <= odd <= 3.10):
+                if not (1.24 <= odd <= 2.95):
                     continue
                 ev = (p * odd) - 1.0
-                if ev < -0.045:
+                if len(tradable) >= 2 and raw_sum > 0 and p_sum_tr > 0.15:
+                    p_mkt = ((1.0 / odd) / raw_sum) * p_sum_tr
+                else:
+                    p_mkt = 1.0 / (odd * 1.13)
+                devig_edge = p - p_mkt
+
+                # De-vigged edge gate: allows clean İddaa-vigged consensus favorites while rejecting bad value
+                if devig_edge < -0.055 or ev < -0.155:
                     continue
 
                 fn_pick = fold_text(o.name)
                 is_under = "alt" in fn_pick
 
-                # Exclude dead-margin extreme 4.5+ Under lines
-                if spec.kind == "FT_OU" and is_under and spec.line_float is not None and spec.line_float >= 4.5:
+                # Exclude 3.5+ Under blowout traps (only 2.5 Alt on balanced low-tempo games allowed)
+                if spec.kind == "FT_OU" and is_under and spec.line_float is not None and spec.line_float >= 3.5:
                     continue
 
-                # Heavy-favorite blowout protection: never play Under on a <=1.30 favorite match
-                if heavy_fav_side is not None and is_under:
-                    if spec.kind == "FT_OU":
+                # Heavy/strong favorite blowout protection: never play Under on strong/heavy favorite matches
+                if (heavy_fav_side is not None or strong_fav) and is_under:
+                    continue
+
+                # Team OU trap protection: never play Team Under, and never play Underdog Team Over
+                if spec.kind == "HOME_OU":
+                    if is_under or fav_side == "2" or p1 < p2 - 0.02 or (o1 is not None and o1 > 2.35):
                         continue
-                    if spec.kind == "HOME_OU" and heavy_fav_side == "1":
+                if spec.kind == "AWAY_OU":
+                    if is_under or fav_side == "1" or p2 < p1 - 0.02 or (o2 is not None and o2 > 2.35):
                         continue
-                    if spec.kind == "AWAY_OU" and heavy_fav_side == "2":
-                        continue
+
+                # Strong favorite (<= 1.58) win-to-nil protection: avoid needing underdog to score
+                if strong_fav and spec.kind in ("FT_BTTS", "COMBO_OU_BTTS") and "var" in fn_pick:
+                    continue
+
+                # Exclude low-odd +1 handicap filler (FT_DC handles double chance cleanly)
+                if spec.kind == "FT_HANDICAP" and odd < 1.55:
+                    continue
 
                 # Strict logical direction rules: NEVER bet against expected winner / primary pick
                 if spec.kind in STANDARD_PRIMARY_KINDS:
                     if o.name != mk.primary_pick:
                         continue
-                    if p < 0.45:
+                    if p < 0.48:
                         continue
                     if fav_side is not None and spec.kind in SIDE_MARKET_KINDS:
                         if _outcome_opposes_side(spec.kind, o.name, fav_side):
                             continue
                 elif spec.kind in COMBO_BOOST_KINDS:
                     if spec.kind == "COMBO_OU_BTTS":
-                        if o.name != mk.primary_pick or p < 0.44:
+                        if o.name != mk.primary_pick or p < 0.46:
                             continue
                     elif fav_side is not None:
-                        # Must unambiguously back the match's expected favorite
                         if not _outcome_backs_side(spec.kind, o.name, fav_side):
                             continue
-                        min_p_combo = 0.38 if spec.kind == "HT_FT" else 0.42
+                        min_p_combo = 0.40 if spec.kind == "HT_FT" else 0.44
                         if p < min_p_combo:
                             continue
                     else:
-                        # Balanced match: allow only #1 primary pick with strong probability
-                        if o.name != mk.primary_pick or p < 0.45:
+                        if o.name != mk.primary_pick or p < 0.47:
                             continue
                 else:
                     continue
@@ -270,6 +329,7 @@ def _extract_candidates(
                         fair_odds=round(1.0 / p, 2),
                         odds_iddaa=round(odd, 2),
                         ev=round(ev, 4),
+                        devig_edge=round(devig_edge, 4),
                         confidence_score=int(mk.confidence_score),
                         is_core=bool(mk.is_core_market),
                         mbc=max(1, int(mk.mbc)),
@@ -286,53 +346,56 @@ def _pick_legs(
     used_match_counts: dict[str, int],
     max_match_reuse: int,
     existing_signatures: set[frozenset[tuple[str, str, str | None, str]]],
+    max_unders_allowed: int = 1,
 ) -> list[_CandidatePick]:
-    # Try strict exposure cap first, then relax slightly if bulletin is small
-    for cap in (max_match_reuse, max_match_reuse + 1, max_match_reuse + 3, 99):
-        for max_unders in (2, 3):
-            chosen: list[_CandidatePick] = []
-            used_in_coupon: set[str] = set()
-            under_cnt = 0
-            for _, cand in scored_pool:
-                if cand.mbc > target_legs:
-                    continue
-                if cand.is_under and under_cnt >= max_unders:
-                    continue
-                mid = cand.match.id
-                if mid in used_in_coupon:
-                    continue
-                if used_match_counts.get(mid, 0) >= cap:
-                    continue
-                chosen.append(cand)
-                used_in_coupon.add(mid)
-                if cand.is_under:
-                    under_cnt += 1
-                if len(chosen) >= target_legs:
-                    break
-
-            if len(chosen) < 2:
+    # Hard ceiling: NEVER allow any match in > 2 coupons (try cap=1 first when bulletin is large)
+    caps_to_try = (1, 2) if max_match_reuse == 1 else (2,)
+    for cap in caps_to_try:
+        chosen: list[_CandidatePick] = []
+        used_in_coupon: set[str] = set()
+        under_cnt = 0
+        for _, cand in scored_pool:
+            if cand.mbc > target_legs:
                 continue
-            if len(chosen) < max(c.mbc for c in chosen):
+            if cand.is_under and under_cnt >= max_unders_allowed:
                 continue
+            mid = cand.match.id
+            if mid in used_in_coupon:
+                continue
+            if used_match_counts.get(mid, 0) >= cap:
+                continue
+            chosen.append(cand)
+            used_in_coupon.add(mid)
+            if cand.is_under:
+                under_cnt += 1
+            if len(chosen) >= target_legs:
+                break
 
-            sig = frozenset((c.match.id, c.market_key, c.line, c.pick) for c in chosen)
-            if sig not in existing_signatures:
-                return chosen
+        if len(chosen) < 2:
+            continue
+        if len(chosen) < max(c.mbc for c in chosen):
+            continue
 
-            # If signature collided, try swapping the last leg with the next best distinct candidate
-            for _, alt in scored_pool:
-                if alt.mbc > len(chosen):
-                    continue
-                if alt.match.id in {c.match.id for c in chosen[:-1]}:
-                    continue
-                trial = chosen[:-1] + [alt]
-                if len(trial) < max(c.mbc for c in trial):
-                    continue
-                if sum(1 for c in trial if c.is_under) > max_unders:
-                    continue
-                t_sig = frozenset((c.match.id, c.market_key, c.line, c.pick) for c in trial)
-                if t_sig not in existing_signatures and len({c.match.id for c in trial}) == len(trial):
-                    return trial
+        sig = frozenset((c.match.id, c.market_key, c.line, c.pick) for c in chosen)
+        if sig not in existing_signatures:
+            return chosen
+
+        # If signature collided, try swapping the last leg with the next best distinct candidate respecting cap
+        for _, alt in scored_pool:
+            if alt.mbc > len(chosen):
+                continue
+            if alt.match.id in {c.match.id for c in chosen[:-1]}:
+                continue
+            if used_match_counts.get(alt.match.id, 0) >= cap:
+                continue
+            trial = chosen[:-1] + [alt]
+            if len(trial) < max(c.mbc for c in trial):
+                continue
+            if sum(1 for c in trial if c.is_under) > max_unders_allowed:
+                continue
+            t_sig = frozenset((c.match.id, c.market_key, c.line, c.pick) for c in trial)
+            if t_sig not in existing_signatures and len({c.match.id for c in trial}) == len(trial):
+                return trial
     return []
 
 
@@ -362,16 +425,15 @@ def _allocate_compounding_stakes(
     weights: list[float] = []
     for _, strat, _, _, chosen in drafts:
         comb_prob = math.prod(c.p_model for c in chosen)
-        avg_ev = sum(c.ev for c in chosen) / len(chosen)
+        avg_edge = sum(c.devig_edge for c in chosen) / len(chosen)
         mult = STRATEGY_GROWTH_MULT.get(strat, 1.0)
-        w = max(0.05, comb_prob * (1.0 + max(0.0, avg_ev) * 1.5) * mult)
+        w = max(0.05, comb_prob * (1.0 + max(0.0, avg_edge) * 2.0) * mult)
         weights.append(w)
 
     w_sum = sum(weights)
     exact_units = [(w / w_sum) * surplus_units for w in weights]
     floor_units = [int(math.floor(u)) for u in exact_units]
     rem = surplus_units - sum(floor_units)
-    # Assign remaining 10 TL units to highest fractional remainders (tie-break by highest weight)
     order = sorted(range(k), key=lambda i: (exact_units[i] - floor_units[i], weights[i]), reverse=True)
     for idx in order[:rem]:
         floor_units[idx] += 1
@@ -398,7 +460,7 @@ def build_five_combined_coupons(
     # Prefer matches within 48h so rounds settle promptly; expand to 72h if quiet midweek
     cands = _extract_candidates(snapshot, now_utc=now_utc, horizon_hours=48)
     unique_matches = {c.match.id for c in cands}
-    if len(unique_matches) < 6:
+    if len(unique_matches) < 8:
         cands = _extract_candidates(snapshot, now_utc=now_utc, horizon_hours=72)
         unique_matches = {c.match.id for c in cands}
 
@@ -406,15 +468,16 @@ def build_five_combined_coupons(
         return [], "Yeni kombine turu için en az 2 doğrulanmış maç bekleniyor"
 
     n_avail = len(unique_matches)
-    max_match_reuse = 1 if n_avail >= 15 else (2 if n_avail >= 8 else 3)
+    max_match_reuse = 1 if n_avail >= 15 else 2
 
-    strategies: list[tuple[int, CouponStrategy, str, str, int]] = [
+    strategies: list[tuple[int, CouponStrategy, str, str, int, int]] = [
         (
             1,
             "SAFE_CORE",
             "Kupon 1 · Güvenli Çekirdek",
             "Yüksek olasılıklı çekirdek marketler (MS, ÇŞ, KG, 1.5/2.5 Alt-Üst)",
             min(3, n_avail),
+            1,
         ),
         (
             2,
@@ -422,13 +485,15 @@ def build_five_combined_coupons(
             "Kupon 2 · Dengeli Model",
             "Model olasılığı, güven skoru ve oran dengesi optimize edilmiş ana seçimler",
             min(3, n_avail),
+            1,
         ),
         (
             3,
             "VALUE_HUNTER",
             "Kupon 3 · Değer Fırsatı (+EV)",
-            "İddaa oranının model adil oranına göre en yüksek değer verdiği ana seçimler",
+            "Marjdan arındırılmış oran avantajı en yüksek ana seçimler",
             min(3, n_avail),
+            1,
         ),
         (
             4,
@@ -436,6 +501,7 @@ def build_five_combined_coupons(
             "Kupon 4 · Gol ve Tempo",
             "Dixon-Coles ve 4D yarı tensöründen türetilen beklenen gol/KG kombinasyonu",
             min(3, n_avail),
+            0,
         ),
         (
             5,
@@ -443,6 +509,7 @@ def build_five_combined_coupons(
             "Kupon 5 · Yüksek Oran Mantıklı Kombine",
             "Favori + gol/handikap kombinasyonları ve güçlü ana tahminlerle mantıklı yüksek oran",
             min(4, n_avail) if n_avail >= 4 else min(3, n_avail),
+            0,
         ),
     ]
 
@@ -450,61 +517,97 @@ def build_five_combined_coupons(
     existing_sigs: set[frozenset[tuple[str, str, str | None, str]]] = set()
     drafts: list[tuple[int, CouponStrategy, str, str, list[_CandidatePick]]] = []
 
-    for slot, strat, title, desc, target_legs in strategies[:max_coupons]:
+    for slot, strat, title, desc, target_legs, max_unders in strategies[:max_coupons]:
         if strat == "SAFE_CORE":
             pool = [
-                (c.p_model * 1.5 + (c.confidence_score / 100.0) * 0.5 + max(-0.04, c.ev), c)
+                (
+                    c.p_model * 1.35
+                    + (c.confidence_score / 100.0) * 0.45
+                    + min(0.08, c.devig_edge) * 0.90
+                    + (0.04 if c.match.tier == 1 else 0.0),
+                    c,
+                )
                 for c in cands
-                if (c.is_core or c.market_kind in ("FT_1X2", "FT_DC", "FT_OU", "FT_BTTS"))
-                and c.p_model >= 0.62
-                and 1.22 <= c.odds_iddaa <= 1.78
-                and c.ev >= -0.035
+                if (c.is_core or c.market_kind in ("FT_1X2", "FT_DC", "FT_OU", "HOME_OU", "AWAY_OU"))
+                and c.p_model >= 0.56
+                and 1.25 <= c.odds_iddaa <= 1.80
+                and c.devig_edge >= -0.045
             ]
         elif strat == "BALANCED_MAIN":
             pool = [
-                (c.p_model * (c.confidence_score / 100.0) * (1.0 + max(-0.04, c.ev)), c)
+                (
+                    c.p_model * (c.confidence_score / 100.0) * (1.0 + min(0.10, c.devig_edge))
+                    + (0.04 if c.match.tier == 1 else 0.0),
+                    c,
+                )
                 for c in cands
-                if c.p_model >= 0.52 and 1.38 <= c.odds_iddaa <= 2.15 and c.ev >= -0.035
+                if c.p_model >= 0.51 and 1.38 <= c.odds_iddaa <= 2.15 and c.devig_edge >= -0.045
             ]
         elif strat == "VALUE_HUNTER":
             pool = [
-                (c.ev * 2.4 + c.p_model * 0.8 + (c.confidence_score / 100.0) * 0.2, c)
+                (
+                    min(0.12, c.devig_edge) * 2.2
+                    + c.p_model * 0.85
+                    + (c.confidence_score / 100.0) * 0.30
+                    + (0.04 if c.match.tier == 1 else 0.0),
+                    c,
+                )
                 for c in cands
-                if c.p_model >= 0.46 and 1.45 <= c.odds_iddaa <= 2.75 and 0.005 <= c.ev <= 0.25
+                if c.p_model >= 0.47 and 1.45 <= c.odds_iddaa <= 2.70 and 0.012 <= c.devig_edge <= 0.15
             ]
             if len({c.match.id for _, c in pool}) < 2:
                 pool = [
-                    (c.ev * 2.0 + c.p_model * 0.85, c)
+                    (
+                        min(0.12, c.devig_edge) * 1.8
+                        + c.p_model * 0.85
+                        + (0.04 if c.match.tier == 1 else 0.0),
+                        c,
+                    )
                     for c in cands
-                    if c.p_model >= 0.46 and 1.40 <= c.odds_iddaa <= 2.75 and c.ev >= -0.025
+                    if c.p_model >= 0.47 and 1.40 <= c.odds_iddaa <= 2.70 and c.devig_edge >= -0.015
                 ]
         elif strat == "GOALS_TEMPO":
             pool = [
-                (c.p_model * 1.25 + max(-0.04, c.ev) + (c.confidence_score / 100.0) * 0.35, c)
+                (
+                    c.p_model * 1.20
+                    + min(0.09, c.devig_edge) * 0.90
+                    + (c.confidence_score / 100.0) * 0.35
+                    + (0.04 if c.match.tier == 1 else 0.0),
+                    c,
+                )
                 for c in cands
-                if c.market_kind in GOAL_KINDS and c.p_model >= 0.52 and 1.32 <= c.odds_iddaa <= 2.20
+                if c.market_kind in GOAL_KINDS
+                and not c.is_under
+                and c.p_model >= 0.52
+                and 1.32 <= c.odds_iddaa <= 2.20
             ]
         else:  # HIGH_ODDS_UPSIDE — Logical High Odds (favorite + goals/handicap or strong primaries)
             pool = [
                 (
                     c.p_model
                     * (c.confidence_score / 100.0)
-                    * (1.0 + max(-0.03, c.ev))
-                    * (1.0 + 0.35 * math.log(c.odds_iddaa)),
+                    * (1.0 + min(0.10, c.devig_edge))
+                    * (1.0 + 0.32 * math.log(c.odds_iddaa))
+                    + (0.04 if c.match.tier == 1 else 0.0),
                     c,
                 )
                 for c in cands
                 if c.market_kind in HIGH_ODDS_LOGICAL_KINDS
-                and c.p_model >= 0.43
+                and not c.is_under
+                and c.p_model >= 0.45
                 and 1.58 <= c.odds_iddaa <= 2.85
             ]
 
         # Graceful fallback within strictly logical candidates if strict filter pool is small
         if len({c.match.id for _, c in pool}) < 2:
             pool = [
-                (c.p_model * (c.confidence_score / 100.0) * (1.0 + max(-0.04, c.ev)), c)
+                (
+                    c.p_model * (c.confidence_score / 100.0) * (1.0 + min(0.08, c.devig_edge))
+                    + (0.04 if c.match.tier == 1 else 0.0),
+                    c,
+                )
                 for c in cands
-                if c.p_model >= 0.48
+                if c.p_model >= 0.48 and (max_unders > 0 or not c.is_under)
             ]
 
         pool.sort(key=lambda x: x[0], reverse=True)
@@ -514,6 +617,7 @@ def build_five_combined_coupons(
             used_match_counts=used_match_counts,
             max_match_reuse=max_match_reuse,
             existing_signatures=existing_sigs,
+            max_unders_allowed=max_unders,
         )
         if len(chosen) < 2:
             continue

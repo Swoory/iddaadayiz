@@ -15,6 +15,7 @@ on:
     branches: [main]
     paths:
       - 'pipeline/src/coupons/telegram_notify.py'
+      - 'pipeline/src/coupons/builder.py'
       - '.github/workflows/telegram_notify.yml'
 
 permissions:
