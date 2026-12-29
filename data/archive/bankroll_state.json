@@ -47,11 +47,11 @@
           "odds_iddaa": 1.57,
           "ev": -0.0527,
           "confidence_score": 83,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "WON",
+          "settled_at_utc": "2026-12-29T21:52:54.291008Z",
+          "ft_score": "1-0",
+          "ht_score": "0-0",
+          "settlement_note": "90 dk: 1-0"
         },
         {
           "match_id": "iddaa_3409915",
@@ -142,11 +142,11 @@
           "odds_iddaa": 1.38,
           "ev": -0.0342,
           "confidence_score": 84,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "LOST",
+          "settled_at_utc": "2026-12-29T21:52:54.291008Z",
+          "ft_score": "2-2",
+          "ht_score": "1-1",
+          "settlement_note": "90 dk: 2-2"
         },
         {
           "match_id": "iddaa_3414435",
@@ -167,11 +167,11 @@
           "odds_iddaa": 1.7,
           "ev": -0.0541,
           "confidence_score": 83,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "LOST",
+          "settled_at_utc": "2026-12-29T21:52:54.291008Z",
+          "ft_score": "0-0",
+          "ht_score": "0-0",
+          "settlement_note": "90 dk: 0-0"
         },
         {
           "match_id": "iddaa_3416412",
@@ -237,11 +237,11 @@
           "odds_iddaa": 1.45,
           "ev": -0.1191,
           "confidence_score": 78,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "LOST",
+          "settled_at_utc": "2026-12-29T21:52:54.291008Z",
+          "ft_score": "0-3",
+          "ht_score": "0-2",
+          "settlement_note": "90 dk: 0-3"
         },
         {
           "match_id": "iddaa_3416288",
@@ -332,11 +332,11 @@
           "odds_iddaa": 1.65,
           "ev": -0.0713,
           "confidence_score": 71,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "WON",
+          "settled_at_utc": "2026-12-29T21:52:54.291008Z",
+          "ft_score": "2-2",
+          "ht_score": "1-1",
+          "settlement_note": "90 dk: 2-2"
         },
         {
           "match_id": "iddaa_3414409",
@@ -357,11 +357,11 @@
           "odds_iddaa": 1.49,
           "ev": -0.1175,
           "confidence_score": 77,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "LOST",
+          "settled_at_utc": "2026-12-29T21:52:54.291008Z",
+          "ft_score": "0-0",
+          "ht_score": "0-0",
+          "settlement_note": "90 dk: 0-0"
         },
         {
           "match_id": "iddaa_3416315",
@@ -427,11 +427,11 @@
           "odds_iddaa": 1.6,
           "ev": -0.1056,
           "confidence_score": 86,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "LOST",
+          "settled_at_utc": "2026-12-29T21:52:54.291008Z",
+          "ft_score": "0-1",
+          "ht_score": "0-0",
+          "settlement_note": "90 dk: 0-1"
         },
         {
           "match_id": "iddaa_3414436",
@@ -452,11 +452,11 @@
           "odds_iddaa": 1.75,
           "ev": -0.1034,
           "confidence_score": 82,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "LOST",
+          "settled_at_utc": "2026-12-29T21:52:54.291008Z",
+          "ft_score": "3-3",
+          "ht_score": "2-0",
+          "settlement_note": "90 dk: 3-3"
         },
         {
           "match_id": "iddaa_3414401",
@@ -477,11 +477,11 @@
           "odds_iddaa": 1.66,
           "ev": -0.0713,
           "confidence_score": 71,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "LOST",
+          "settled_at_utc": "2026-12-29T21:52:54.291008Z",
+          "ft_score": "0-3",
+          "ht_score": "0-0",
+          "settlement_note": "90 dk: 0-3"
         },
         {
           "match_id": "iddaa_3416407",

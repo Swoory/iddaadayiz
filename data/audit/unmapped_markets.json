@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-12-29T18:35:28.749654+00:00",
-  "count": 3,
+  "updated_at_utc": "2026-12-29T21:52:54.291008+00:00",
+  "count": 1,
   "items": [
     {
       "market_key": "2_718",
@@ -53,38 +53,6 @@
         "0-3 0-3",
         "0-3 4+",
         "4+ 4+"
-      ]
-    },
-    {
-      "market_key": "2_917",
-      "market_name": "Takım Taç Atışı",
-      "line": null,
-      "outcomes": [
-        "Benfica 19+",
-        "Benfica 21+",
-        "Benfica 23+",
-        "Sporting Lizbon 19+",
-        "Sporting Lizbon 21+",
-        "Sporting Lizbon 23+",
-        "Toplam 39+",
-        "Toplam 41+",
-        "Toplam 43+"
-      ]
-    },
-    {
-      "market_key": "2_918",
-      "market_name": "Takım Kale Vuruşu",
-      "line": null,
-      "outcomes": [
-        "Benfica 8+",
-        "Benfica 9+",
-        "Benfica 10+",
-        "Sporting Lizbon 10+",
-        "Sporting Lizbon 11+",
-        "Sporting Lizbon 12+",
-        "Toplam 18+",
-        "Toplam 19+",
-        "Toplam 20+"
       ]
     }
   ]
