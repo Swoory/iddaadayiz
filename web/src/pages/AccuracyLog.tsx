@@ -46,7 +46,7 @@ export function AccuracyLog({ accuracy }: AccuracyLogProps) {
             className="rounded-xl border border-white/[0.08] bg-[#19191b] px-4 py-12 text-center text-sm text-[#a1a1a6]"
             data-testid="accuracy-empty"
           >
-            Henüz sonuçlanmış kayıt yok (0 maç). Arşivlenen maç öncesi tahminler ertesi sabah 08:00 TR çalıştırmasında
+            Henüz sonuçlanmış kayıt yok (0 maç). Arşivlenen maç öncesi tahminler ertesi sabah 08:30 TR çalıştırmasında
             90 dk resmi skora göre otomatik puanlanır.
           </div>
         ) : (

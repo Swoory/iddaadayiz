@@ -1,17 +1,21 @@
-name: Scheduled Update (08:00 / 14:00 / 18:30 TR)
+name: Scheduled Update (08:30 / 13:45 / 18:15 / 21:30 / 01:15 TR)
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 on:
   schedule:
-    # Turkey is permanently UTC+3:
-    # 08:00 TR = 05:00 UTC (Full refresh: yesterday FT + cache + Elo + archive grade + bulletin)
-    - cron: '0 5 * * *'
-    # 14:00 TR = 11:00 UTC (Lightweight refresh: odds/market/lineup delta)
-    - cron: '0 11 * * *'
-    # 18:30 TR = 15:30 UTC (Lightweight refresh: pre-evening odds/official XI delta)
-    - cron: '30 15 * * *'
+    # Turkey is permanently UTC+3 (off-hour minutes avoid GitHub :00 cron congestion):
+    # 08:30 TR = 05:30 UTC (Full refresh: yesterday FT + cache + Elo + archive grade + bulletin)
+    - cron: '30 5 * * *'
+    # 13:45 TR = 10:45 UTC (Refresh: midday odds & weekend early-afternoon lineups)
+    - cron: '45 10 * * *'
+    # 18:15 TR = 15:15 UTC (Refresh: settle afternoon legs + pre-evening 19:00/20:00 TR XI/odds)
+    - cron: '15 15 * * *'
+    # 21:30 TR = 18:30 UTC (Refresh: settle 19:00 TR legs + late-night 22:45/23:00 TR XI/odds)
+    - cron: '30 18 * * *'
+    # 01:15 TR = 22:15 UTC (Refresh: settle late-night matches immediately & open next round)
+    - cron: '15 22 * * *'
   workflow_dispatch:
     inputs:
       mode:
