@@ -1,16 +1,7 @@
 {
-  "updated_at_utc": "2026-12-30T18:19:04.369085+00:00",
-  "count": 3,
+  "updated_at_utc": "2026-12-30T21:30:40.042552+00:00",
+  "count": 2,
   "items": [
-    {
-      "iddaa_event_id": 3409912,
-      "tier": 1,
-      "competition": "Portekiz Premier Lig",
-      "home": "Estoril Praia",
-      "away": "Alverca FC",
-      "kickoff_utc": "2026-12-30T20:15:00+00:00",
-      "reason": "Takım kayıtta bulunamadı: Estoril Praia (PT, SENIOR_MEN)"
-    },
     {
       "iddaa_event_id": 3418705,
       "tier": 2,
