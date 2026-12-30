@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-12-29T21:52:54.291008+00:00",
-  "count": 1,
+  "updated_at_utc": "2026-12-30T12:26:53.735419+00:00",
+  "count": 3,
   "items": [
     {
       "market_key": "2_718",
@@ -53,6 +53,54 @@
         "0-3 0-3",
         "0-3 4+",
         "4+ 4+"
+      ]
+    },
+    {
+      "market_key": "2_917",
+      "market_name": "Takım Taç Atışı",
+      "line": null,
+      "outcomes": [
+        "Ipswich Town 17+",
+        "Ipswich Town 19+",
+        "Ipswich Town 21+",
+        "Chelsea 17+",
+        "Chelsea 19+",
+        "Chelsea 21+",
+        "Toplam 34+",
+        "Toplam 36+",
+        "Toplam 38+",
+        "Toplam 40+",
+        "İY Ipswich Town 9+",
+        "İY Ipswich Town 11+",
+        "İY Chelsea 9+",
+        "İY Chelsea 11+",
+        "İY Toplam 17+",
+        "İY Toplam 19+",
+        "İY Toplam 21+"
+      ]
+    },
+    {
+      "market_key": "2_918",
+      "market_name": "Takım Kale Vuruşu",
+      "line": null,
+      "outcomes": [
+        "Ipswich Town 9+",
+        "Ipswich Town 11+",
+        "Ipswich Town 13+",
+        "Chelsea 6+",
+        "Chelsea 8+",
+        "Chelsea 10+",
+        "Toplam 15+",
+        "Toplam 17+",
+        "Toplam 19+",
+        "Toplam 21+",
+        "İY Ipswich Town 4+",
+        "İY Ipswich Town 6+",
+        "İY Chelsea 3+",
+        "İY Chelsea 5+",
+        "İY Toplam 7+",
+        "İY Toplam 9+",
+        "İY Toplam 11+"
       ]
     }
   ]

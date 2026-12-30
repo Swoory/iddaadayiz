@@ -1,50 +1,50 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-12-29T21:52:54.291008Z",
-  "graded_match_count": 118,
+  "updated_at_utc": "2026-12-30T12:26:53.735419Z",
+  "graded_match_count": 124,
   "void_match_count": 1,
   "calibrator_active": false,
-  "calibrator_note": "Kalibrasyon beklemede (118/120 sonuçlanmış maç)",
+  "calibrator_note": "Ham model walk-forward testte daha iyi (kalibratör pasif)",
   "markets": [
     {
       "market_key": "1_1",
       "market_name": "Maç Sonucu",
-      "sample_count": 118,
-      "hit_count": 59,
-      "hit_rate": 0.5,
-      "brier_score": 0.2421,
-      "log_loss": 0.6774,
-      "avg_realized_ev": -0.123
+      "sample_count": 124,
+      "hit_count": 60,
+      "hit_rate": 0.4839,
+      "brier_score": 0.2423,
+      "log_loss": 0.6777,
+      "avg_realized_ev": -0.1535
     },
     {
       "market_key": "2_101",
       "market_name": "Alt/Üst 2.5",
-      "sample_count": 118,
-      "hit_count": 63,
-      "hit_rate": 0.5339,
-      "brier_score": 0.2401,
-      "log_loss": 0.6728,
-      "avg_realized_ev": -0.1937
+      "sample_count": 124,
+      "hit_count": 67,
+      "hit_rate": 0.5403,
+      "brier_score": 0.2386,
+      "log_loss": 0.6697,
+      "avg_realized_ev": -0.1894
     },
     {
       "market_key": "2_89",
       "market_name": "Karşılıklı Gol",
-      "sample_count": 118,
-      "hit_count": 67,
-      "hit_rate": 0.5678,
-      "brier_score": 0.2417,
-      "log_loss": 0.6763,
-      "avg_realized_ev": -0.146
+      "sample_count": 124,
+      "hit_count": 70,
+      "hit_rate": 0.5645,
+      "brier_score": 0.2415,
+      "log_loss": 0.6758,
+      "avg_realized_ev": -0.154
     },
     {
       "market_key": "2_92",
       "market_name": "Çifte Şans",
-      "sample_count": 118,
-      "hit_count": 87,
-      "hit_rate": 0.7373,
-      "brier_score": 0.1893,
-      "log_loss": 0.5644,
-      "avg_realized_ev": -0.1995
+      "sample_count": 124,
+      "hit_count": 90,
+      "hit_rate": 0.7258,
+      "brier_score": 0.1964,
+      "log_loss": 0.5812,
+      "avg_realized_ev": -0.2055
     }
   ]
 }
