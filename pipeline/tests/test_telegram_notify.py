@@ -451,11 +451,11 @@ def test_telegram_commands_kasa_kupon_gununmaclari_karne_and_webhook_409_safety(
             json={
                 "ok": True,
                 "result": [
-                    {"update_id": 10, "message": {"chat": {"id": 999999}, "text": "/kasa"}},
-                    {"update_id": 11, "message": {"chat": {"id": 777777}, "text": "/kupon"}},  # unauthorized chat!
-                    {"update_id": 12, "message": {"chat": {"id": 999999}, "text": "/kupon@mybot"}},
-                    {"update_id": 13, "message": {"chat": {"id": 999999}, "text": "/gununmaclari"}},
-                    {"update_id": 14, "message": {"chat": {"id": 999999}, "text": "/karne"}},
+                    {"update_id": 10, "message": {"chat": {"id": 999999, "type": "private"}, "text": "/kasa"}},
+                    {"update_id": 11, "message": {"chat": {"id": -100777, "type": "supergroup"}, "text": "/kupon"}},  # group ignored!
+                    {"update_id": 12, "message": {"chat": {"id": 999999, "type": "private"}, "text": "/kupon@mybot"}},
+                    {"update_id": 13, "message": {"chat": {"id": 999999, "type": "private"}, "text": "/gununmaclari"}},
+                    {"update_id": 14, "message": {"chat": {"id": 999999, "type": "private"}, "text": "/karne"}},
                 ],
             },
         )
@@ -536,4 +536,80 @@ def test_coupon_copy_text_limit_and_live_bulletin_filters(tmp_path: Path) -> Non
         assert {f"bf_edit:{k}" for k in ("mbs1", "tier1", "conf", "goals")}.issubset(
             {b.get("callback_data") for b in b_btns}
         )
+
+
+def test_dual_destination_dm_and_public_channel_delivery_and_live_edit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
+    update_bankroll_and_coupons(
+        tmp_path,
+        snapshot=snap,
+        cached_matches=[],
+        espn_id_to_canonical={},
+        now_utc=snap.generated_at_utc,
+    )
+
+    # Simulate Round #1 already sent to owner DM, but brand-new public channel hasn't received it yet!
+    sp = tmp_path / "bankroll_state.json"
+    st = json.loads(sp.read_text(encoding="utf-8"))
+    st["last_notified_round_opened"] = 1
+    st["telegram_meta"] = {
+        "active_round_id": 1,
+        "active_round_message_ids": [101],
+        "active_round_last_hashes": ["old_hash"],
+    }
+    sp.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    calls: list[tuple[str, dict[str, Any]]] = []
+
+    def fake_post(self: httpx.Client, url: str, json: dict[str, Any] | None = None, **kwargs: Any) -> httpx.Response:
+        ep = url.rsplit("/", 1)[-1]
+        calls.append((ep, json or {}))
+        if ep == "sendMessage":
+            return httpx.Response(200, json={"ok": True, "result": {"message_id": 300 + len(calls)}})
+        return httpx.Response(200, json={"ok": True, "result": True})
+
+    def fake_get(self: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
+        return httpx.Response(200, json={"ok": True, "result": []})
+
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
+    monkeypatch.setattr(httpx.Client, "get", fake_get)
+
+    # 1st sync: catches up @iddaadayiz_tr (send + pin) WITHOUT duplicating DM sendMessage!
+    res1 = sync_telegram_notifications(
+        tmp_path,
+        bot_token="TOK",
+        chat_id="999999",
+        channel_id="@iddaadayiz_tr",
+        strict=True,
+        snapshot=snap,
+        now_utc=snap.generated_at_utc,
+    )
+    assert res1["notified_round"] is None
+    assert res1["channel_notified_round"] == 1
+    assert res1["channel_pinned_message_id"] is not None
+    send_chats = [p["chat_id"] for ep, p in calls if ep == "sendMessage"]
+    assert send_chats == ["@iddaadayiz_tr"]
+
+    # Mark leg 0 WON -> BOTH owner DM and @iddaadayiz_tr must receive editMessageText!
+    st = json.loads(sp.read_text(encoding="utf-8"))
+    st["active_coupons"][0]["legs"][0]["status"] = "WON"
+    st["active_coupons"][0]["legs"][0]["ft_score"] = "2-1"
+    sp.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    calls.clear()
+    res2 = sync_telegram_notifications(
+        tmp_path,
+        bot_token="TOK",
+        chat_id="999999",
+        channel_id="@iddaadayiz_tr",
+        strict=True,
+        snapshot=snap,
+        now_utc=snap.generated_at_utc,
+    )
+    edit_chats = {p["chat_id"] for ep, p in calls if ep == "editMessageText"}
+    assert edit_chats == {"999999", "@iddaadayiz_tr"}
+    assert res2["edited_messages"] == 2
+
 

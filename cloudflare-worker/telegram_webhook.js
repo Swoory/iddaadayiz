@@ -15,7 +15,19 @@
 const REPO_RAW = "https://raw.githubusercontent.com/Swoory/iddaadayiz/main/data/public";
 const SITE_COUPONS_URL = "https://swoory.github.io/iddaadayiz/#/kuponlar";
 const SITE_BULLETIN_URL = "https://swoory.github.io/iddaadayiz/#/";
+const PUBLIC_CHANNEL_URL = "https://t.me/iddaadayiz_tr";
 const MAX_COPY_TEXT_LEN = 255;
+
+// Lightweight per-user anti-spam cooldown (750ms) for public bot usage
+const RATE_MAP = new Map();
+function isRateLimited(userKey) {
+  const now = Date.now();
+  const prev = RATE_MAP.get(userKey) || 0;
+  if (now - prev < 750) return true;
+  if (RATE_MAP.size > 2000) RATE_MAP.clear();
+  RATE_MAP.set(userKey, now);
+  return false;
+}
 
 const SLOT_NAMES = {
   1: "Güvenli Çekirdek",
@@ -110,7 +122,10 @@ function defaultReplyMarkup() {
         { text: "🔥 Yüksek Güven", callback_data: "bf_new:conf" },
         { text: "⚽ 2.5 Üst / KG", callback_data: "bf_new:goals" },
       ],
-      [{ text: "Kuponları Sitede Aç", url: SITE_COUPONS_URL }],
+      [
+        { text: "📢 Telegram Kanalı", url: PUBLIC_CHANNEL_URL },
+        { text: "Kuponları Sitede Aç", url: SITE_COUPONS_URL },
+      ],
     ],
   };
 }
@@ -494,12 +509,16 @@ export default {
 
     const update = await request.json();
 
-    // 1. Handle interactive Live Bulletin Filter button clicks (callback_query)
+    // 1. Handle interactive Live Bulletin Filter button clicks (public for all users)
     if (update?.callback_query) {
       const cb = update.callback_query;
       const fromId = String(cb.from?.id ?? "");
       const chatId = String(cb.message?.chat?.id ?? "");
-      if (fromId !== String(env.TELEGRAM_CHAT_ID) && chatId !== String(env.TELEGRAM_CHAT_ID)) {
+      if (!chatId) {
+        return new Response("OK", { status: 200 });
+      }
+      if (fromId && isRateLimited(`cb:${fromId}`)) {
+        await answerCallback(env.TELEGRAM_BOT_TOKEN, cb.id);
         return new Response("OK", { status: 200 });
       }
       const data = String(cb.data ?? "");
@@ -527,10 +546,14 @@ export default {
       return new Response("OK", { status: 200 });
     }
 
-    // 2. Handle slash commands
+    // 2. Ignore channel_post echoes; answer slash commands from any private chat user
     const msg = update?.message;
     const chatId = String(msg?.chat?.id ?? "");
-    if (!chatId || chatId !== String(env.TELEGRAM_CHAT_ID)) {
+    const chatType = String(msg?.chat?.type ?? "");
+    if (!chatId || (chatType && chatType !== "private" && chatId !== String(env.TELEGRAM_CHAT_ID || ""))) {
+      return new Response("OK", { status: 200 });
+    }
+    if (isRateLimited(`msg:${chatId}`)) {
       return new Response("OK", { status: 200 });
     }
 
@@ -559,7 +582,7 @@ export default {
         await sendHtml(
           env.TELEGRAM_BOT_TOKEN,
           chatId,
-          "<b>iddaadayiz Bot Komutları</b>\n\n<blockquote>/kasa — Güncel kasa, nakit ve ROI\n/kupon — Aktif kombine kuponlar ve tek tık kopyalama\n/bulten — Canlı bülten filtreleri (Üst Ligler, Güven, Gol)\n/gununmaclari — Günün MBS=1 teklileri\n/karne — Strateji kâr/zarar karnesi</blockquote>",
+          "<b>iddaadayiz Bot Komutları</b>\n\n<blockquote>/kasa — Güncel kasa, nakit ve ROI\n/kupon — Aktif kombine kuponlar ve tek tık kopyalama\n/bulten — Canlı bülten filtreleri (Üst Ligler, Güven, Gol)\n/gununmaclari — Günün MBS=1 teklileri\n/karne — Strateji kâr/zarar karnesi</blockquote>\n\nOtomatik kupon yayınları için <b>@iddaadayiz_tr</b> kanalına katılabilirsin.",
           defaultReplyMarkup()
         );
       }

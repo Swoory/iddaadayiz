@@ -1180,102 +1180,109 @@ def _process_pending_commands(
 
     updates = body.get("result") or []
     new_offset = last_update_id
-    cmds_to_run: list[str] = []
+    cmds_by_chat: dict[str, list[str]] = {}
 
     for upd in updates:
         uid = int(upd.get("update_id", 0))
         if uid > new_offset:
             new_offset = uid
         msg = upd.get("message") or {}
-        from_cid = str((msg.get("chat") or {}).get("id") or "")
-        if from_cid != str(chat_id):
-            continue  # Strictly ignore any chat other than owner's TELEGRAM_CHAT_ID
+        chat_obj = msg.get("chat") or {}
+        from_cid = str(chat_obj.get("id") or "")
+        chat_type = str(chat_obj.get("type") or "")
+        if not from_cid:
+            continue
+        # Accept commands from any private chat (public interactive bot) or the owner chat
+        if chat_type and chat_type != "private" and from_cid != str(chat_id):
+            continue
         text = str(msg.get("text") or "").strip()
         if not text.startswith("/"):
             continue
         cmd = text.split()[0].split("@")[0].lower()
-        if cmd not in cmds_to_run:
-            cmds_to_run.append(cmd)
+        bucket = cmds_by_chat.setdefault(from_cid, [])
+        if cmd not in bucket:
+            bucket.append(cmd)
 
     sent = 0
-    for cmd in cmds_to_run:
-        if cmd == "/kasa":
-            _send_telegram_html(
-                client,
-                bot_token=bot_token,
-                chat_id=chat_id,
-                text=format_bankroll_summary_message(state),
-                with_site_button=True,
-            )
-            sent += 1
-        elif cmd == "/kupon":
-            active = [CouponRecord.model_validate(c) for c in state.get("active_coupons", [])]
-            if not active:
+    for target_cid, cmds_to_run in cmds_by_chat.items():
+        for cmd in cmds_to_run:
+            if cmd == "/kasa":
                 _send_telegram_html(
                     client,
                     bot_token=bot_token,
-                    chat_id=chat_id,
-                    text="<b>iddaadayiz</b>\nŞu an açık kupon bulunmuyor; yeni bülten bekleniyor.",
+                    chat_id=target_cid,
+                    text=format_bankroll_summary_message(state),
                     with_site_button=True,
                 )
                 sent += 1
-            else:
-                avail = float(state.get("available_balance_tl", 0.0))
-                res = round(sum(c.stake_tl for c in active if c.status == "PENDING"), 2)
-                msgs = format_new_round_messages(
-                    active,
-                    round_id=int(state.get("current_round_id", 0)),
-                    total_equity_tl=round(avail + res, 2),
-                    available_balance_tl=avail,
-                    reserved_tl=res,
-                )
-                for i, mtext in enumerate(msgs):
+            elif cmd == "/kupon":
+                active = [CouponRecord.model_validate(c) for c in state.get("active_coupons", [])]
+                if not active:
                     _send_telegram_html(
                         client,
                         bot_token=bot_token,
-                        chat_id=chat_id,
-                        text=mtext,
-                        with_site_button=(i == len(msgs) - 1),
-                        reply_markup=_coupon_reply_markup(active) if i == len(msgs) - 1 else None,
+                        chat_id=target_cid,
+                        text="<b>iddaadayiz</b>\nŞu an açık kupon bulunmuyor; yeni bülten bekleniyor.",
+                        with_site_button=True,
                     )
                     sent += 1
-        elif cmd in ("/gununmaclari", "/bulten"):
-            fk = "mbs1" if cmd == "/gununmaclari" else "tier1"
-            picks = select_filtered_bulletin_picks(snapshot, filter_key=fk, now_utc=now_utc) if snapshot else []
-            _send_telegram_html(
-                client,
-                bot_token=bot_token,
-                chat_id=chat_id,
-                text=format_filtered_bulletin_message(picks, filter_key=fk, tr_date_str=_fmt_tr_date(now_utc)),
-                reply_markup=_bulletin_reply_markup(picks, active_filter=fk),
-            )
-            sent += 1
-        elif cmd == "/karne":
-            sc = build_strategy_scorecard(archive_dir, state, now_utc=now_utc)
-            _send_telegram_html(
-                client,
-                bot_token=bot_token,
-                chat_id=chat_id,
-                text=format_weekly_scorecard_message(sc, title="Strateji & Kasa Karnesi"),
-                with_site_button=True,
-            )
-            sent += 1
-        elif cmd in ("/start", "/yardim", "/help"):
-            _send_telegram_html(
-                client,
-                bot_token=bot_token,
-                chat_id=chat_id,
-                text=(
-                    "<b>iddaadayiz Bot Komutları</b>\n\n"
-                    "<blockquote>/kasa — Güncel kasa, nakit ve ROI\n"
-                    "/kupon — Aktif kombine kuponlar ve tek tık kopyalama\n"
-                    "/bulten — Canlı bülten filtreleri (Üst Ligler, Güven, Gol)\n"
-                    "/gununmaclari — Günün en sağlam MBS=1 teklileri\n"
-                    "/karne — Strateji bazlı kâr/zarar karnesi</blockquote>"
-                ),
-                with_site_button=True,
-            )
-            sent += 1
+                else:
+                    avail = float(state.get("available_balance_tl", 0.0))
+                    res = round(sum(c.stake_tl for c in active if c.status == "PENDING"), 2)
+                    msgs = format_new_round_messages(
+                        active,
+                        round_id=int(state.get("current_round_id", 0)),
+                        total_equity_tl=round(avail + res, 2),
+                        available_balance_tl=avail,
+                        reserved_tl=res,
+                    )
+                    for i, mtext in enumerate(msgs):
+                        _send_telegram_html(
+                            client,
+                            bot_token=bot_token,
+                            chat_id=target_cid,
+                            text=mtext,
+                            with_site_button=(i == len(msgs) - 1),
+                            reply_markup=_coupon_reply_markup(active) if i == len(msgs) - 1 else None,
+                        )
+                        sent += 1
+            elif cmd in ("/gununmaclari", "/bulten"):
+                fk = "mbs1" if cmd == "/gununmaclari" else "tier1"
+                picks = select_filtered_bulletin_picks(snapshot, filter_key=fk, now_utc=now_utc) if snapshot else []
+                _send_telegram_html(
+                    client,
+                    bot_token=bot_token,
+                    chat_id=target_cid,
+                    text=format_filtered_bulletin_message(picks, filter_key=fk, tr_date_str=_fmt_tr_date(now_utc)),
+                    reply_markup=_bulletin_reply_markup(picks, active_filter=fk),
+                )
+                sent += 1
+            elif cmd == "/karne":
+                sc = build_strategy_scorecard(archive_dir, state, now_utc=now_utc)
+                _send_telegram_html(
+                    client,
+                    bot_token=bot_token,
+                    chat_id=target_cid,
+                    text=format_weekly_scorecard_message(sc, title="Strateji & Kasa Karnesi"),
+                    with_site_button=True,
+                )
+                sent += 1
+            elif cmd in ("/start", "/yardim", "/help"):
+                _send_telegram_html(
+                    client,
+                    bot_token=bot_token,
+                    chat_id=target_cid,
+                    text=(
+                        "<b>iddaadayiz Bot Komutları</b>\n\n"
+                        "<blockquote>/kasa — Güncel kasa, nakit ve ROI\n"
+                        "/kupon — Aktif kombine kuponlar ve tek tık kopyalama\n"
+                        "/bulten — Canlı bülten filtreleri (Üst Ligler, Güven, Gol)\n"
+                        "/gununmaclari — Günün en sağlam MBS=1 teklileri\n"
+                        "/karne — Strateji bazlı kâr/zarar karnesi</blockquote>"
+                    ),
+                    with_site_button=True,
+                )
+                sent += 1
 
     return new_offset, sent
 
@@ -1298,15 +1305,19 @@ def sync_telegram_notifications(
     *,
     bot_token: str | None = None,
     chat_id: str | None = None,
+    channel_id: str | None = None,
     strict: bool = False,
     force_active: bool = False,
     snapshot: PublicSnapshot | None = None,
     mode: str = "refresh",
     now_utc: datetime | None = None,
 ) -> dict[str, Any]:
-    """Run all 6 Telegram notification & command features atomically with zero spam."""
+    """Run all 6 Telegram notification & command features atomically across owner DM + optional public channel."""
     tok = (bot_token if bot_token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
     cid = (chat_id if chat_id is not None else os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
+    chan_id = (channel_id if channel_id is not None else os.environ.get("TELEGRAM_CHANNEL_ID", "")).strip()
+    if chan_id == cid:
+        chan_id = ""
 
     if not tok or not cid:
         msg = "TELEGRAM_BOT_TOKEN veya TELEGRAM_CHAT_ID ortam değişkeni tanımlı değil"
@@ -1328,6 +1339,7 @@ def sync_telegram_notifications(
     tg_meta: dict[str, Any] = dict(state.get("telegram_meta") or {})
 
     last_opened = int(state.get("last_notified_round_opened", 0))
+    chan_last_opened = int(tg_meta.get("channel_last_notified_round_opened", 0))
     notified_settled_ids: list[str] = list(state.get("notified_settled_coupon_ids", []))
     notified_set = set(notified_settled_ids)
 
@@ -1343,18 +1355,104 @@ def sync_telegram_notifications(
     current_round_id = int(state.get("current_round_id", 0))
 
     unnotified_settled = [c for c in reversed(settled_coupons) if c.coupon_id not in notified_set]
-    need_new_round = bool(active_coupons) and (force_active or current_round_id > last_opened)
+    need_new_round_dm = bool(active_coupons) and (force_active or current_round_id > last_opened)
+    need_new_round_chan = bool(chan_id) and bool(active_coupons) and (force_active or current_round_id > chan_last_opened)
 
     sent_messages = 0
     edited_messages = 0
     command_replies = 0
     notified_settled_now = 0
     notified_round_now: int | None = None
+    channel_notified_round_now: int | None = None
     sent_daily_singles = False
     sent_weekly_scorecard = False
     sent_shift_alerts = 0
     pinned_msg_id: int | None = None
+    channel_pinned_msg_id: int | None = None
+    channel_warnings: list[str] = []
     state_dirty = False
+
+    def _safe_channel_send(
+        client: httpx.Client,
+        *,
+        text: str,
+        with_site_button: bool = True,
+        reply_markup: dict[str, Any] | None = None,
+    ) -> int | None:
+        nonlocal sent_messages
+        if not chan_id:
+            return None
+        try:
+            mid = _send_telegram_html(
+                client,
+                bot_token=tok,
+                chat_id=chan_id,
+                text=text,
+                with_site_button=with_site_button,
+                reply_markup=reply_markup,
+            )
+            sent_messages += 1
+            return mid
+        except Exception as exc:
+            channel_warnings.append(str(exc).replace(tok, "***"))
+            return None
+
+    def _live_edit_target(
+        client: httpx.Client,
+        *,
+        target_chat_id: str,
+        round_key: str,
+        ids_key: str,
+        hashes_key: str,
+        non_fatal: bool = False,
+    ) -> None:
+        nonlocal edited_messages, state_dirty
+        tr_rid = int(tg_meta.get(round_key, 0))
+        tr_ids: list[int] = [int(x) for x in (tg_meta.get(ids_key) or [])]
+        tr_hashes: list[str] = list(tg_meta.get(hashes_key) or [])
+        if tr_rid <= 0 or not tr_ids or not target_chat_id:
+            return
+        round_coupons_map: dict[str, CouponRecord] = {}
+        for c in settled_coupons:
+            if c.round_id == tr_rid:
+                round_coupons_map[c.coupon_id] = c
+        for c in active_coupons:
+            if c.round_id == tr_rid:
+                round_coupons_map[c.coupon_id] = c
+        round_coupons = sorted(round_coupons_map.values(), key=lambda x: x.slot)
+        if not round_coupons:
+            return
+        live_msgs = format_new_round_messages(
+            round_coupons,
+            round_id=tr_rid,
+            total_equity_tl=equity,
+            available_balance_tl=avail,
+            reserved_tl=reserved if tr_rid == current_round_id else 0.0,
+        )
+        if len(live_msgs) != len(tr_ids):
+            return
+        new_hashes = [_sha256_text(m) for m in live_msgs]
+        for idx, (mid, mtext, nh) in enumerate(zip(tr_ids, live_msgs, new_hashes)):
+            old_h = tr_hashes[idx] if idx < len(tr_hashes) else ""
+            if nh != old_h:
+                try:
+                    if _edit_telegram_html(
+                        client,
+                        bot_token=tok,
+                        chat_id=target_chat_id,
+                        message_id=mid,
+                        text=mtext,
+                        with_site_button=(idx == len(live_msgs) - 1),
+                        reply_markup=_coupon_reply_markup(round_coupons) if idx == len(live_msgs) - 1 else None,
+                    ):
+                        edited_messages += 1
+                    state_dirty = True
+                except Exception as exc:
+                    if non_fatal:
+                        channel_warnings.append(str(exc).replace(tok, "***"))
+                    else:
+                        raise
+        tg_meta[hashes_key] = new_hashes
 
     try:
         with httpx.Client(follow_redirects=True) as client:
@@ -1364,7 +1462,7 @@ def sync_telegram_notifications(
                     tg_meta["commands_registered"] = True
                     state_dirty = True
 
-            # 1. Layer A: Poll & answer pending owner commands (/kasa, /kupon, /gununmaclari, /karne)
+            # 1. Layer A: Poll & answer pending commands (skips silently on HTTP 409 when webhook is active)
             prev_uid = int(tg_meta.get("last_update_id", 0))
             new_uid, cmd_cnt = _process_pending_commands(
                 client,
@@ -1382,46 +1480,26 @@ def sync_telegram_notifications(
             command_replies += cmd_cnt
             sent_messages += cmd_cnt
 
-            # 2. Live in-place edit (editMessageText) of tracked round board when legs finish
-            tracked_round_id = int(tg_meta.get("active_round_id", 0))
-            tracked_msg_ids: list[int] = [int(x) for x in (tg_meta.get("active_round_message_ids") or [])]
-            tracked_hashes: list[str] = list(tg_meta.get("active_round_last_hashes") or [])
-            if tracked_round_id > 0 and tracked_msg_ids:
-                round_coupons_map: dict[str, CouponRecord] = {}
-                for c in settled_coupons:
-                    if c.round_id == tracked_round_id:
-                        round_coupons_map[c.coupon_id] = c
-                for c in active_coupons:
-                    if c.round_id == tracked_round_id:
-                        round_coupons_map[c.coupon_id] = c
-                round_coupons = sorted(round_coupons_map.values(), key=lambda x: x.slot)
-                if round_coupons:
-                    live_msgs = format_new_round_messages(
-                        round_coupons,
-                        round_id=tracked_round_id,
-                        total_equity_tl=equity,
-                        available_balance_tl=avail,
-                        reserved_tl=reserved if tracked_round_id == current_round_id else 0.0,
-                    )
-                    if len(live_msgs) == len(tracked_msg_ids):
-                        new_hashes = [_sha256_text(m) for m in live_msgs]
-                        for idx, (mid, mtext, nh) in enumerate(zip(tracked_msg_ids, live_msgs, new_hashes)):
-                            old_h = tracked_hashes[idx] if idx < len(tracked_hashes) else ""
-                            if nh != old_h:
-                                if _edit_telegram_html(
-                                    client,
-                                    bot_token=tok,
-                                    chat_id=cid,
-                                    message_id=mid,
-                                    text=mtext,
-                                    with_site_button=(idx == len(live_msgs) - 1),
-                                    reply_markup=_coupon_reply_markup(round_coupons) if idx == len(live_msgs) - 1 else None,
-                                ):
-                                    edited_messages += 1
-                                state_dirty = True
-                        tg_meta["active_round_last_hashes"] = new_hashes
+            # 2. Live in-place edit (editMessageText) of tracked round board in BOTH owner DM & public channel
+            _live_edit_target(
+                client,
+                target_chat_id=cid,
+                round_key="active_round_id",
+                ids_key="active_round_message_ids",
+                hashes_key="active_round_last_hashes",
+                non_fatal=False,
+            )
+            if chan_id:
+                _live_edit_target(
+                    client,
+                    target_chat_id=chan_id,
+                    round_key="channel_active_round_id",
+                    ids_key="channel_active_round_message_ids",
+                    hashes_key="channel_active_round_last_hashes",
+                    non_fatal=True,
+                )
 
-            # 3. Settled coupons notification (with ✅ / ❌ / İY scores)
+            # 3. Settled coupons notification -> owner DM + public channel
             if unnotified_settled:
                 msgs = format_settled_coupons_messages(
                     unnotified_settled,
@@ -1442,6 +1520,7 @@ def sync_telegram_notifications(
                         with_site_button=(idx == len(msgs) - 1),
                     )
                     sent_messages += 1
+                    _safe_channel_send(client, text=text, with_site_button=(idx == len(msgs) - 1))
                 for c in unnotified_settled:
                     if c.coupon_id not in notified_set:
                         notified_settled_ids.append(c.coupon_id)
@@ -1450,8 +1529,8 @@ def sync_telegram_notifications(
                 notified_settled_now = len(unnotified_settled)
                 state_dirty = True
 
-            # 4. New round notification + save message_ids for live edits + silent auto-pin
-            if need_new_round:
+            # 4. New round notification + live-edit tracking + silent auto-pin (DM & Channel independently)
+            if need_new_round_dm or need_new_round_chan:
                 msgs = format_new_round_messages(
                     active_coupons,
                     round_id=current_round_id,
@@ -1459,31 +1538,57 @@ def sync_telegram_notifications(
                     available_balance_tl=avail,
                     reserved_tl=reserved,
                 )
-                new_ids: list[int] = []
-                for idx, text in enumerate(msgs):
-                    mid = _send_telegram_html(
-                        client,
-                        bot_token=tok,
-                        chat_id=cid,
-                        text=text,
-                        with_site_button=(idx == len(msgs) - 1),
-                        reply_markup=_coupon_reply_markup(active_coupons) if idx == len(msgs) - 1 else None,
-                    )
-                    if mid is not None:
-                        new_ids.append(mid)
-                    sent_messages += 1
-                state["last_notified_round_opened"] = current_round_id
-                notified_round_now = current_round_id
-                tg_meta["active_round_id"] = current_round_id
-                tg_meta["active_round_message_ids"] = new_ids
-                tg_meta["active_round_last_hashes"] = [_sha256_text(m) for m in msgs]
-                if new_ids:
-                    if _pin_telegram_message(client, bot_token=tok, chat_id=cid, message_id=new_ids[0]):
-                        tg_meta["pinned_message_id"] = new_ids[0]
-                        pinned_msg_id = new_ids[0]
-                state_dirty = True
+                c_markup = _coupon_reply_markup(active_coupons)
+                msg_hashes = [_sha256_text(m) for m in msgs]
 
-            # 5. Pre-match adverse lineup / sharp odds drift alert on active legs
+                if need_new_round_dm:
+                    new_ids: list[int] = []
+                    for idx, text in enumerate(msgs):
+                        mid = _send_telegram_html(
+                            client,
+                            bot_token=tok,
+                            chat_id=cid,
+                            text=text,
+                            with_site_button=(idx == len(msgs) - 1),
+                            reply_markup=c_markup if idx == len(msgs) - 1 else None,
+                        )
+                        if mid is not None:
+                            new_ids.append(mid)
+                        sent_messages += 1
+                    state["last_notified_round_opened"] = current_round_id
+                    notified_round_now = current_round_id
+                    tg_meta["active_round_id"] = current_round_id
+                    tg_meta["active_round_message_ids"] = new_ids
+                    tg_meta["active_round_last_hashes"] = list(msg_hashes)
+                    if new_ids:
+                        if _pin_telegram_message(client, bot_token=tok, chat_id=cid, message_id=new_ids[0]):
+                            tg_meta["pinned_message_id"] = new_ids[0]
+                            pinned_msg_id = new_ids[0]
+                    state_dirty = True
+
+                if need_new_round_chan:
+                    chan_new_ids: list[int] = []
+                    for idx, text in enumerate(msgs):
+                        mid = _safe_channel_send(
+                            client,
+                            text=text,
+                            with_site_button=(idx == len(msgs) - 1),
+                            reply_markup=c_markup if idx == len(msgs) - 1 else None,
+                        )
+                        if mid is not None:
+                            chan_new_ids.append(mid)
+                    if chan_new_ids:
+                        tg_meta["channel_last_notified_round_opened"] = current_round_id
+                        tg_meta["channel_active_round_id"] = current_round_id
+                        tg_meta["channel_active_round_message_ids"] = chan_new_ids
+                        tg_meta["channel_active_round_last_hashes"] = list(msg_hashes)
+                        channel_notified_round_now = current_round_id
+                        if _pin_telegram_message(client, bot_token=tok, chat_id=chan_id, message_id=chan_new_ids[0]):
+                            tg_meta["channel_pinned_message_id"] = chan_new_ids[0]
+                            channel_pinned_msg_id = chan_new_ids[0]
+                        state_dirty = True
+
+            # 5. Pre-match adverse lineup / sharp odds drift alert -> DM + Channel
             if snap is not None and active_coupons:
                 notified_shifts: list[str] = list(tg_meta.get("notified_shift_leg_keys") or [])
                 shifts = detect_adverse_coupon_shifts(
@@ -1493,51 +1598,58 @@ def sync_telegram_notifications(
                     already_notified_keys=set(notified_shifts),
                 )
                 if shifts:
+                    shift_html = format_adverse_shifts_message(shifts)
                     _send_telegram_html(
                         client,
                         bot_token=tok,
                         chat_id=cid,
-                        text=format_adverse_shifts_message(shifts),
+                        text=shift_html,
                         with_site_button=True,
                     )
                     sent_messages += 1
+                    _safe_channel_send(client, text=shift_html, with_site_button=True)
                     sent_shift_alerts = len(shifts)
                     notified_shifts.extend(s["key"] for s in shifts)
                     tg_meta["notified_shift_leg_keys"] = notified_shifts[-120:]
                     state_dirty = True
 
-            # 6. Morning 08:30 TR (`full` mode): Top 3 MBS=1 Singles (once per TR day)
+            # 6. Morning 08:30 TR (`full` mode): Top 3 MBS=1 Singles -> DM + Channel
             if mode == "full" and snap is not None:
                 tr_day = tr_now.strftime("%Y-%m-%d")
                 if tg_meta.get("last_daily_singles_date") != tr_day:
                     picks = select_top_mbs1_singles(snap, now_utc=ref_now, max_items=3)
                     if picks:
+                        singles_html = format_daily_mbs1_singles_message(picks, tr_date_str=tr_now.strftime("%d.%m"))
+                        b_markup = _bulletin_reply_markup(picks, active_filter="mbs1")
                         _send_telegram_html(
                             client,
                             bot_token=tok,
                             chat_id=cid,
-                            text=format_daily_mbs1_singles_message(picks, tr_date_str=tr_now.strftime("%d.%m")),
-                            reply_markup=_bulletin_reply_markup(picks, active_filter="mbs1"),
+                            text=singles_html,
+                            reply_markup=b_markup,
                         )
                         sent_messages += 1
+                        _safe_channel_send(client, text=singles_html, reply_markup=b_markup)
                         sent_daily_singles = True
                         tg_meta["last_daily_singles_date"] = tr_day
                         state_dirty = True
 
-            # 7. Monday 08:30 TR (`full` mode): Weekly Bankroll & Strategy Scorecard (once per ISO week)
+            # 7. Monday 08:30 TR (`full` mode): Weekly Bankroll & Strategy Scorecard -> DM + Channel
             if mode == "full" and tr_now.weekday() == 0 and int(state.get("settled_coupons_count", 0)) > 0:
                 iso_year, iso_week, _ = tr_now.isocalendar()
                 iso_key = f"{iso_year}-W{iso_week:02d}"
                 if tg_meta.get("last_weekly_report_iso_week") != iso_key:
                     sc = build_strategy_scorecard(archive_dir, state, now_utc=ref_now)
+                    wk_html = format_weekly_scorecard_message(sc)
                     _send_telegram_html(
                         client,
                         bot_token=tok,
                         chat_id=cid,
-                        text=format_weekly_scorecard_message(sc),
+                        text=wk_html,
                         with_site_button=True,
                     )
                     sent_messages += 1
+                    _safe_channel_send(client, text=wk_html, with_site_button=True)
                     sent_weekly_scorecard = True
                     tg_meta["last_weekly_report_iso_week"] = iso_key
                     state_dirty = True
@@ -1557,6 +1669,7 @@ def sync_telegram_notifications(
             "command_replies": command_replies,
             "notified_settled": notified_settled_now,
             "notified_round": notified_round_now,
+            "channel_notified_round": channel_notified_round_now,
             "error": safe_err,
         }
 
@@ -1577,24 +1690,31 @@ def sync_telegram_notifications(
             "command_replies": 0,
             "notified_settled": 0,
             "notified_round": None,
+            "channel_notified_round": None,
             "pinned_message_id": None,
+            "channel_pinned_message_id": None,
             "sent_daily_singles": False,
             "sent_weekly_scorecard": False,
             "sent_shift_alerts": 0,
             "skipped": "already_up_to_date",
         }
 
-    return {
+    out: dict[str, Any] = {
         "sent_messages": sent_messages,
         "edited_messages": edited_messages,
         "command_replies": command_replies,
         "notified_settled": notified_settled_now,
         "notified_round": notified_round_now,
+        "channel_notified_round": channel_notified_round_now,
         "pinned_message_id": pinned_msg_id,
+        "channel_pinned_message_id": channel_pinned_msg_id,
         "sent_daily_singles": sent_daily_singles,
         "sent_weekly_scorecard": sent_weekly_scorecard,
         "sent_shift_alerts": sent_shift_alerts,
     }
+    if channel_warnings:
+        out["channel_warnings"] = channel_warnings
+    return out
 
 
 def main() -> int:

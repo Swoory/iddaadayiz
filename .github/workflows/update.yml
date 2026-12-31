@@ -80,9 +80,10 @@ jobs:
           PYTHONPATH: pipeline
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID || '@iddaadayiz_tr' }}
         run: |
           python -m src.main "${{ steps.mode.outputs.value }}" --defer-telegram
-          TELEGRAM_BOT_TOKEN="" TELEGRAM_CHAT_ID="" pytest pipeline/tests -v
+          TELEGRAM_BOT_TOKEN="" TELEGRAM_CHAT_ID="" TELEGRAM_CHANNEL_ID="" pytest pipeline/tests -v
           python -m src.coupons.telegram_notify sync --mode "${{ steps.mode.outputs.value }}" || true
 
       - name: Fail-closed safety belt (preserve snapshot, accuracy, bankroll & archive on error)

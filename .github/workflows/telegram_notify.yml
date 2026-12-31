@@ -46,6 +46,7 @@ jobs:
           PYTHONPATH: pipeline
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID || '@iddaadayiz_tr' }}
         run: |
           if [ "${{ inputs.force_active }}" = "true" ]; then
             python -m src.coupons.telegram_notify sync --force-active
