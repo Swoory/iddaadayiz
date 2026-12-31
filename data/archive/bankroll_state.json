@@ -1748,6 +1748,15 @@
     "active_round_last_hashes": [
       "f4dd1d7b417a8b39"
     ],
-    "pinned_message_id": 28
+    "pinned_message_id": 28,
+    "channel_last_notified_round_opened": 3,
+    "channel_active_round_id": 3,
+    "channel_active_round_message_ids": [
+      2
+    ],
+    "channel_active_round_last_hashes": [
+      "f4dd1d7b417a8b39"
+    ],
+    "channel_pinned_message_id": 2
   }
 }
