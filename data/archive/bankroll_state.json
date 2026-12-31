@@ -1132,5 +1132,9 @@
     "R001-K2",
     "R001-K3",
     "R001-K5"
-  ]
+  ],
+  "telegram_meta": {
+    "commands_registered": true,
+    "last_update_id": 810203462
+  }
 }
