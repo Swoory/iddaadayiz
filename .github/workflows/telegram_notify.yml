@@ -1,5 +1,6 @@
 name: Telegram Coupon & Bankroll Notify
 
+# Syncs settled coupons, new rounds, live edits & MBS=1 singles after data/code pushes
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 

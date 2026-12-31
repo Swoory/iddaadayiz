@@ -1,21 +1,25 @@
-name: Scheduled Update (08:30 / 13:45 / 18:15 / 21:30 / 01:15 TR)
+name: Scheduled Update (7x Daily TR)
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 on:
   schedule:
-    # Turkey is permanently UTC+3 (off-hour minutes avoid GitHub :00 cron congestion):
-    # 08:30 TR = 05:30 UTC (Full refresh: yesterday FT + cache + Elo + archive grade + bulletin)
-    - cron: '30 5 * * *'
-    # 13:45 TR = 10:45 UTC (Refresh: midday odds & weekend early-afternoon lineups)
-    - cron: '45 10 * * *'
-    # 18:15 TR = 15:15 UTC (Refresh: settle afternoon legs + pre-evening 19:00/20:00 TR XI/odds)
-    - cron: '15 15 * * *'
-    # 21:30 TR = 18:30 UTC (Refresh: settle 19:00 TR legs + late-night 22:45/23:00 TR XI/odds)
-    - cron: '30 18 * * *'
-    # 01:15 TR = 22:15 UTC (Refresh: settle late-night matches immediately & open next round)
-    - cron: '15 22 * * *'
+    # Turkey is permanently UTC+3 (prime minutes avoid :00/:15/:30/:45 GitHub cron backlog):
+    # 05:17 TR = 02:17 UTC (Early safety refresh — keeps gap < 14h even under GitHub cron lag)
+    - cron: '17 2 * * *'
+    # 08:33 TR = 05:33 UTC (Morning FULL refresh: yesterday FT + cache + Elo + archive + MBS=1 singles)
+    - cron: '33 5 * * *'
+    # 11:47 TR = 08:47 UTC (Late-morning safety refresh)
+    - cron: '47 8 * * *'
+    # 13:43 TR = 10:43 UTC (Midday refresh: odds & weekend early-afternoon lineups)
+    - cron: '43 10 * * *'
+    # 18:17 TR = 15:17 UTC (Pre-evening refresh: settle afternoon legs + 19:00/20:00 TR XI/odds)
+    - cron: '17 15 * * *'
+    # 21:29 TR = 18:29 UTC (Late-evening refresh: settle 19:00 TR legs + 22:45/23:00 TR XI/odds)
+    - cron: '29 18 * * *'
+    # 01:17 TR = 22:17 UTC (Night settlement: settle late-night matches immediately & open next round)
+    - cron: '17 22 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -60,7 +64,7 @@ jobs:
           INPUT_MODE="${{ github.event.inputs.mode || 'auto' }}"
           if [ "$INPUT_MODE" = "auto" ]; then
             UTC_HOUR=$(date -u +%H)
-            if [ "$UTC_HOUR" -lt 8 ]; then
+            if [ "$UTC_HOUR" -ge 4 ] && [ "$UTC_HOUR" -lt 9 ]; then
               echo "value=full" >> "$GITHUB_OUTPUT"
             else
               echo "value=refresh" >> "$GITHUB_OUTPUT"
@@ -77,14 +81,16 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python -m src.main "${{ steps.mode.outputs.value }}"
+          python -m src.main "${{ steps.mode.outputs.value }}" --defer-telegram
           TELEGRAM_BOT_TOKEN="" TELEGRAM_CHAT_ID="" pytest pipeline/tests -v
+          python -m src.coupons.telegram_notify sync --mode "${{ steps.mode.outputs.value }}" || true
 
       - name: Fail-closed safety belt (preserve snapshot, accuracy, bankroll & archive on error)
         if: steps.pipeline.outcome != 'success'
         run: |
           git checkout -- data/public/snapshot.json data/public/accuracy.json data/public/bankroll.json data/archive/ || true
           git clean -fd data/archive/ || true
+          PYTHONPATH=pipeline python -c "from pathlib import Path; from src.verify.status import write_status; write_status(Path('data/public/status.json'), ok=False, reason='Post-run verification failed — previous valid snapshot preserved')"
           echo "Pipeline failed — preserved last valid snapshot.json, accuracy.json, bankroll.json, and archive; status.json records failure."
 
       - name: Commit updated data (or failed status.json only)

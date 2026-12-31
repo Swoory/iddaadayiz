@@ -25,6 +25,7 @@ from src.coupons.telegram_notify import (
     sync_telegram_notifications,
 )
 from src.verify.schemas import PublicSnapshot
+from tests._helpers import load_rich_test_snapshot
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_DIR = ROOT / "data" / "public"
@@ -38,7 +39,7 @@ def _assert_valid_telegram_html(msg: str) -> None:
 
 
 def test_telegram_formatting_escaping_and_chunking(tmp_path: Path) -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     bank = update_bankroll_and_coupons(
         tmp_path,
         snapshot=snap,
@@ -119,7 +120,7 @@ def test_telegram_formatting_escaping_and_chunking(tmp_path: Path) -> None:
 def test_telegram_sync_deduplicates_and_ledger_preserves_cursors(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     update_bankroll_and_coupons(
         tmp_path,
         snapshot=snap,
@@ -189,7 +190,7 @@ def test_telegram_sync_deduplicates_and_ledger_preserves_cursors(
 
 
 def test_telegram_error_sanitizes_secret_token(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     update_bankroll_and_coupons(
         tmp_path,
         snapshot=snap,
@@ -220,7 +221,7 @@ def test_telegram_error_sanitizes_secret_token(tmp_path: Path, monkeypatch: pyte
 def test_live_in_place_edit_and_auto_pin_on_leg_settlement(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     update_bankroll_and_coupons(
         tmp_path,
         snapshot=snap,
@@ -282,7 +283,7 @@ def test_live_in_place_edit_and_auto_pin_on_leg_settlement(
 def test_morning_mbs1_singles_and_monday_weekly_scorecard(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     update_bankroll_and_coupons(
         tmp_path,
         snapshot=snap,
@@ -354,7 +355,7 @@ def test_morning_mbs1_singles_and_monday_weekly_scorecard(
 def test_prematch_adverse_odds_shift_alert_deduplicated(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     bank = update_bankroll_and_coupons(
         tmp_path,
         snapshot=snap,
@@ -423,7 +424,7 @@ def test_prematch_adverse_odds_shift_alert_deduplicated(
 def test_telegram_commands_kasa_kupon_gununmaclari_karne_and_webhook_409_safety(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     update_bankroll_and_coupons(
         tmp_path,
         snapshot=snap,
@@ -495,7 +496,7 @@ def test_coupon_copy_text_limit_and_live_bulletin_filters(tmp_path: Path) -> Non
         select_filtered_bulletin_picks,
     )
 
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     bank = update_bankroll_and_coupons(
         tmp_path,
         snapshot=snap,

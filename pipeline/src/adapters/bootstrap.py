@@ -143,6 +143,10 @@ CURATED_IDDAA_ALIASES: dict[str, list[str]] = {
     "vicenza": ["LR Vicenza Virtus", "LR Vicenza", "Vicenza"],
     "sudtirol": ["FC Sudtirol", "Südtirol", "Sudtirol"],
     "virtus entella": ["Virtus Entella", "Entella"],
+    "central coast mariners fc": ["C Mariners", "Central Coast Mariners", "CC Mariners"],
+    "al kholood": ["AL Khlood", "Al Khlood", "Al-Kholood", "Al Kholood"],
+    "estoril": ["Estoril Praia", "GD Estoril Praia", "Estoril"],
+    "alverca": ["Alverca FC", "FC Alverca", "Alverca"],
 }
 
 

@@ -1,6 +1,6 @@
 {
   "active_season": "2026-27",
-  "updated_at_utc": "2026-12-28T23:15:37.516027+00:00",
+  "updated_at_utc": "2026-12-31T12:35:39.434017+00:00",
   "team_count": 1348,
   "teams": [
     {
@@ -676,7 +676,9 @@
       ],
       "aliases": [
         "Central Coast Mariners FC",
-        "CC Mariners"
+        "CC Mariners",
+        "C Mariners",
+        "Central Coast Mariners"
       ]
     },
     {
@@ -16799,7 +16801,9 @@
         "por_taca_portugal"
       ],
       "aliases": [
-        "Alverca"
+        "Alverca",
+        "Alverca FC",
+        "FC Alverca"
       ]
     },
     {
@@ -17286,7 +17290,9 @@
         "por_taca_portugal"
       ],
       "aliases": [
-        "Estoril"
+        "Estoril",
+        "Estoril Praia",
+        "GD Estoril Praia"
       ]
     },
     {
@@ -19061,7 +19067,10 @@
         "ksa_pro_league"
       ],
       "aliases": [
-        "Al Kholood"
+        "Al Kholood",
+        "AL Khlood",
+        "Al Khlood",
+        "Al-Kholood"
       ]
     },
     {

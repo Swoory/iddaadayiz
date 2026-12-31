@@ -58,7 +58,12 @@ AUDIT_DIR = DATA_DIR / "audit"
 PUBLIC_DIR = DATA_DIR / "public"
 
 
-async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[str, Any]:
+async def run_pipeline(
+    mode: str,
+    *,
+    skip_cache_update: bool = False,
+    defer_telegram: bool = False,
+) -> dict[str, Any]:
     now_utc = datetime.now(timezone.utc)
     if mode not in ("full", "refresh"):
         raise ValueError(f"Unsupported run mode: {mode}")
@@ -474,13 +479,16 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
     commit_bankroll()
 
     # 7.6 Send optional one-way Telegram coupon/bankroll alerts (fail-open: never blocks published data)
-    telegram_res = sync_telegram_notifications(
-        ARCHIVE_DIR,
-        strict=False,
-        snapshot=snapshot,
-        mode=mode,
-        now_utc=now_utc,
-    )
+    if defer_telegram:
+        telegram_res: dict[str, Any] = {"sent_messages": 0, "skipped": "deferred"}
+    else:
+        telegram_res = sync_telegram_notifications(
+            ARCHIVE_DIR,
+            strict=False,
+            snapshot=snapshot,
+            mode=mode,
+            now_utc=now_utc,
+        )
 
     # 8. Write audit trail + 30-day automatic pruning
     run_summary = {
@@ -518,6 +526,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="iddaadayiz fail-closed football pipeline")
     parser.add_argument("mode", choices=["bootstrap", "full", "refresh", "backtest"])
     parser.add_argument("--skip-cache-update", action="store_true")
+    parser.add_argument("--defer-telegram", action="store_true")
     args = parser.parse_args()
 
     try:
@@ -532,7 +541,13 @@ def main() -> int:
             print(json.dumps(out, ensure_ascii=False, indent=2))
             return 0
 
-        out = asyncio.run(run_pipeline(args.mode, skip_cache_update=args.skip_cache_update))
+        out = asyncio.run(
+            run_pipeline(
+                args.mode,
+                skip_cache_update=args.skip_cache_update,
+                defer_telegram=args.defer_telegram,
+            )
+        )
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0
     except Exception as exc:

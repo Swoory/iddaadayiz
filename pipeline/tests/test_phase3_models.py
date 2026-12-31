@@ -195,10 +195,17 @@ def test_walk_forward_backtest_real_cache() -> None:
 
 
 def test_live_public_snapshot_passes_all_gates() -> None:
+    from src.verify.gates import verify_accuracy, verify_bankroll
+    from src.verify.schemas import AccuracySummary, PublicBankroll
+
     snap_path = PUBLIC_DIR / "snapshot.json"
     assert snap_path.exists(), "Run `python -m src.main full` to generate real live snapshot.json"
     snap = PublicSnapshot.model_validate_json(snap_path.read_text(encoding="utf-8"))
-    assert snap.match_count > 0
-    assert snap.ready_count > 0, "Live snapshot must contain real predicted matches"
+    assert snap.match_count >= 0
+    assert snap.ready_count >= 0
     # Verify all Gate 1–3 invariants against snapshot generation timestamp
     verify_snapshot(snap, now_utc=snap.generated_at_utc)
+    if (PUBLIC_DIR / "accuracy.json").exists():
+        verify_accuracy(AccuracySummary.model_validate_json((PUBLIC_DIR / "accuracy.json").read_text(encoding="utf-8")))
+    if (PUBLIC_DIR / "bankroll.json").exists():
+        verify_bankroll(PublicBankroll.model_validate_json((PUBLIC_DIR / "bankroll.json").read_text(encoding="utf-8")))

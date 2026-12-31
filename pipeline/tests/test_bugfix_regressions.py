@@ -22,6 +22,7 @@ from src.models.dixon_coles import build_dixon_coles_matrix
 from src.models.halves import build_joint_half_distribution
 from src.resolution.normalizer import detect_category
 from src.verify.gates import GateViolationError, atomic_publish_or_fail_closed
+from tests._helpers import load_rich_test_snapshot
 from src.verify.schemas import (
     AccuracySummary,
     CouponLeg,
@@ -37,7 +38,7 @@ PUBLIC_DIR = ROOT / "data" / "public"
 
 
 def test_staged_bankroll_does_not_persist_when_publish_gate_fails(tmp_path: Path) -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     archive_dir = tmp_path / "archive"
     public_dir = tmp_path / "public"
 
@@ -304,7 +305,7 @@ def test_market_name_h_placeholder_uzt_lock_and_ht_ft_exact_score() -> None:
 
 
 def test_coupon_builder_respects_mbc_and_asian_handicap_void() -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     # Set MBS=4 on every market of the first READY match -> must NOT appear in any 2- or 3-leg coupon
     target_id = next(m.id for m in snap.matches if m.status in ("READY", "PARTIAL"))
     patched_matches = []

@@ -1,0 +1,29 @@
+{
+  "run_at_utc": "2026-12-31T12:35:16.359024+00:00",
+  "mode": "full",
+  "status": "ok",
+  "total_fixtures": 379,
+  "ready_or_partial": 113,
+  "tier1_count": 43,
+  "unmatched_count": 23,
+  "unmapped_market_types": 1,
+  "archived_new_predictions": 111,
+  "graded_matches_total": 137,
+  "void_matches_total": 1,
+  "bankroll_equity_tl": 3700.0,
+  "bankroll_available_tl": 3180.0,
+  "open_coupons": 5,
+  "current_round_id": 3,
+  "telegram": {
+    "sent_messages": 0,
+    "skipped": "deferred"
+  },
+  "iddaa_http_requests": 142,
+  "betradar_http_requests": 255,
+  "bootstrap_stats": {
+    "teams_seeded": 1348,
+    "total_matches_cached": 8177,
+    "boxscores_fetched_this_run": 80,
+    "http_requests": 709
+  }
+}

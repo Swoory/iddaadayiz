@@ -12,6 +12,7 @@ from src.coupons.builder import MIN_COUPON_STAKE_TL, build_five_combined_coupons
 from src.coupons.ledger import INITIAL_BANKROLL_TL, update_bankroll_and_coupons
 from src.verify.gates import GateViolationError, verify_bankroll
 from src.verify.schemas import CachedMatch, Provenance, PublicBankroll, PublicSnapshot
+from tests._helpers import load_rich_test_snapshot
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_DIR = ROOT / "data" / "public"
@@ -20,7 +21,7 @@ PUBLIC_DIR = ROOT / "data" / "public"
 def test_real_live_snapshot_generates_five_distinct_coupons_from_5000_tl(tmp_path: Path) -> None:
     snap_path = PUBLIC_DIR / "snapshot.json"
     assert snap_path.exists()
-    snap = PublicSnapshot.model_validate_json(snap_path.read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
 
     bank = update_bankroll_and_coupons(
         tmp_path,
@@ -50,7 +51,7 @@ def test_real_live_snapshot_generates_five_distinct_coupons_from_5000_tl(tmp_pat
 
 
 def test_low_bankroll_respects_100_tl_minimum_and_opens_affordable_count() -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     # With 350 TL available, can fund at most 3 coupons at 100 TL each (never violating 100 TL floor)
     coupons, _ = build_five_combined_coupons(
         snap,
@@ -75,7 +76,7 @@ def test_low_bankroll_respects_100_tl_minimum_and_opens_affordable_count() -> No
 
 
 def test_settlement_won_lost_void_and_autonomous_round2_rollover(tmp_path: Path) -> None:
-    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
     t0 = snap.generated_at_utc
 
     # Round 1 opened
