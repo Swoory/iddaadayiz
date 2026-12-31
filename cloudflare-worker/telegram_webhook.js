@@ -310,8 +310,9 @@ function matchFavProfile(m) {
   return { fav, heavy, strong: Boolean(heavy || (favOdd && favOdd <= 1.58)) };
 }
 
-function selectFilteredBulletin(snap, filterKey, maxItems = 5) {
+function selectFilteredBulletin(snap, filterKey, maxItems = null) {
   const fk = FILTER_TITLES[filterKey] ? filterKey : "tier1";
+  const limit = maxItems ?? (fk === "conf" ? 10 : 5);
   const now = Date.now();
   const minKo = now + 5 * 60 * 1000;
 
@@ -359,7 +360,7 @@ function selectFilteredBulletin(snap, filterKey, maxItems = 5) {
             if (key === "2_101" && lineNum !== 2.5) continue;
             if (odd < 1.32 || odd > 2.35 || p < 0.54 || ev < -0.095) continue;
           } else if (fk === "conf") {
-            if (odd < 1.25 || odd > 2.20 || p < 0.58 || ev < -0.095) continue;
+            if (odd < 1.18 || odd > 2.35 || p < 0.54 || devigEdge < -0.06 || ev < -0.16) continue;
           } else if (fk === "tier1") {
             if (odd < 1.28 || odd > 2.45 || p < 0.50 || ev < -0.105) continue;
           } else {
@@ -401,11 +402,11 @@ function selectFilteredBulletin(snap, filterKey, maxItems = 5) {
       if (best) picks.push(best);
     }
     picks.sort((a, b) => b.score - a.score);
-    return picks.slice(0, maxItems);
+    return picks.slice(0, limit);
   };
 
   let res = collect(fk === "mbs1" ? 28 : 48);
-  if (res.length < 3) res = collect(72);
+  if (res.length < limit) res = collect(72);
   return res;
 }
 
@@ -507,7 +508,8 @@ export default {
         const filterKey = data.split(":")[1] || "tier1";
         try {
           const snap = await fetchJson("snapshot.json");
-          const picks = selectFilteredBulletin(snap, filterKey, 5);
+          const limit = filterKey === "conf" ? 10 : 5;
+          const picks = selectFilteredBulletin(snap, filterKey, limit);
           const htmlText = renderFilteredBulletin(picks, filterKey);
           const markup = bulletinReplyMarkup(picks, filterKey);
           if (isEdit && cb.message?.message_id) {

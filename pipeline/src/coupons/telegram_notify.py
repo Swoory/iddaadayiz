@@ -556,12 +556,13 @@ def select_filtered_bulletin_picks(
     *,
     filter_key: str,
     now_utc: datetime,
-    max_items: int = 5,
+    max_items: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Select top pre-match verified picks for one of 4 live filters: mbs1, tier1, conf, goals."""
+    """Select top pre-match verified picks for one of 4 live filters: mbs1, tier1, conf (top 10), goals."""
     fk = filter_key if filter_key in FILTER_TITLES else "tier1"
+    limit = max_items if max_items is not None else (10 if fk == "conf" else 5)
     if fk == "mbs1":
-        picks = select_top_mbs1_singles(snapshot, now_utc=now_utc, max_items=max_items)
+        picks = select_top_mbs1_singles(snapshot, now_utc=now_utc, max_items=limit)
         if picks:
             return picks
         # Expand window to 48h if no MBS=1 matches in next 28h
@@ -642,7 +643,7 @@ def select_filtered_bulletin_picks(
                         if not (1.32 <= odd <= 2.35) or p < 0.54 or ev < -0.095:
                             continue
                     elif fk == "conf":
-                        if not (1.25 <= odd <= 2.20) or p < 0.58 or ev < -0.095:
+                        if not (1.18 <= odd <= 2.35) or p < 0.54 or devig_edge < -0.06 or ev < -0.16:
                             continue
                     elif fk == "tier1":
                         if not (1.28 <= odd <= 2.45) or p < 0.50 or ev < -0.105:
@@ -709,10 +710,10 @@ def select_filtered_bulletin_picks(
                         best_by_match[m.id] = (score, item)
 
         ranked = sorted(best_by_match.values(), key=lambda x: x[0], reverse=True)
-        return [item for _, item in ranked[:max_items]]
+        return [item for _, item in ranked[:limit]]
 
     res = _collect(max_ko)
-    if len(res) < 3:
+    if len(res) < limit:
         res = _collect(now_utc + timedelta(hours=72))
     return res
 
@@ -1240,7 +1241,7 @@ def _process_pending_commands(
                     sent += 1
         elif cmd in ("/gununmaclari", "/bulten"):
             fk = "mbs1" if cmd == "/gununmaclari" else "tier1"
-            picks = select_filtered_bulletin_picks(snapshot, filter_key=fk, now_utc=now_utc, max_items=5) if snapshot else []
+            picks = select_filtered_bulletin_picks(snapshot, filter_key=fk, now_utc=now_utc) if snapshot else []
             _send_telegram_html(
                 client,
                 bot_token=bot_token,

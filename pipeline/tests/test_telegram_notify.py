@@ -518,9 +518,13 @@ def test_coupon_copy_text_limit_and_live_bulletin_filters(tmp_path: Path) -> Non
     cb_vals = {b.get("callback_data") for b in all_btns}
     assert {"bf_new:tier1", "bf_new:conf", "bf_new:goals"}.issubset(cb_vals)
 
-    # Verify all 4 live bulletin filters (mbs1, tier1, conf, goals)
+    # Verify all 4 live bulletin filters (mbs1, tier1, conf -> top 10, goals)
     for fk in ("mbs1", "tier1", "conf", "goals"):
-        picks = select_filtered_bulletin_picks(snap, filter_key=fk, now_utc=snap.generated_at_utc, max_items=5)
+        picks = select_filtered_bulletin_picks(snap, filter_key=fk, now_utc=snap.generated_at_utc)
+        if fk == "conf":
+            assert len(picks) == 10, f"Yüksek Güven filter must list top 10 picks on rich bulletin (got {len(picks)})"
+        else:
+            assert len(picks) <= 5
         html_msg = format_filtered_bulletin_message(picks, filter_key=fk, tr_date_str="31.12")
         _assert_valid_telegram_html(html_msg)
         b_markup = _bulletin_reply_markup(picks, active_filter=fk)
