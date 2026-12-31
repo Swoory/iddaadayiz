@@ -33,8 +33,10 @@ from src.resolution.normalizer import fold_text
 from src.verify.schemas import CouponLeg, CouponRecord, IddaaMarket, PublicSnapshot
 
 SITE_COUPONS_URL = "https://swoory.github.io/iddaadayiz/#/kuponlar"
+SITE_BULLETIN_URL = "https://swoory.github.io/iddaadayiz/#/"
 TR_TZ = timezone(timedelta(hours=3))
 MAX_TG_MESSAGE_LEN = 3800
+MAX_COPY_TEXT_LEN = 255
 
 MBS1_SINGLE_KINDS = {
     "FT_1X2",
@@ -57,9 +59,17 @@ SLOT_LABELS: dict[int, str] = {
 BOT_COMMANDS: list[dict[str, str]] = [
     {"command": "kasa", "description": "Güncel kasa, nakit ve ROI özeti"},
     {"command": "kupon", "description": "Aktif kupon turu ve canlı maç durumu"},
+    {"command": "bulten", "description": "Canlı bülten filtreleri (Üst Ligler, Güven, Gol)"},
     {"command": "gununmaclari", "description": "Günün en sağlam MBS=1 tekli seçkisi"},
     {"command": "karne", "description": "Strateji bazlı haftalık kâr/zarar karnesi"},
 ]
+
+FILTER_TITLES: dict[str, str] = {
+    "mbs1": "MBS 1 Tekliler",
+    "tier1": "Üst Ligler (Tier 1)",
+    "conf": "Yüksek Güven",
+    "goals": "2.5 Üst & KG Var",
+}
 
 
 def _fmt_tl(amount: float, *, signed: bool = False) -> str:
@@ -496,20 +506,284 @@ def select_top_mbs1_singles(
 
 def format_daily_mbs1_singles_message(picks: list[dict[str, Any]], *, tr_date_str: str) -> str:
     """Format the morning Top 3 MBS=1 singles card."""
-    header = (
-        f"<b>iddaadayiz · Günün Teklileri (MBS 1)</b> · {html.escape(tr_date_str)}\n"
-        f"Tek maç oynanabilen en yüksek değerli {len(picks)} seçim"
+    return format_filtered_bulletin_message(picks, filter_key="mbs1", tr_date_str=tr_date_str)
+
+
+def _truncate_copy_text(text: str) -> str:
+    s = text.strip()
+    if len(s) <= MAX_COPY_TEXT_LEN:
+        return s
+    return s[: MAX_COPY_TEXT_LEN - 1].rstrip() + "…"
+
+
+def _build_coupon_copy_text(c: CouponRecord) -> str:
+    """Build a crisp clipboard summary strictly <= 255 chars for Telegram CopyTextButton."""
+    slot_name = SLOT_LABELS.get(c.slot, f"Kupon {c.slot}")
+    lines = [f"K{c.slot} {slot_name} (Oran {c.effective_total_odds:.2f} | {_fmt_tl(c.stake_tl)})"]
+    for leg in c.legs:
+        ko = _fmt_tr_time(leg.kickoff_utc)
+        sp = _short_pick_label(leg)
+        lines.append(f"• {ko} {leg.home_team}-{leg.away_team}: {sp} ({leg.odds_iddaa:.2f})")
+    return _truncate_copy_text("\n".join(lines))
+
+
+def _coupon_reply_markup(coupons: list[CouponRecord]) -> dict[str, Any]:
+    """Inline keyboard with 1-tap K1..K5 copy_text buttons + live bulletin filter launchers + site link."""
+    rows: list[list[dict[str, Any]]] = []
+    copy_btns = [
+        {
+            "text": f"📋 K{c.slot} Kopyala",
+            "copy_text": {"text": _build_coupon_copy_text(c)},
+        }
+        for c in sorted(coupons, key=lambda x: x.slot)
+    ]
+    for i in range(0, len(copy_btns), 3):
+        rows.append(copy_btns[i : i + 3])
+
+    rows.append(
+        [
+            {"text": "🏆 Üst Ligler", "callback_data": "bf_new:tier1"},
+            {"text": "🔥 Yüksek Güven", "callback_data": "bf_new:conf"},
+            {"text": "⚽ 2.5 Üst / KG", "callback_data": "bf_new:goals"},
+        ]
     )
+    rows.append([{"text": "Kuponları Sitede Aç", "url": SITE_COUPONS_URL}])
+    return {"inline_keyboard": rows}
+
+
+def select_filtered_bulletin_picks(
+    snapshot: PublicSnapshot,
+    *,
+    filter_key: str,
+    now_utc: datetime,
+    max_items: int = 5,
+) -> list[dict[str, Any]]:
+    """Select top pre-match verified picks for one of 4 live filters: mbs1, tier1, conf, goals."""
+    fk = filter_key if filter_key in FILTER_TITLES else "tier1"
+    if fk == "mbs1":
+        picks = select_top_mbs1_singles(snapshot, now_utc=now_utc, max_items=max_items)
+        if picks:
+            return picks
+        # Expand window to 48h if no MBS=1 matches in next 28h
+        min_ko = now_utc + timedelta(minutes=10)
+        max_ko = now_utc + timedelta(hours=48)
+    else:
+        min_ko = now_utc + timedelta(minutes=10)
+        max_ko = now_utc + timedelta(hours=48)
+
+    def _collect(horizon_end: datetime) -> list[dict[str, Any]]:
+        best_by_match: dict[str, tuple[float, dict[str, Any]]] = {}
+        for m in snapshot.matches:
+            if m.status not in ("READY", "PARTIAL"):
+                continue
+            if not (min_ko < m.kickoff_utc <= horizon_end):
+                continue
+            if fk == "tier1" and m.tier != 1:
+                continue
+
+            fav_side, heavy_fav_side, strong_fav, o1, o2, p1, p2 = _match_favorite_profile(m)
+
+            for mk in m.markets:
+                if mk.status != "PREDICTED" or mk.confidence_score is None:
+                    continue
+                if mk.divergence_note is not None:
+                    continue
+                if fk == "mbs1" and mk.mbc != 1:
+                    continue
+
+                dummy = IddaaMarket(
+                    market_id=0,
+                    market_type=0,
+                    market_subtype=0,
+                    market_key=mk.market_key,
+                    name=mk.market_name,
+                    line=mk.line,
+                    outcomes=[],
+                )
+                spec = classify_iddaa_market(dummy)
+
+                if fk == "mbs1" and spec.kind not in MBS1_SINGLE_KINDS:
+                    continue
+                if fk == "tier1" and spec.kind not in MBS1_SINGLE_KINDS:
+                    continue
+                if fk == "conf" and spec.kind not in ("FT_1X2", "FT_DC", "FT_OU", "FT_BTTS"):
+                    continue
+                if fk == "goals" and spec.kind not in ("FT_OU", "FT_BTTS", "COMBO_OU_BTTS"):
+                    continue
+
+                tradable = [
+                    o
+                    for o in mk.outcomes
+                    if o.is_tradable and o.odds_iddaa is not None and o.odds_iddaa > 1.0 and o.p_model is not None
+                ]
+                if len(tradable) < 2:
+                    continue
+                raw_sum = sum(1.0 / float(o.odds_iddaa) for o in tradable)
+                p_sum_tr = sum(float(o.p_model) for o in tradable)
+                if raw_sum <= 0 or p_sum_tr <= 0.15:
+                    continue
+
+                for o in tradable:
+                    if o.name != mk.primary_pick:
+                        continue
+                    odd = float(o.odds_iddaa)
+                    p = float(o.p_model)
+                    ev = (p * odd) - 1.0
+                    p_mkt = ((1.0 / odd) / raw_sum) * p_sum_tr
+                    devig_edge = p - p_mkt
+                    fn_pick = fold_text(o.name)
+                    is_under = "alt" in fn_pick
+
+                    if fk == "goals":
+                        if is_under or "yok" in fn_pick:
+                            continue
+                        if spec.kind == "FT_OU" and (spec.line_float is None or abs(spec.line_float - 2.5) > 1e-6):
+                            continue
+                        if not (1.32 <= odd <= 2.35) or p < 0.54 or ev < -0.095:
+                            continue
+                    elif fk == "conf":
+                        if not (1.25 <= odd <= 2.20) or p < 0.58 or ev < -0.095:
+                            continue
+                    elif fk == "tier1":
+                        if not (1.28 <= odd <= 2.45) or p < 0.50 or ev < -0.105:
+                            continue
+                    else:  # mbs1 fallback 48h
+                        if not (1.30 <= odd <= 2.30) or p < 0.56 or ev < -0.085:
+                            continue
+
+                    # Shared anti-trap rules
+                    if spec.kind == "FT_OU" and is_under and spec.line_float is not None and spec.line_float >= 3.5:
+                        continue
+                    if (heavy_fav_side is not None or strong_fav) and is_under:
+                        continue
+                    if spec.kind == "HOME_OU" and (
+                        is_under or fav_side == "2" or p1 < p2 - 0.02 or (o1 is not None and o1 > 2.35)
+                    ):
+                        continue
+                    if spec.kind == "AWAY_OU" and (
+                        is_under or fav_side == "1" or p2 < p1 - 0.02 or (o2 is not None and o2 > 2.35)
+                    ):
+                        continue
+                    if strong_fav and spec.kind in ("FT_BTTS", "COMBO_OU_BTTS") and "var" in fn_pick:
+                        continue
+
+                    if fk == "conf":
+                        score = int(mk.confidence_score) * 2.0 + p * 100.0
+                    elif fk == "goals":
+                        score = p * 1.25 + min(0.10, devig_edge) * 1.40 + (0.04 if m.tier == 1 else 0.0)
+                    else:
+                        score = (
+                            (int(mk.confidence_score) / 100.0) * 0.60
+                            + p * 1.15
+                            + min(0.10, devig_edge) * 1.40
+                            + (0.04 if m.tier == 1 else 0.0)
+                        )
+
+                    stat_parts: list[str] = []
+                    if m.home_power and m.away_power:
+                        stat_parts.append(f"Elo {m.home_power.elo_overall:.0f}–{m.away_power.elo_overall:.0f}")
+                    if (
+                        m.home_last5_all
+                        and m.away_last5_all
+                        and m.home_last5_all.avg_goals_for is not None
+                        and m.away_last5_all.avg_goals_for is not None
+                    ):
+                        stat_parts.append(
+                            f"Son 5 gol {m.home_last5_all.avg_goals_for:.1f}–{m.away_last5_all.avg_goals_for:.1f}"
+                        )
+
+                    item = {
+                        "match_id": m.id,
+                        "kickoff_utc": m.kickoff_utc,
+                        "league_name": m.league_name,
+                        "home_team": m.home_team,
+                        "away_team": m.away_team,
+                        "short_pick": _short_pick_label_raw(mk.market_key, mk.market_name, mk.line, o.name),
+                        "odds_iddaa": round(odd, 2),
+                        "p_model": round(p, 4),
+                        "confidence_score": int(mk.confidence_score),
+                        "stat_note": " · ".join(stat_parts),
+                    }
+                    prev = best_by_match.get(m.id)
+                    if prev is None or score > prev[0]:
+                        best_by_match[m.id] = (score, item)
+
+        ranked = sorted(best_by_match.values(), key=lambda x: x[0], reverse=True)
+        return [item for _, item in ranked[:max_items]]
+
+    res = _collect(max_ko)
+    if len(res) < 3:
+        res = _collect(now_utc + timedelta(hours=72))
+    return res
+
+
+def _build_bulletin_copy_text(picks: list[dict[str, Any]], *, filter_key: str) -> str:
+    title = FILTER_TITLES.get(filter_key, "Bülten")
+    lines = [f"iddaadayiz · {title}"]
+    for p in picks:
+        ko = _fmt_tr_time(p["kickoff_utc"])
+        lines.append(f"• {ko} {p['home_team']}-{p['away_team']}: {p['short_pick']} ({p['odds_iddaa']:.2f})")
+    return _truncate_copy_text("\n".join(lines))
+
+
+def _bulletin_reply_markup(picks: list[dict[str, Any]], *, active_filter: str) -> dict[str, Any]:
+    def _lbl(key: str, text: str) -> str:
+        return f"• {text}" if key == active_filter else text
+
+    rows: list[list[dict[str, Any]]] = [
+        [
+            {"text": _lbl("mbs1", "🎯 MBS 1"), "callback_data": "bf_edit:mbs1"},
+            {"text": _lbl("tier1", "🏆 Üst Ligler"), "callback_data": "bf_edit:tier1"},
+        ],
+        [
+            {"text": _lbl("conf", "🔥 Yüksek Güven"), "callback_data": "bf_edit:conf"},
+            {"text": _lbl("goals", "⚽ 2.5 Üst / KG"), "callback_data": "bf_edit:goals"},
+        ],
+    ]
+    bottom_row: list[dict[str, Any]] = []
+    if picks:
+        bottom_row.append(
+            {
+                "text": "📋 Listeyi Kopyala",
+                "copy_text": {"text": _build_bulletin_copy_text(picks, filter_key=active_filter)},
+            }
+        )
+    bottom_row.append({"text": "Bülteni Sitede Aç", "url": SITE_BULLETIN_URL})
+    rows.append(bottom_row)
+    return {"inline_keyboard": rows}
+
+
+def format_filtered_bulletin_message(
+    picks: list[dict[str, Any]],
+    *,
+    filter_key: str,
+    tr_date_str: str,
+) -> str:
+    """Format an interactive live bulletin filter card (mbs1, tier1, conf, goals)."""
+    title = FILTER_TITLES.get(filter_key, "Bülten Seçkisi")
+    if not picks:
+        return (
+            f"<b>iddaadayiz · {html.escape(title)}</b> · {html.escape(tr_date_str)}\n\n"
+            "<i>Bu filtreye uyan yaklaşan maç bulunmuyor. Diğer filtreleri deneyebilirsin.</i>"
+        )
+
+    sub = (
+        f"Tek maç oynanabilen en yüksek değerli {len(picks)} seçim"
+        if filter_key == "mbs1"
+        else f"Filtrelenen en güçlü {len(picks)} maç"
+    )
+    header = f"<b>iddaadayiz · {html.escape(title)}</b> · {html.escape(tr_date_str)}\n{sub}"
     blocks: list[str] = []
     for idx, p in enumerate(picks, start=1):
-        ko = _fmt_tr_time(p["kickoff_utc"])
+        ko = _fmt_tr_short(p["kickoff_utc"])
         home = html.escape(p["home_team"])
         away = html.escape(p["away_team"])
         lg = html.escape(p["league_name"])
         sp = html.escape(p["short_pick"])
+        conf_txt = f" · Güven <b>{p['confidence_score']}</b>" if filter_key == "conf" else ""
         lines = [
             f"<b>{idx} · {home} – {away}</b>  <code>{ko}</code>",
-            f"<b>{sp}</b> · {p['odds_iddaa']:.2f} · Model <b>%{p['p_model'] * 100:.0f}</b>",
+            f"<b>{sp}</b> · {p['odds_iddaa']:.2f} · Model <b>%{p['p_model'] * 100:.0f}</b>{conf_txt}",
         ]
         note = p.get("stat_note")
         if note:
@@ -752,9 +1026,23 @@ def format_bankroll_summary_message(state: dict[str, Any]) -> str:
 def _site_reply_markup() -> dict[str, Any]:
     return {
         "inline_keyboard": [
-            [{"text": "Kuponları Sitede Aç ↗", "url": SITE_COUPONS_URL}]
+            [
+                {"text": "🏆 Üst Ligler", "callback_data": "bf_new:tier1"},
+                {"text": "🔥 Yüksek Güven", "callback_data": "bf_new:conf"},
+                {"text": "⚽ 2.5 Üst / KG", "callback_data": "bf_new:goals"},
+            ],
+            [{"text": "Kuponları Sitede Aç", "url": SITE_COUPONS_URL}],
         ]
     }
+
+
+def _strip_copy_text_buttons(markup: dict[str, Any]) -> dict[str, Any]:
+    new_rows: list[list[dict[str, Any]]] = []
+    for row in markup.get("inline_keyboard", []):
+        kept = [btn for btn in row if "copy_text" not in btn]
+        if kept:
+            new_rows.append(kept)
+    return {"inline_keyboard": new_rows}
 
 
 def _send_telegram_html(
@@ -764,6 +1052,7 @@ def _send_telegram_html(
     chat_id: str,
     text: str,
     with_site_button: bool = True,
+    reply_markup: dict[str, Any] | None = None,
 ) -> int | None:
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
     payload: dict[str, Any] = {
@@ -772,9 +1061,14 @@ def _send_telegram_html(
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
     }
-    if with_site_button:
+    if reply_markup is not None:
+        payload["reply_markup"] = reply_markup
+    elif with_site_button:
         payload["reply_markup"] = _site_reply_markup()
     resp = client.post(url, json=payload, timeout=20.0)
+    if resp.status_code == 400 and "copy_text" in resp.text.lower() and "reply_markup" in payload:
+        payload["reply_markup"] = _strip_copy_text_buttons(payload["reply_markup"])
+        resp = client.post(url, json=payload, timeout=20.0)
     if resp.status_code != 200:
         raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:240]}")
     body = resp.json()
@@ -794,6 +1088,7 @@ def _edit_telegram_html(
     message_id: int,
     text: str,
     with_site_button: bool = True,
+    reply_markup: dict[str, Any] | None = None,
 ) -> bool:
     url = f"https://api.telegram.org/bot{bot_token}/editMessageText"
     payload: dict[str, Any] = {
@@ -803,9 +1098,14 @@ def _edit_telegram_html(
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
     }
-    if with_site_button:
+    if reply_markup is not None:
+        payload["reply_markup"] = reply_markup
+    elif with_site_button:
         payload["reply_markup"] = _site_reply_markup()
     resp = client.post(url, json=payload, timeout=20.0)
+    if resp.status_code == 400 and "copy_text" in resp.text.lower() and "reply_markup" in payload:
+        payload["reply_markup"] = _strip_copy_text_buttons(payload["reply_markup"])
+        resp = client.post(url, json=payload, timeout=20.0)
     if resp.status_code == 200:
         body = resp.json()
         return bool(body.get("ok"))
@@ -935,26 +1235,19 @@ def _process_pending_commands(
                         chat_id=chat_id,
                         text=mtext,
                         with_site_button=(i == len(msgs) - 1),
+                        reply_markup=_coupon_reply_markup(active) if i == len(msgs) - 1 else None,
                     )
                     sent += 1
-        elif cmd == "/gununmaclari":
-            picks = select_top_mbs1_singles(snapshot, now_utc=now_utc, max_items=3) if snapshot else []
-            if picks:
-                _send_telegram_html(
-                    client,
-                    bot_token=bot_token,
-                    chat_id=chat_id,
-                    text=format_daily_mbs1_singles_message(picks, tr_date_str=_fmt_tr_date(now_utc)),
-                    with_site_button=True,
-                )
-            else:
-                _send_telegram_html(
-                    client,
-                    bot_token=bot_token,
-                    chat_id=chat_id,
-                    text="<b>iddaadayiz · Günün Teklileri (MBS 1)</b>\nÖnümüzdeki 28 saatte yüksek değerli MBS=1 tekli fırsatı bulunmuyor.",
-                    with_site_button=True,
-                )
+        elif cmd in ("/gununmaclari", "/bulten"):
+            fk = "mbs1" if cmd == "/gununmaclari" else "tier1"
+            picks = select_filtered_bulletin_picks(snapshot, filter_key=fk, now_utc=now_utc, max_items=5) if snapshot else []
+            _send_telegram_html(
+                client,
+                bot_token=bot_token,
+                chat_id=chat_id,
+                text=format_filtered_bulletin_message(picks, filter_key=fk, tr_date_str=_fmt_tr_date(now_utc)),
+                reply_markup=_bulletin_reply_markup(picks, active_filter=fk),
+            )
             sent += 1
         elif cmd == "/karne":
             sc = build_strategy_scorecard(archive_dir, state, now_utc=now_utc)
@@ -974,7 +1267,8 @@ def _process_pending_commands(
                 text=(
                     "<b>iddaadayiz Bot Komutları</b>\n\n"
                     "<blockquote>/kasa — Güncel kasa, nakit ve ROI\n"
-                    "/kupon — Aktif kombine kuponlar ve canlı durum\n"
+                    "/kupon — Aktif kombine kuponlar ve tek tık kopyalama\n"
+                    "/bulten — Canlı bülten filtreleri (Üst Ligler, Güven, Gol)\n"
                     "/gununmaclari — Günün en sağlam MBS=1 teklileri\n"
                     "/karne — Strateji bazlı kâr/zarar karnesi</blockquote>"
                 ),
@@ -1120,6 +1414,7 @@ def sync_telegram_notifications(
                                     message_id=mid,
                                     text=mtext,
                                     with_site_button=(idx == len(live_msgs) - 1),
+                                    reply_markup=_coupon_reply_markup(round_coupons) if idx == len(live_msgs) - 1 else None,
                                 ):
                                     edited_messages += 1
                                 state_dirty = True
@@ -1171,6 +1466,7 @@ def sync_telegram_notifications(
                         chat_id=cid,
                         text=text,
                         with_site_button=(idx == len(msgs) - 1),
+                        reply_markup=_coupon_reply_markup(active_coupons) if idx == len(msgs) - 1 else None,
                     )
                     if mid is not None:
                         new_ids.append(mid)
@@ -1220,7 +1516,7 @@ def sync_telegram_notifications(
                             bot_token=tok,
                             chat_id=cid,
                             text=format_daily_mbs1_singles_message(picks, tr_date_str=tr_now.strftime("%d.%m")),
-                            with_site_button=True,
+                            reply_markup=_bulletin_reply_markup(picks, active_filter="mbs1"),
                         )
                         sent_messages += 1
                         sent_daily_singles = True

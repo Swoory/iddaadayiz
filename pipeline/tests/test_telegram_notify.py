@@ -470,7 +470,7 @@ def test_telegram_commands_kasa_kupon_gununmaclari_karne_and_webhook_409_safety(
         _assert_valid_telegram_html(m)
     assert any("Kasa Özeti" in m for m in sent_msgs)
     assert any("Tur #1" in m for m in sent_msgs)
-    assert any("Günün Teklileri" in m for m in sent_msgs)
+    assert any("MBS 1 Tekliler" in m for m in sent_msgs)
     assert any("Karne" in m for m in sent_msgs)
 
     # HTTP 409 (Cloudflare webhook active) must coexist silently without error
@@ -483,3 +483,52 @@ def test_telegram_commands_kasa_kupon_gununmaclari_karne_and_webhook_409_safety(
     )
     assert res_wh["command_replies"] == 0
     assert "error" not in res_wh
+
+
+def test_coupon_copy_text_limit_and_live_bulletin_filters(tmp_path: Path) -> None:
+    from src.coupons.telegram_notify import (
+        MAX_COPY_TEXT_LEN,
+        _build_coupon_copy_text,
+        _bulletin_reply_markup,
+        _coupon_reply_markup,
+        format_filtered_bulletin_message,
+        select_filtered_bulletin_picks,
+    )
+
+    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    bank = update_bankroll_and_coupons(
+        tmp_path,
+        snapshot=snap,
+        cached_matches=[],
+        espn_id_to_canonical={},
+        now_utc=snap.generated_at_utc,
+    )
+
+    # Verify 1-tap coupon copy_text buttons are strictly <= 255 chars & no ugly '↗' icon
+    c_markup = _coupon_reply_markup(bank.active_coupons)
+    all_btns = [btn for row in c_markup["inline_keyboard"] for btn in row]
+    copy_btns = [b for b in all_btns if "copy_text" in b]
+    assert len(copy_btns) == len(bank.active_coupons)
+    for btn in copy_btns:
+        txt = btn["copy_text"]["text"]
+        assert 10 <= len(txt) <= MAX_COPY_TEXT_LEN
+    for btn in all_btns:
+        assert "↗" not in btn["text"]
+    cb_vals = {b.get("callback_data") for b in all_btns}
+    assert {"bf_new:tier1", "bf_new:conf", "bf_new:goals"}.issubset(cb_vals)
+
+    # Verify all 4 live bulletin filters (mbs1, tier1, conf, goals)
+    for fk in ("mbs1", "tier1", "conf", "goals"):
+        picks = select_filtered_bulletin_picks(snap, filter_key=fk, now_utc=snap.generated_at_utc, max_items=5)
+        html_msg = format_filtered_bulletin_message(picks, filter_key=fk, tr_date_str="31.12")
+        _assert_valid_telegram_html(html_msg)
+        b_markup = _bulletin_reply_markup(picks, active_filter=fk)
+        b_btns = [btn for row in b_markup["inline_keyboard"] for btn in row]
+        for btn in b_btns:
+            assert "↗" not in btn["text"]
+            if "copy_text" in btn:
+                assert 1 <= len(btn["copy_text"]["text"]) <= MAX_COPY_TEXT_LEN
+        assert {f"bf_edit:{k}" for k in ("mbs1", "tier1", "conf", "goals")}.issubset(
+            {b.get("callback_data") for b in b_btns}
+        )
+

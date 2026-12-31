@@ -1,19 +1,21 @@
 /**
- * iddaadayiz — Zero-Cost Instant Telegram Command Webhook (Cloudflare Workers)
+ * iddaadayiz — Zero-Cost Instant Telegram Command & Interactive Button Webhook (Cloudflare Workers)
  *
- * Responds in < 0.5s 24/7 to /kasa, /kupon, /gununmaclari, /karne, /yardim
- * by reading live public JSON artifacts from GitHub (Swoory/iddaadayiz).
+ * Features:
+ * - Instant < 0.5s commands: /kasa, /kupon, /bulten, /gununmaclari, /karne, /yardim
+ * - Interactive Live Bulletin Filter Buttons (callback_query: Üst Ligler, Yüksek Güven, 2.5 Üst / KG, MBS 1)
+ * - 1-Tap Native Clipboard Copy Buttons (copy_text <= 255 chars) for K1..K5 coupons & filtered bulletin lists
  *
  * REQUIRED CLOUDFLARE WORKER SECRETS (Settings -> Variables and Secrets):
  *   - TELEGRAM_BOT_TOKEN : Your BotFather token (Secret)
  *   - TELEGRAM_CHAT_ID   : Your personal numeric Telegram chat_id (Secret)
  *   - WEBHOOK_SECRET     : Any random string to secure webhook setup/requests (Secret)
- *
- * Zero secrets are ever stored in source code.
  */
 
 const REPO_RAW = "https://raw.githubusercontent.com/Swoory/iddaadayiz/main/data/public";
-const SITE_URL = "https://swoory.github.io/iddaadayiz/#/kuponlar";
+const SITE_COUPONS_URL = "https://swoory.github.io/iddaadayiz/#/kuponlar";
+const SITE_BULLETIN_URL = "https://swoory.github.io/iddaadayiz/#/";
+const MAX_COPY_TEXT_LEN = 255;
 
 const SLOT_NAMES = {
   1: "Güvenli Çekirdek",
@@ -23,11 +25,31 @@ const SLOT_NAMES = {
   5: "Yüksek Oran",
 };
 
+const FILTER_TITLES = {
+  mbs1: "MBS 1 Tekliler",
+  tier1: "Üst Ligler (Tier 1)",
+  conf: "Yüksek Güven",
+  goals: "2.5 Üst & KG Var",
+};
+
+const BOT_COMMANDS = [
+  { command: "kasa", description: "Güncel kasa, nakit ve ROI özeti" },
+  { command: "kupon", description: "Aktif kupon turu ve tek tık kopyalama" },
+  { command: "bulten", description: "Canlı bülten filtreleri (Üst Ligler, Güven, Gol)" },
+  { command: "gununmaclari", description: "Günün en sağlam MBS=1 tekli seçkisi" },
+  { command: "karne", description: "Strateji bazlı kâr/zarar karnesi" },
+];
+
 function esc(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+function truncateCopy(str) {
+  const s = String(str || "").trim();
+  return s.length <= MAX_COPY_TEXT_LEN ? s : `${s.slice(0, MAX_COPY_TEXT_LEN - 1).trimEnd()}…`;
 }
 
 function fmtTL(amount, signed = false) {
@@ -44,16 +66,12 @@ function fmtTL(amount, signed = false) {
 
 function fmtTrTime(iso) {
   const d = new Date(new Date(iso).getTime() + 3 * 3600 * 1000);
-  const hh = String(d.getUTCHours()).padStart(2, "0");
-  const mm = String(d.getUTCMinutes()).padStart(2, "0");
-  return `${hh}:${mm}`;
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
 }
 
 function fmtTrDate(iso) {
   const d = new Date(new Date(iso).getTime() + 3 * 3600 * 1000);
-  const dd = String(d.getUTCDate()).padStart(2, "0");
-  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-  return `${dd}.${mm}`;
+  return `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 function shortPick(marketName, line, pick) {
@@ -84,19 +102,148 @@ async function fetchJson(filename) {
   return resp.json();
 }
 
-async function sendHtml(token, chatId, text) {
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+function defaultReplyMarkup() {
+  return {
+    inline_keyboard: [
+      [
+        { text: "🏆 Üst Ligler", callback_data: "bf_new:tier1" },
+        { text: "🔥 Yüksek Güven", callback_data: "bf_new:conf" },
+        { text: "⚽ 2.5 Üst / KG", callback_data: "bf_new:goals" },
+      ],
+      [{ text: "Kuponları Sitede Aç", url: SITE_COUPONS_URL }],
+    ],
+  };
+}
+
+function buildCouponCopyText(c) {
+  const name = SLOT_NAMES[c.slot] || `Kupon ${c.slot}`;
+  const lines = [`K${c.slot} ${name} (Oran ${Number(c.effective_total_odds).toFixed(2)} | ${fmtTL(c.stake_tl)})`];
+  for (const l of c.legs || []) {
+    lines.push(`• ${fmtTrTime(l.kickoff_utc)} ${l.home_team}-${l.away_team}: ${shortPick(l.market_name, l.line, l.pick)} (${Number(l.odds_iddaa).toFixed(2)})`);
+  }
+  return truncateCopy(lines.join("\n"));
+}
+
+function couponReplyMarkup(coupons) {
+  const rows = [];
+  const sorted = [...(coupons || [])].sort((a, b) => (a.slot || 0) - (b.slot || 0));
+  const copyBtns = sorted.map((c) => ({
+    text: `📋 K${c.slot} Kopyala`,
+    copy_text: { text: buildCouponCopyText(c) },
+  }));
+  for (let i = 0; i < copyBtns.length; i += 3) {
+    rows.push(copyBtns.slice(i, i + 3));
+  }
+  rows.push([
+    { text: "🏆 Üst Ligler", callback_data: "bf_new:tier1" },
+    { text: "🔥 Yüksek Güven", callback_data: "bf_new:conf" },
+    { text: "⚽ 2.5 Üst / KG", callback_data: "bf_new:goals" },
+  ]);
+  rows.push([{ text: "Kuponları Sitede Aç", url: SITE_COUPONS_URL }]);
+  return { inline_keyboard: rows };
+}
+
+function buildBulletinCopyText(picks, filterKey) {
+  const title = FILTER_TITLES[filterKey] || "Bülten";
+  const lines = [`iddaadayiz · ${title}`];
+  for (const p of picks) {
+    lines.push(`• ${fmtTrTime(p.kickoff_utc)} ${p.home_team}-${p.away_team}: ${p.short_pick} (${Number(p.odds_iddaa).toFixed(2)})`);
+  }
+  return truncateCopy(lines.join("\n"));
+}
+
+function bulletinReplyMarkup(picks, activeFilter) {
+  const lbl = (key, text) => (key === activeFilter ? `• ${text}` : text);
+  const rows = [
+    [
+      { text: lbl("mbs1", "🎯 MBS 1"), callback_data: "bf_edit:mbs1" },
+      { text: lbl("tier1", "🏆 Üst Ligler"), callback_data: "bf_edit:tier1" },
+    ],
+    [
+      { text: lbl("conf", "🔥 Yüksek Güven"), callback_data: "bf_edit:conf" },
+      { text: lbl("goals", "⚽ 2.5 Üst / KG"), callback_data: "bf_edit:goals" },
+    ],
+  ];
+  const bottom = [];
+  if (picks.length > 0) {
+    bottom.push({
+      text: "📋 Listeyi Kopyala",
+      copy_text: { text: buildBulletinCopyText(picks, activeFilter) },
+    });
+  }
+  bottom.push({ text: "Bülteni Sitede Aç", url: SITE_BULLETIN_URL });
+  rows.push(bottom);
+  return { inline_keyboard: rows };
+}
+
+function stripCopyButtons(markup) {
+  return {
+    inline_keyboard: (markup?.inline_keyboard || [])
+      .map((row) => row.filter((b) => !b.copy_text))
+      .filter((row) => row.length > 0),
+  };
+}
+
+async function sendHtml(token, chatId, text, replyMarkup = defaultReplyMarkup()) {
+  const payload = {
+    chat_id: chatId,
+    text,
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    reply_markup: replyMarkup,
+  };
+  let resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text,
-      parse_mode: "HTML",
-      disable_web_page_preview: true,
-      reply_markup: {
-        inline_keyboard: [[{ text: "Kuponları Sitede Aç ↗", url: SITE_URL }]],
-      },
-    }),
+    body: JSON.stringify(payload),
+  });
+  if (resp.status === 400) {
+    const errText = await resp.text();
+    if (errText.toLowerCase().includes("copy_text")) {
+      payload.reply_markup = stripCopyButtons(replyMarkup);
+      resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
+  }
+  return resp;
+}
+
+async function editHtml(token, chatId, messageId, text, replyMarkup) {
+  const payload = {
+    chat_id: chatId,
+    message_id: messageId,
+    text,
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    reply_markup: replyMarkup,
+  };
+  let resp = await fetch(`https://api.telegram.org/bot${token}/editMessageText`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (resp.status === 400) {
+    const errText = await resp.text();
+    if (errText.toLowerCase().includes("copy_text")) {
+      payload.reply_markup = stripCopyButtons(replyMarkup);
+      resp = await fetch(`https://api.telegram.org/bot${token}/editMessageText`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
+  }
+  return resp;
+}
+
+async function answerCallback(token, callbackQueryId, text = "") {
+  await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ callback_query_id: callbackQueryId, text }),
   });
 }
 
@@ -141,43 +288,146 @@ function renderKupon(b) {
   return `${header}\n\n${blocks.join("\n\n")}`;
 }
 
-function renderGununMaclari(snap) {
-  const now = Date.now();
-  const minKo = now + 10 * 60 * 1000;
-  const maxKo = now + 28 * 3600 * 1000;
-  const picks = [];
+function matchFavProfile(m) {
+  const ms = (m.markets || []).find((mk) => mk.market_key === "1_1" && mk.status === "PREDICTED");
+  if (!ms) return { fav: null, heavy: null, strong: false };
+  let o1 = null, o0 = null, o2 = null, p1 = 0, p2 = 0;
+  for (const o of ms.outcomes || []) {
+    const n = String(o.name || "").toLowerCase();
+    if (n === "1") { p1 = Number(o.p_model || 0); if (o.is_tradable && o.odds_iddaa > 1) o1 = Number(o.odds_iddaa); }
+    else if (n === "0" || n === "x") { if (o.is_tradable && o.odds_iddaa > 1) o0 = Number(o.odds_iddaa); }
+    else if (n === "2") { p2 = Number(o.p_model || 0); if (o.is_tradable && o.odds_iddaa > 1) o2 = Number(o.odds_iddaa); }
+  }
+  let heavy = null;
+  if ((o1 && o1 <= 1.35) || p1 >= 0.70 || (!o1 && o2 && o2 >= 6.50) || (o2 && o2 >= 8.50 && o0 && o0 >= 5.0)) heavy = "1";
+  else if ((o2 && o2 <= 1.35) || p2 >= 0.70 || (!o2 && o1 && o1 >= 6.50) || (o1 && o1 >= 8.50 && o0 && o0 >= 5.0)) heavy = "2";
+  let fav = heavy;
+  if (!fav) {
+    if ((p1 >= 0.47 && p1 >= p2 + 0.11) || (o1 && o1 <= 1.85) || (!o1 && o2 && o2 >= 4.0)) fav = "1";
+    else if ((p2 >= 0.47 && p2 >= p1 + 0.11) || (o2 && o2 <= 1.85) || (!o2 && o1 && o1 >= 4.0)) fav = "2";
+  }
+  const favOdd = fav === "1" ? o1 : fav === "2" ? o2 : null;
+  return { fav, heavy, strong: Boolean(heavy || (favOdd && favOdd <= 1.58)) };
+}
 
-  for (const m of snap.matches || []) {
-    if (m.status !== "READY" && m.status !== "PARTIAL") continue;
-    const ko = new Date(m.kickoff_utc).getTime();
-    if (ko <= minKo || ko > maxKo) continue;
-    let best = null;
-    for (const mk of m.markets || []) {
-      if (mk.status !== "PREDICTED" || mk.mbc !== 1 || mk.divergence_note) continue;
-      if (!["1_1", "2_92", "2_101", "2_89"].includes(mk.market_key)) continue;
-      for (const o of mk.outcomes || []) {
-        if (!o.is_tradable || !o.odds_iddaa || !o.p_model || o.name !== mk.primary_pick) continue;
-        if (o.p_model < 0.57 || o.odds_iddaa < 1.32 || o.odds_iddaa > 2.25) continue;
-        const ev = o.p_model * o.odds_iddaa - 1;
-        if (ev < -0.075) continue;
-        const score = o.p_model * 1.2 + ev + (m.tier === 1 ? 0.05 : 0);
-        if (!best || score > best.score) {
-          best = { score, m, mk, o };
+function selectFilteredBulletin(snap, filterKey, maxItems = 5) {
+  const fk = FILTER_TITLES[filterKey] ? filterKey : "tier1";
+  const now = Date.now();
+  const minKo = now + 5 * 60 * 1000;
+
+  const collect = (hours) => {
+    const maxKo = now + hours * 3600 * 1000;
+    const picks = [];
+
+    for (const m of snap.matches || []) {
+      if (m.status !== "READY" && m.status !== "PARTIAL") continue;
+      const ko = new Date(m.kickoff_utc).getTime();
+      if (ko <= minKo || ko > maxKo) continue;
+      if (fk === "tier1" && m.tier !== 1) continue;
+
+      const fp = matchFavProfile(m);
+      let best = null;
+
+      for (const mk of m.markets || []) {
+        if (mk.status !== "PREDICTED" || mk.confidence_score == null || mk.divergence_note) continue;
+        if (fk === "mbs1" && mk.mbc !== 1) continue;
+
+        const key = mk.market_key;
+        if (fk === "goals" && !["2_101", "2_89", "2_700"].includes(key)) continue;
+        if (fk === "conf" && !["1_1", "2_92", "2_101", "2_89"].includes(key)) continue;
+        if ((fk === "mbs1" || fk === "tier1") && !["1_1", "2_92", "2_101", "2_89", "2_7"].includes(key)) continue;
+
+        const tradable = (mk.outcomes || []).filter((o) => o.is_tradable && o.odds_iddaa > 1 && o.p_model != null);
+        if (tradable.length < 2) continue;
+        const rawSum = tradable.reduce((s, o) => s + 1 / Number(o.odds_iddaa), 0);
+        const pSum = tradable.reduce((s, o) => s + Number(o.p_model), 0);
+        if (rawSum <= 0 || pSum <= 0.15) continue;
+
+        for (const o of tradable) {
+          if (o.name !== mk.primary_pick) continue;
+          const odd = Number(o.odds_iddaa);
+          const p = Number(o.p_model);
+          const ev = p * odd - 1;
+          const pMkt = ((1 / odd) / rawSum) * pSum;
+          const devigEdge = p - pMkt;
+          const lowName = String(o.name || "").toLowerCase();
+          const isUnder = lowName.includes("alt");
+          const lineNum = mk.line ? Number(String(mk.line).replace(",", ".")) : null;
+
+          if (fk === "goals") {
+            if (isUnder || lowName.includes("yok")) continue;
+            if (key === "2_101" && lineNum !== 2.5) continue;
+            if (odd < 1.32 || odd > 2.35 || p < 0.54 || ev < -0.095) continue;
+          } else if (fk === "conf") {
+            if (odd < 1.25 || odd > 2.20 || p < 0.58 || ev < -0.095) continue;
+          } else if (fk === "tier1") {
+            if (odd < 1.28 || odd > 2.45 || p < 0.50 || ev < -0.105) continue;
+          } else {
+            if (odd < 1.30 || odd > 2.30 || p < 0.56 || ev < -0.085) continue;
+          }
+
+          if (key === "2_101" && isUnder && lineNum != null && lineNum >= 3.5) continue;
+          if ((fp.heavy || fp.strong) && isUnder) continue;
+          if (fp.strong && (key === "2_89" || key === "2_700") && lowName.includes("var")) continue;
+
+          let score;
+          if (fk === "conf") score = Number(mk.confidence_score) * 2 + p * 100;
+          else if (fk === "goals") score = p * 1.25 + Math.min(0.10, devigEdge) * 1.4 + (m.tier === 1 ? 0.04 : 0);
+          else score = (Number(mk.confidence_score) / 100) * 0.6 + p * 1.15 + Math.min(0.10, devigEdge) * 1.4 + (m.tier === 1 ? 0.04 : 0);
+
+          if (!best || score > best.score) {
+            const statParts = [];
+            if (m.home_power?.elo_overall && m.away_power?.elo_overall) {
+              statParts.push(`Elo ${Math.round(m.home_power.elo_overall)}–${Math.round(m.away_power.elo_overall)}`);
+            }
+            if (m.home_last5_all?.avg_goals_for != null && m.away_last5_all?.avg_goals_for != null) {
+              statParts.push(`Son 5 gol ${Number(m.home_last5_all.avg_goals_for).toFixed(1)}–${Number(m.away_last5_all.avg_goals_for).toFixed(1)}`);
+            }
+            best = {
+              score,
+              kickoff_utc: m.kickoff_utc,
+              league_name: m.league_name,
+              home_team: m.home_team,
+              away_team: m.away_team,
+              short_pick: shortPick(mk.market_name, mk.line, o.name),
+              odds_iddaa: odd,
+              p_model: p,
+              confidence_score: Number(mk.confidence_score),
+              stat_note: statParts.join(" · "),
+            };
+          }
         }
       }
+      if (best) picks.push(best);
     }
-    if (best) picks.push(best);
+    picks.sort((a, b) => b.score - a.score);
+    return picks.slice(0, maxItems);
+  };
+
+  let res = collect(fk === "mbs1" ? 28 : 48);
+  if (res.length < 3) res = collect(72);
+  return res;
+}
+
+function renderFilteredBulletin(picks, filterKey) {
+  const title = FILTER_TITLES[filterKey] || "Bülten";
+  const trDate = fmtTrDate(new Date().toISOString());
+  if (!picks.length) {
+    return `<b>iddaadayiz · ${esc(title)}</b> · ${trDate}\n\n<i>Bu filtreye uyan yaklaşan maç bulunmuyor. Diğer filtreleri deneyebilirsin.</i>`;
   }
-  picks.sort((a, b) => b.score - a.score);
-  const top = picks.slice(0, 3);
-  if (!top.length) {
-    return "<b>iddaadayiz · Günün Teklileri (MBS 1)</b>\nÖnümüzdeki 28 saatte yüksek değerli MBS=1 tekli fırsatı bulunmuyor.";
-  }
-  const blocks = top.map(({ m, mk, o }, idx) => {
-    const sp = esc(shortPick(mk.market_name, mk.line, o.name));
-    return `<blockquote><b>${idx + 1} · ${esc(m.home_team)} – ${esc(m.away_team)}</b>  <code>${fmtTrTime(m.kickoff_utc)}</code>\n<b>${sp}</b> · ${Number(o.odds_iddaa).toFixed(2)} · Model <b>%${Math.round(o.p_model * 100)}</b>\n<i>${esc(m.league_name)}</i></blockquote>`;
+  const sub = filterKey === "mbs1"
+    ? `Tek maç oynanabilen en yüksek değerli ${picks.length} seçim`
+    : `Filtrelenen en güçlü ${picks.length} maç`;
+  const blocks = picks.map((p, idx) => {
+    const confTxt = filterKey === "conf" ? ` · Güven <b>${p.confidence_score}</b>` : "";
+    const meta = p.stat_note ? `${esc(p.league_name)} · ${esc(p.stat_note)}` : esc(p.league_name);
+    return (
+      `<blockquote><b>${idx + 1} · ${esc(p.home_team)} – ${esc(p.away_team)}</b>  <code>${fmtTrDate(p.kickoff_utc)} ${fmtTrTime(p.kickoff_utc)}</code>\n` +
+      `<b>${esc(p.short_pick)}</b> · ${Number(p.odds_iddaa).toFixed(2)} · Model <b>%${Math.round(p.p_model * 100)}</b>${confTxt}\n` +
+      `<i>${meta}</i></blockquote>`
+    );
   });
-  return `<b>iddaadayiz · Günün Teklileri (MBS 1)</b>\n\n${blocks.join("\n\n")}`;
+  return `<b>iddaadayiz · ${esc(title)}</b> · ${trDate}\n${sub}\n\n${blocks.join("\n\n")}`;
 }
 
 function renderKarne(b) {
@@ -207,7 +457,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Optional 1-click webhook setup route: GET /setup-webhook?secret=YOUR_WEBHOOK_SECRET
+    // 1-click webhook + command menu setup route
     if (request.method === "GET" && url.pathname === "/setup-webhook") {
       if (!env.WEBHOOK_SECRET || url.searchParams.get("secret") !== env.WEBHOOK_SECRET) {
         return new Response("Unauthorized", { status: 401 });
@@ -219,8 +469,13 @@ export default {
         body: JSON.stringify({
           url: webhookUrl,
           secret_token: env.WEBHOOK_SECRET,
-          allowed_updates: ["message"],
+          allowed_updates: ["message", "callback_query"],
         }),
+      });
+      await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/setMyCommands`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ commands: BOT_COMMANDS }),
       });
       return new Response(await tgResp.text(), { headers: { "Content-Type": "application/json" } });
     }
@@ -237,6 +492,40 @@ export default {
     }
 
     const update = await request.json();
+
+    // 1. Handle interactive Live Bulletin Filter button clicks (callback_query)
+    if (update?.callback_query) {
+      const cb = update.callback_query;
+      const fromId = String(cb.from?.id ?? "");
+      const chatId = String(cb.message?.chat?.id ?? "");
+      if (fromId !== String(env.TELEGRAM_CHAT_ID) && chatId !== String(env.TELEGRAM_CHAT_ID)) {
+        return new Response("OK", { status: 200 });
+      }
+      const data = String(cb.data ?? "");
+      if (data.startsWith("bf_new:") || data.startsWith("bf_edit:")) {
+        const isEdit = data.startsWith("bf_edit:");
+        const filterKey = data.split(":")[1] || "tier1";
+        try {
+          const snap = await fetchJson("snapshot.json");
+          const picks = selectFilteredBulletin(snap, filterKey, 5);
+          const htmlText = renderFilteredBulletin(picks, filterKey);
+          const markup = bulletinReplyMarkup(picks, filterKey);
+          if (isEdit && cb.message?.message_id) {
+            await editHtml(env.TELEGRAM_BOT_TOKEN, chatId, cb.message.message_id, htmlText, markup);
+          } else {
+            await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, htmlText, markup);
+          }
+          await answerCallback(env.TELEGRAM_BOT_TOKEN, cb.id);
+        } catch (err) {
+          await answerCallback(env.TELEGRAM_BOT_TOKEN, cb.id, "Bülten yüklenemedi");
+        }
+      } else {
+        await answerCallback(env.TELEGRAM_BOT_TOKEN, cb.id);
+      }
+      return new Response("OK", { status: 200 });
+    }
+
+    // 2. Handle slash commands
     const msg = update?.message;
     const chatId = String(msg?.chat?.id ?? "");
     if (!chatId || chatId !== String(env.TELEGRAM_CHAT_ID)) {
@@ -250,25 +539,30 @@ export default {
     try {
       if (cmd === "/kasa") {
         const b = await fetchJson("bankroll.json");
-        await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, renderKasa(b));
+        await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, renderKasa(b), defaultReplyMarkup());
       } else if (cmd === "/kupon") {
         const b = await fetchJson("bankroll.json");
-        await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, renderKupon(b));
-      } else if (cmd === "/gununmaclari") {
+        const active = b.active_coupons || [];
+        const markup = active.length ? couponReplyMarkup(active) : defaultReplyMarkup();
+        await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, renderKupon(b), markup);
+      } else if (cmd === "/bulten" || cmd === "/gununmaclari") {
+        const fk = cmd === "/gununmaclari" ? "mbs1" : "tier1";
         const s = await fetchJson("snapshot.json");
-        await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, renderGununMaclari(s));
+        const picks = selectFilteredBulletin(s, fk, 5);
+        await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, renderFilteredBulletin(picks, fk), bulletinReplyMarkup(picks, fk));
       } else if (cmd === "/karne") {
         const b = await fetchJson("bankroll.json");
-        await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, renderKarne(b));
+        await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, renderKarne(b), defaultReplyMarkup());
       } else if (cmd === "/start" || cmd === "/yardim" || cmd === "/help") {
         await sendHtml(
           env.TELEGRAM_BOT_TOKEN,
           chatId,
-          "<b>iddaadayiz Bot Komutları</b>\n\n<blockquote>/kasa — Güncel kasa, nakit ve ROI\n/kupon — Aktif kombine kuponlar\n/gununmaclari — Günün MBS=1 teklileri\n/karne — Strateji kâr/zarar karnesi</blockquote>"
+          "<b>iddaadayiz Bot Komutları</b>\n\n<blockquote>/kasa — Güncel kasa, nakit ve ROI\n/kupon — Aktif kombine kuponlar ve tek tık kopyalama\n/bulten — Canlı bülten filtreleri (Üst Ligler, Güven, Gol)\n/gununmaclari — Günün MBS=1 teklileri\n/karne — Strateji kâr/zarar karnesi</blockquote>",
+          defaultReplyMarkup()
         );
       }
     } catch (err) {
-      await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, `⚠️ Veri okunamadı: ${esc(err?.message || err)}`);
+      await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, `⚠️ Veri okunamadı: ${esc(err?.message || err)}`, defaultReplyMarkup());
     }
 
     return new Response("OK", { status: 200 });
