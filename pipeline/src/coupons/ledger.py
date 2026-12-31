@@ -74,6 +74,7 @@ def _load_or_init_state(archive_dir: Path, now_utc: datetime) -> dict[str, Any]:
         "transactions": [init_tx.model_dump(mode="json")],
         "last_notified_round_opened": 0,
         "notified_settled_coupon_ids": [],
+        "telegram_meta": {},
     }
 
 
@@ -240,6 +241,7 @@ def stage_bankroll_and_coupons(
         "transactions": [t.model_dump(mode="json") for t in txs_trimmed],
         "last_notified_round_opened": int(state.get("last_notified_round_opened", 0)),
         "notified_settled_coupon_ids": list(state.get("notified_settled_coupon_ids", []))[-120:],
+        "telegram_meta": dict(state.get("telegram_meta") or {}),
     }
     def _commit() -> None:
         archive_dir.mkdir(parents=True, exist_ok=True)

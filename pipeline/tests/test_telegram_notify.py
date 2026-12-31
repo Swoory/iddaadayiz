@@ -1,9 +1,10 @@
-"""Unit tests for GitHub-Secrets Telegram coupon & bankroll notification engine."""
+"""Unit tests for GitHub-Secrets Telegram coupon, live-edit, pin, singles, shifts, scorecard & commands."""
 
 from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -13,8 +14,14 @@ import pytest
 from src.coupons.ledger import update_bankroll_and_coupons
 from src.coupons.telegram_notify import (
     MAX_TG_MESSAGE_LEN,
+    build_strategy_scorecard,
+    detect_adverse_coupon_shifts,
+    format_adverse_shifts_message,
+    format_daily_mbs1_singles_message,
     format_new_round_messages,
     format_settled_coupons_messages,
+    format_weekly_scorecard_message,
+    select_top_mbs1_singles,
     sync_telegram_notifications,
 )
 from src.verify.schemas import PublicSnapshot
@@ -40,7 +47,6 @@ def test_telegram_formatting_escaping_and_chunking(tmp_path: Path) -> None:
         now_utc=snap.generated_at_utc,
     )
 
-    # Inject HTML special characters + combo market (&) to verify shorthand & HTML escaping
     coupons = list(bank.active_coupons)
     coupons[0] = coupons[0].model_copy(
         update={
@@ -125,33 +131,50 @@ def test_telegram_sync_deduplicates_and_ledger_preserves_cursors(
     sent_payloads: list[dict[str, Any]] = []
 
     def fake_post(self: httpx.Client, url: str, json: dict[str, Any] | None = None, **kwargs: Any) -> httpx.Response:
-        sent_payloads.append({"url": url, "json": json})
-        return httpx.Response(200, json={"ok": True, "result": {"message_id": len(sent_payloads)}})
+        if url.endswith("/sendMessage"):
+            sent_payloads.append({"url": url, "json": json})
+            return httpx.Response(200, json={"ok": True, "result": {"message_id": 100 + len(sent_payloads)}})
+        return httpx.Response(200, json={"ok": True, "result": True})
+
+    def fake_get(self: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
+        return httpx.Response(200, json={"ok": True, "result": []})
 
     monkeypatch.setattr(httpx.Client, "post", fake_post)
+    monkeypatch.setattr(httpx.Client, "get", fake_get)
 
-    # 1st sync -> sends active Round #1 coupons once
-    res1 = sync_telegram_notifications(tmp_path, bot_token="FAKE_TOKEN_123", chat_id="999999", strict=True)
+    res1 = sync_telegram_notifications(
+        tmp_path, bot_token="FAKE_TOKEN_123", chat_id="999999", strict=True, snapshot=snap, now_utc=snap.generated_at_utc
+    )
     assert res1["sent_messages"] >= 1
     assert res1["notified_round"] == 1
+    assert res1["pinned_message_id"] == 101
     first_count = len(sent_payloads)
     assert "reply_markup" in sent_payloads[-1]["json"]
 
     # 2nd sync -> zero duplicate messages
-    res2 = sync_telegram_notifications(tmp_path, bot_token="FAKE_TOKEN_123", chat_id="999999", strict=True)
+    res2 = sync_telegram_notifications(
+        tmp_path, bot_token="FAKE_TOKEN_123", chat_id="999999", strict=True, snapshot=snap, now_utc=snap.generated_at_utc
+    )
     assert res2["sent_messages"] == 0
+    assert res2["edited_messages"] == 0
     assert res2["skipped"] == "already_up_to_date"
     assert len(sent_payloads) == first_count
 
     # force_active=True -> re-sends active Round #1 on demand
     res3 = sync_telegram_notifications(
-        tmp_path, bot_token="FAKE_TOKEN_123", chat_id="999999", strict=True, force_active=True
+        tmp_path,
+        bot_token="FAKE_TOKEN_123",
+        chat_id="999999",
+        strict=True,
+        force_active=True,
+        snapshot=snap,
+        now_utc=snap.generated_at_utc,
     )
     assert res3["sent_messages"] >= 1
     assert res3["notified_round"] == 1
     assert len(sent_payloads) > first_count
 
-    # Subsequent ledger run must preserve last_notified_round_opened cursor!
+    # Subsequent ledger run must preserve BOTH last_notified_round_opened AND telegram_meta!
     update_bankroll_and_coupons(
         tmp_path,
         snapshot=snap,
@@ -161,6 +184,8 @@ def test_telegram_sync_deduplicates_and_ledger_preserves_cursors(
     )
     state = json.loads((tmp_path / "bankroll_state.json").read_text(encoding="utf-8"))
     assert state["last_notified_round_opened"] == 1
+    assert state["telegram_meta"]["active_round_id"] == 1
+    assert state["telegram_meta"]["pinned_message_id"] is not None
 
 
 def test_telegram_error_sanitizes_secret_token(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -178,9 +203,283 @@ def test_telegram_error_sanitizes_secret_token(tmp_path: Path, monkeypatch: pyte
     def fake_post_err(self: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
         raise httpx.ConnectError(f"Failed calling {url}")
 
-    monkeypatch.setattr(httpx.Client, "post", fake_post_err)
+    def fake_get_empty(self: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
+        return httpx.Response(200, json={"ok": True, "result": []})
 
-    res = sync_telegram_notifications(tmp_path, bot_token=secret, chat_id="999999", strict=False)
+    monkeypatch.setattr(httpx.Client, "post", fake_post_err)
+    monkeypatch.setattr(httpx.Client, "get", fake_get_empty)
+
+    res = sync_telegram_notifications(
+        tmp_path, bot_token=secret, chat_id="999999", strict=False, snapshot=snap, now_utc=snap.generated_at_utc
+    )
     assert "error" in res
     assert secret not in res["error"]
     assert "***" in res["error"]
+
+
+def test_live_in_place_edit_and_auto_pin_on_leg_settlement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    update_bankroll_and_coupons(
+        tmp_path,
+        snapshot=snap,
+        cached_matches=[],
+        espn_id_to_canonical={},
+        now_utc=snap.generated_at_utc,
+    )
+
+    calls: list[tuple[str, dict[str, Any]]] = []
+
+    def fake_post(self: httpx.Client, url: str, json: dict[str, Any] | None = None, **kwargs: Any) -> httpx.Response:
+        ep = url.rsplit("/", 1)[-1]
+        calls.append((ep, json or {}))
+        if ep == "sendMessage":
+            return httpx.Response(200, json={"ok": True, "result": {"message_id": 500 + len(calls)}})
+        return httpx.Response(200, json={"ok": True, "result": True})
+
+    def fake_get(self: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
+        return httpx.Response(200, json={"ok": True, "result": []})
+
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
+    monkeypatch.setattr(httpx.Client, "get", fake_get)
+
+    # Initial open -> sendMessage + pinChatMessage
+    res1 = sync_telegram_notifications(
+        tmp_path, bot_token="TOK", chat_id="123", strict=True, snapshot=snap, now_utc=snap.generated_at_utc
+    )
+    assert res1["sent_messages"] >= 1
+    assert any(ep == "pinChatMessage" for ep, _ in calls)
+
+    # Mark leg 0 of Kupon 1 as WON (2-0) directly in bankroll_state.json
+    sp = tmp_path / "bankroll_state.json"
+    st = json.loads(sp.read_text(encoding="utf-8"))
+    st["active_coupons"][0]["legs"][0]["status"] = "WON"
+    st["active_coupons"][0]["legs"][0]["ft_score"] = "2-0"
+    sp.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    calls.clear()
+    res2 = sync_telegram_notifications(
+        tmp_path, bot_token="TOK", chat_id="123", strict=True, snapshot=snap, now_utc=snap.generated_at_utc
+    )
+    assert res2["sent_messages"] == 0, "Must NOT spam a new message when only a leg settled"
+    assert res2["edited_messages"] == 1, "Must live-edit the existing round card in place"
+    edit_payloads = [p for ep, p in calls if ep == "editMessageText"]
+    assert len(edit_payloads) == 1
+    assert "✅" in edit_payloads[0]["text"]
+    assert "<code>2-0</code>" in edit_payloads[0]["text"]
+    _assert_valid_telegram_html(edit_payloads[0]["text"])
+
+    # Next sync with no further changes -> 0 edits, 0 sends
+    calls.clear()
+    res3 = sync_telegram_notifications(
+        tmp_path, bot_token="TOK", chat_id="123", strict=True, snapshot=snap, now_utc=snap.generated_at_utc
+    )
+    assert res3["edited_messages"] == 0
+    assert res3["sent_messages"] == 0
+
+
+def test_morning_mbs1_singles_and_monday_weekly_scorecard(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    update_bankroll_and_coupons(
+        tmp_path,
+        snapshot=snap,
+        cached_matches=[],
+        espn_id_to_canonical={},
+        now_utc=snap.generated_at_utc,
+    )
+
+    # Seed 1 settled coupon so Monday weekly scorecard triggers
+    sp = tmp_path / "bankroll_state.json"
+    st = json.loads(sp.read_text(encoding="utf-8"))
+    settled_c = dict(st["active_coupons"][0])
+    settled_c["coupon_id"] = "R000-K1"
+    settled_c["round_id"] = 0
+    settled_c["status"] = "WON"
+    settled_c["payout_tl"] = 320.0
+    settled_c["net_profit_tl"] = 220.0
+    settled_c["settled_at_utc"] = snap.generated_at_utc.isoformat()
+    st["settled_coupons"] = [settled_c]
+    st["settled_coupons_count"] = 1
+    st["won_coupons_count"] = 1
+    st["last_notified_round_opened"] = 1
+    st["notified_settled_coupon_ids"] = ["R000-K1"]
+    sp.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Test singles selector + formatter directly
+    picks = select_top_mbs1_singles(snap, now_utc=snap.generated_at_utc, max_items=3)
+    if picks:
+        msg_s = format_daily_mbs1_singles_message(picks, tr_date_str="31.12")
+        _assert_valid_telegram_html(msg_s)
+        assert "MBS 1" in msg_s
+
+    # Test weekly scorecard formatter directly
+    monday_utc = datetime(2026, 12, 28, 5, 30, tzinfo=timezone.utc)  # Monday 08:30 TR!
+    sc = build_strategy_scorecard(tmp_path, st, now_utc=monday_utc)
+    msg_w = format_weekly_scorecard_message(sc)
+    _assert_valid_telegram_html(msg_w)
+    assert "Haftalık Kasa" in msg_w
+    assert "Güvenli Çekirdek" in msg_w
+
+    sent_texts: list[str] = []
+
+    def fake_post(self: httpx.Client, url: str, json: dict[str, Any] | None = None, **kwargs: Any) -> httpx.Response:
+        if url.endswith("/sendMessage"):
+            sent_texts.append((json or {}).get("text", ""))
+            return httpx.Response(200, json={"ok": True, "result": {"message_id": 700 + len(sent_texts)}})
+        return httpx.Response(200, json={"ok": True, "result": True})
+
+    def fake_get(self: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
+        return httpx.Response(200, json={"ok": True, "result": []})
+
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
+    monkeypatch.setattr(httpx.Client, "get", fake_get)
+
+    # Full run on Monday -> sends weekly scorecard once (and daily singles if any MBS=1 within 28h)
+    res1 = sync_telegram_notifications(
+        tmp_path, bot_token="TOK", chat_id="123", strict=True, snapshot=snap, mode="full", now_utc=monday_utc
+    )
+    assert res1["sent_weekly_scorecard"] is True
+
+    # 2nd full run same Monday -> deduplicated!
+    res2 = sync_telegram_notifications(
+        tmp_path, bot_token="TOK", chat_id="123", strict=True, snapshot=snap, mode="full", now_utc=monday_utc
+    )
+    assert res2["sent_weekly_scorecard"] is False
+    assert res2["sent_daily_singles"] is False
+
+
+def test_prematch_adverse_odds_shift_alert_deduplicated(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    bank = update_bankroll_and_coupons(
+        tmp_path,
+        snapshot=snap,
+        cached_matches=[],
+        espn_id_to_canonical={},
+        now_utc=snap.generated_at_utc,
+    )
+
+    # Mutate snapshot so leg 0 of Kupon 1 drifts sharply adverse (+35% odd jump!)
+    target_leg = bank.active_coupons[0].legs[0]
+    mutated_matches = []
+    for m in snap.matches:
+        if m.id == target_leg.match_id:
+            new_mkts = []
+            for mk in m.markets:
+                if mk.market_key == target_leg.market_key and mk.line == target_leg.line:
+                    new_outs = [
+                        o.model_copy(update={"odds_iddaa": round(target_leg.odds_iddaa * 1.35 + 0.1, 2)})
+                        if o.name == target_leg.pick
+                        else o
+                        for o in mk.outcomes
+                    ]
+                    new_mkts.append(mk.model_copy(update={"outcomes": new_outs}))
+                else:
+                    new_mkts.append(mk)
+            mutated_matches.append(m.model_copy(update={"markets": new_mkts}))
+        else:
+            mutated_matches.append(m)
+    drifted_snap = snap.model_copy(update={"matches": mutated_matches})
+
+    shifts = detect_adverse_coupon_shifts(
+        bank.active_coupons, drifted_snap, now_utc=snap.generated_at_utc, already_notified_keys=set()
+    )
+    assert len(shifts) >= 1
+    msg = format_adverse_shifts_message(shifts)
+    _assert_valid_telegram_html(msg)
+    assert "⚠️" in msg
+
+    # Mark round already notified so only shift alert sends
+    sp = tmp_path / "bankroll_state.json"
+    st = json.loads(sp.read_text(encoding="utf-8"))
+    st["last_notified_round_opened"] = 1
+    sp.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def fake_post(self: httpx.Client, url: str, json: dict[str, Any] | None = None, **kwargs: Any) -> httpx.Response:
+        return httpx.Response(200, json={"ok": True, "result": {"message_id": 801}})
+
+    def fake_get(self: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
+        return httpx.Response(200, json={"ok": True, "result": []})
+
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
+    monkeypatch.setattr(httpx.Client, "get", fake_get)
+
+    res1 = sync_telegram_notifications(
+        tmp_path, bot_token="TOK", chat_id="123", strict=True, snapshot=drifted_snap, now_utc=snap.generated_at_utc
+    )
+    assert res1["sent_shift_alerts"] >= 1
+
+    # 2nd sync -> same shift never alerts twice
+    res2 = sync_telegram_notifications(
+        tmp_path, bot_token="TOK", chat_id="123", strict=True, snapshot=drifted_snap, now_utc=snap.generated_at_utc
+    )
+    assert res2["sent_shift_alerts"] == 0
+
+
+def test_telegram_commands_kasa_kupon_gununmaclari_karne_and_webhook_409_safety(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snap = PublicSnapshot.model_validate_json((PUBLIC_DIR / "snapshot.json").read_text(encoding="utf-8"))
+    update_bankroll_and_coupons(
+        tmp_path,
+        snapshot=snap,
+        cached_matches=[],
+        espn_id_to_canonical={},
+        now_utc=snap.generated_at_utc,
+    )
+    sp = tmp_path / "bankroll_state.json"
+    st = json.loads(sp.read_text(encoding="utf-8"))
+    st["last_notified_round_opened"] = 1
+    sp.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    sent_msgs: list[str] = []
+
+    def fake_post(self: httpx.Client, url: str, json: dict[str, Any] | None = None, **kwargs: Any) -> httpx.Response:
+        if url.endswith("/sendMessage"):
+            sent_msgs.append((json or {}).get("text", ""))
+            return httpx.Response(200, json={"ok": True, "result": {"message_id": 900 + len(sent_msgs)}})
+        return httpx.Response(200, json={"ok": True, "result": True})
+
+    def fake_get_cmds(self: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "ok": True,
+                "result": [
+                    {"update_id": 10, "message": {"chat": {"id": 999999}, "text": "/kasa"}},
+                    {"update_id": 11, "message": {"chat": {"id": 777777}, "text": "/kupon"}},  # unauthorized chat!
+                    {"update_id": 12, "message": {"chat": {"id": 999999}, "text": "/kupon@mybot"}},
+                    {"update_id": 13, "message": {"chat": {"id": 999999}, "text": "/gununmaclari"}},
+                    {"update_id": 14, "message": {"chat": {"id": 999999}, "text": "/karne"}},
+                ],
+            },
+        )
+
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
+    monkeypatch.setattr(httpx.Client, "get", fake_get_cmds)
+
+    res = sync_telegram_notifications(
+        tmp_path, bot_token="TOK", chat_id="999999", strict=True, snapshot=snap, now_utc=snap.generated_at_utc
+    )
+    assert res["command_replies"] == 4
+    for m in sent_msgs:
+        _assert_valid_telegram_html(m)
+    assert any("Kasa Özeti" in m for m in sent_msgs)
+    assert any("Tur #1" in m for m in sent_msgs)
+    assert any("Günün Teklileri" in m for m in sent_msgs)
+    assert any("Karne" in m for m in sent_msgs)
+
+    # HTTP 409 (Cloudflare webhook active) must coexist silently without error
+    def fake_get_409(self: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
+        return httpx.Response(409, json={"ok": False, "description": "Conflict: webhook active"})
+
+    monkeypatch.setattr(httpx.Client, "get", fake_get_409)
+    res_wh = sync_telegram_notifications(
+        tmp_path, bot_token="TOK", chat_id="999999", strict=True, snapshot=snap, now_utc=snap.generated_at_utc
+    )
+    assert res_wh["command_replies"] == 0
+    assert "error" not in res_wh

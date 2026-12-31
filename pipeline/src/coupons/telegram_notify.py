@@ -1,15 +1,21 @@
-"""Personal one-way Telegram notification engine powered strictly by GitHub Secrets.
+"""Personal Telegram notification & assistant engine powered strictly by GitHub Secrets.
 
 Reads TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID exclusively from environment variables
-(never written to source code, repo, or frontend). Tracks deduplication cursors
-(`last_notified_round_opened`, `notified_settled_coupon_ids`) in
-`data/archive/bankroll_state.json` so each new 5-coupon round and each settled coupon
-batch is delivered to Telegram exactly once with zero spam.
+(never written to source code, repo, or frontend). Provides 6 zero-cost features:
+1. Live in-place message editing (`editMessageText`) on the active round board as legs settle.
+2. Silent auto-pin (`pinChatMessage`) of the active coupon round at the top of the chat.
+3. Morning `08:30 TR` (`full` mode) Top 3 `MBS=1` single-bet opportunities card.
+4. Pre-match adverse lineup / sharp odds drift (`>= 18%` & `+0.25`, closed pick, or `-8pp` model drop) alert.
+5. Monday `08:30 TR` weekly bankroll & 5-strategy ROI scorecard.
+6. Built-in `/` command menu (`setMyCommands`) & `getUpdates` responder for `/kasa`, `/kupon`,
+   `/gununmaclari`, `/karne` (strictly restricted to `TELEGRAM_CHAT_ID`, coexisting gracefully
+   with an optional Cloudflare Worker webhook on HTTP 409).
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -21,13 +27,39 @@ from typing import Any
 
 import httpx
 
+from src.coupons.builder import _match_favorite_profile
 from src.markets.parser import classify_iddaa_market
 from src.resolution.normalizer import fold_text
-from src.verify.schemas import CouponLeg, CouponRecord, IddaaMarket
+from src.verify.schemas import CouponLeg, CouponRecord, IddaaMarket, PublicSnapshot
 
 SITE_COUPONS_URL = "https://swoory.github.io/iddaadayiz/#/kuponlar"
 TR_TZ = timezone(timedelta(hours=3))
 MAX_TG_MESSAGE_LEN = 3800
+
+MBS1_SINGLE_KINDS = {
+    "FT_1X2",
+    "FT_DC",
+    "FT_OU",
+    "FT_BTTS",
+    "HOME_OU",
+    "AWAY_OU",
+    "COMBO_1X2_OU",
+}
+
+SLOT_LABELS: dict[int, str] = {
+    1: "Güvenli Çekirdek",
+    2: "Dengeli Model",
+    3: "Değer Fırsatı",
+    4: "Gol ve Tempo",
+    5: "Yüksek Oran",
+}
+
+BOT_COMMANDS: list[dict[str, str]] = [
+    {"command": "kasa", "description": "Güncel kasa, nakit ve ROI özeti"},
+    {"command": "kupon", "description": "Aktif kupon turu ve canlı maç durumu"},
+    {"command": "gununmaclari", "description": "Günün en sağlam MBS=1 tekli seçkisi"},
+    {"command": "karne", "description": "Strateji bazlı haftalık kâr/zarar karnesi"},
+]
 
 
 def _fmt_tl(amount: float, *, signed: bool = False) -> str:
@@ -57,6 +89,10 @@ def _fmt_tr_short(dt: datetime) -> str:
     return dt.astimezone(TR_TZ).strftime("%d.%m %H:%M")
 
 
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
 def _short_coupon_title(slot: int, title: str) -> str:
     """Shorten coupon title for single-line mobile readability."""
     clean = re.sub(r"^Kupon\s+\d+\s*[·\-:]\s*", "", title.strip())
@@ -72,30 +108,30 @@ def _norm_dc(pick: str) -> str:
     return re.sub(r"\s+", "", s)
 
 
-def _extract_line_str(leg: CouponLeg) -> str:
-    if leg.line and leg.line.strip():
-        return leg.line.strip().replace(",", ".")
-    m = re.search(r"([+-]?\d+(?:[.,]\d+)?|\d+:\d+)", leg.market_name)
+def _extract_line_str_raw(market_name: str, line: str | None) -> str:
+    if line and line.strip():
+        return line.strip().replace(",", ".")
+    m = re.search(r"([+-]?\d+(?:[.,]\d+)?|\d+:\d+)", market_name)
     if m:
         return m.group(1).replace(",", ".")
     return ""
 
 
-def _short_pick_label(leg: CouponLeg) -> str:
+def _short_pick_label_raw(market_key: str, market_name: str, line: str | None, pick: str) -> str:
     """Convert verbose İddaa market name + pick into crisp Turkish shorthand (plain text, unescaped)."""
     dummy = IddaaMarket(
         market_id=0,
         market_type=0,
         market_subtype=0,
-        market_key=leg.market_key,
-        name=leg.market_name,
-        line=leg.line,
+        market_key=market_key,
+        name=market_name,
+        line=line,
         outcomes=[],
     )
     spec = classify_iddaa_market(dummy)
     kind = spec.kind
-    p = leg.pick.strip()
-    ln = _extract_line_str(leg)
+    p = pick.strip()
+    ln = _extract_line_str_raw(market_name, line)
 
     if kind == "FT_1X2":
         return f"MS {p}"
@@ -130,7 +166,7 @@ def _short_pick_label(leg: CouponLeg) -> str:
     if kind == "FT_ODD_EVEN":
         return f"Gol {p}"
     if kind == "FT_HANDICAP":
-        prefix = "Asya Hnd" if "asya" in fold_text(leg.market_name) else "Hnd"
+        prefix = "Asya Hnd" if "asya" in fold_text(market_name) else "Hnd"
         return f"{prefix} ({ln}) {p}" if ln else f"{prefix} {p}"
 
     parts = [x.strip() for x in re.split(r"\s+ve\s+", p, maxsplit=1, flags=re.IGNORECASE)]
@@ -147,7 +183,11 @@ def _short_pick_label(leg: CouponLeg) -> str:
         if kind == "COMBO_DC_BTTS":
             return f"ÇŞ {_norm_dc(a)} & KG {b}"
 
-    return f"{leg.market_name}: {p}"
+    return f"{market_name}: {p}"
+
+
+def _short_pick_label(leg: CouponLeg) -> str:
+    return _short_pick_label_raw(leg.market_key, leg.market_name, leg.line, leg.pick)
 
 
 def _chunk_blocks(header: str, blocks: list[str], footer: str = "") -> list[str]:
@@ -182,8 +222,9 @@ def format_new_round_messages(
     available_balance_tl: float,
     reserved_tl: float,
 ) -> list[str]:
-    """Build clean, card-styled HTML Telegram messages for a newly opened 5-coupon round."""
+    """Build clean, card-styled HTML Telegram messages for a round (supports live leg updates!)."""
     total_potential = sum(c.potential_payout_tl for c in active_coupons)
+    total_stake = sum(c.stake_tl for c in active_coupons)
 
     all_kickoffs = sorted(leg.kickoff_utc for c in active_coupons for leg in c.legs)
     unique_dates: list[str] = []
@@ -200,31 +241,63 @@ def format_new_round_messages(
     else:
         date_badge = ""
 
+    stake_display = reserved_tl if reserved_tl > 0 else total_stake
     header = (
         f"<b>iddaadayiz · Tur #{round_id}</b>{date_badge}\n"
         f"Kasa <b>{_fmt_tl(total_equity_tl)}</b> · "
-        f"Kupon <b>{_fmt_tl(reserved_tl)}</b> · "
+        f"Kupon <b>{_fmt_tl(stake_display)}</b> · "
         f"Olası <b>{_fmt_tl(total_potential)}</b>"
     )
 
     blocks: list[str] = []
-    for c in active_coupons:
+    for c in sorted(active_coupons, key=lambda x: x.slot):
         short_title = html.escape(_short_coupon_title(c.slot, c.title))
-        top = (
-            f"<b>{short_title}</b>\n"
-            f"Oran <b>{c.effective_total_odds:.2f}</b> · "
-            f"{_fmt_tl(c.stake_tl)} → <b>{_fmt_tl(c.potential_payout_tl)}</b>"
-        )
+        if c.status == "WON":
+            title_line = f"✅ <b>{short_title}</b>"
+            sub_line = (
+                f"Oran <b>{c.effective_total_odds:.2f}</b> · "
+                f"{_fmt_tl(c.stake_tl)} → <b>{_fmt_tl(c.payout_tl)}</b> "
+                f"({_fmt_tl(c.net_profit_tl, signed=True)})"
+            )
+        elif c.status == "VOID":
+            title_line = f"⚪ <b>{short_title}</b>"
+            sub_line = f"İade · {_fmt_tl(c.stake_tl)} → <b>{_fmt_tl(c.payout_tl)}</b>"
+        elif c.status == "LOST" or any(l.status == "LOST" for l in c.legs):
+            title_line = f"❌ <b>{short_title}</b>"
+            sub_line = (
+                f"Oran <b>{c.effective_total_odds:.2f}</b> · "
+                f"{_fmt_tl(c.stake_tl)} → <b>{_fmt_tl(-c.stake_tl, signed=True)}</b>"
+            )
+        else:
+            title_line = f"<b>{short_title}</b>"
+            sub_line = (
+                f"Oran <b>{c.effective_total_odds:.2f}</b> · "
+                f"{_fmt_tl(c.stake_tl)} → <b>{_fmt_tl(c.potential_payout_tl)}</b>"
+            )
+
+        top = f"{title_line}\n{sub_line}"
         leg_chunks: list[str] = []
         for leg in c.legs:
-            ko = _fmt_tr_time(leg.kickoff_utc) if single_day else _fmt_tr_short(leg.kickoff_utc)
             home = html.escape(leg.home_team)
             away = html.escape(leg.away_team)
-            short_pick = html.escape(_short_pick_label(leg))
-            leg_chunks.append(
-                f"<code>{ko}</code>  {home} – {away}\n"
-                f"<b>{short_pick}</b> · {leg.odds_iddaa:.2f} <i>(%{leg.p_model * 100:.0f})</i>"
-            )
+            short_pick_raw = _short_pick_label(leg)
+            short_pick = html.escape(short_pick_raw)
+
+            if leg.status == "PENDING":
+                ko = _fmt_tr_time(leg.kickoff_utc) if single_day else _fmt_tr_short(leg.kickoff_utc)
+                leg_chunks.append(
+                    f"<code>{ko}</code>  {home} – {away}\n"
+                    f"<b>{short_pick}</b> · {leg.odds_iddaa:.2f} <i>(%{leg.p_model * 100:.0f})</i>"
+                )
+            else:
+                icon = "✅" if leg.status == "WON" else ("❌" if leg.status == "LOST" else "⚪")
+                score_badge = f" <code>{html.escape(leg.ft_score)}</code>" if leg.ft_score else ""
+                if leg.ht_score and short_pick_raw.startswith(("İY", "2Y")):
+                    score_badge += f" <i>(İY {html.escape(leg.ht_score)})</i>"
+                leg_chunks.append(
+                    f"{icon} {home} – {away}{score_badge}\n"
+                    f"<b>{short_pick}</b> · {leg.odds_iddaa:.2f}"
+                )
         inner = top + "\n\n" + "\n\n".join(leg_chunks) if leg_chunks else top
         blocks.append(f"<blockquote>{inner}</blockquote>")
 
@@ -294,6 +367,396 @@ def format_settled_coupons_messages(
     return _chunk_blocks(header, blocks)
 
 
+# ── Feature 3: Morning MBS=1 Top 3 Singles ────────────────────────────────────────────────
+
+
+def select_top_mbs1_singles(
+    snapshot: PublicSnapshot,
+    *,
+    now_utc: datetime,
+    max_items: int = 3,
+) -> list[dict[str, Any]]:
+    """Select up to `max_items` strongest MBS=1 single-bet opportunities in the next 28 hours."""
+    min_ko = now_utc + timedelta(minutes=10)
+    max_ko = now_utc + timedelta(hours=28)
+    best_by_match: dict[str, tuple[float, dict[str, Any]]] = {}
+
+    for m in snapshot.matches:
+        if m.status not in ("READY", "PARTIAL"):
+            continue
+        if not (min_ko < m.kickoff_utc <= max_ko):
+            continue
+
+        fav_side, heavy_fav_side, strong_fav, o1, o2, p1, p2 = _match_favorite_profile(m)
+
+        for mk in m.markets:
+            if mk.status != "PREDICTED" or mk.confidence_score is None:
+                continue
+            if mk.mbc != 1 or mk.divergence_note is not None:
+                continue
+
+            dummy = IddaaMarket(
+                market_id=0,
+                market_type=0,
+                market_subtype=0,
+                market_key=mk.market_key,
+                name=mk.market_name,
+                line=mk.line,
+                outcomes=[],
+            )
+            spec = classify_iddaa_market(dummy)
+            if spec.kind not in MBS1_SINGLE_KINDS:
+                continue
+
+            tradable = [
+                o
+                for o in mk.outcomes
+                if o.is_tradable and o.odds_iddaa is not None and o.odds_iddaa > 1.0 and o.p_model is not None
+            ]
+            if len(tradable) < 2:
+                continue
+            raw_sum = sum(1.0 / float(o.odds_iddaa) for o in tradable)
+            p_sum_tr = sum(float(o.p_model) for o in tradable)
+            if raw_sum > 1.195 or raw_sum <= 0 or p_sum_tr <= 0.15:
+                continue
+
+            for o in tradable:
+                if o.name != mk.primary_pick:
+                    continue
+                odd = float(o.odds_iddaa)
+                p = float(o.p_model)
+                if not (1.32 <= odd <= 2.25) or p < 0.57:
+                    continue
+
+                ev = (p * odd) - 1.0
+                p_mkt = ((1.0 / odd) / raw_sum) * p_sum_tr
+                devig_edge = p - p_mkt
+                if ev < -0.075 or devig_edge < -0.035:
+                    continue
+
+                fn_pick = fold_text(o.name)
+                is_under = "alt" in fn_pick
+                if spec.kind == "FT_OU" and is_under and spec.line_float is not None and spec.line_float >= 3.5:
+                    continue
+                if (heavy_fav_side is not None or strong_fav) and is_under:
+                    continue
+                if spec.kind == "HOME_OU" and (
+                    is_under or fav_side == "2" or p1 < p2 - 0.02 or (o1 is not None and o1 > 2.35)
+                ):
+                    continue
+                if spec.kind == "AWAY_OU" and (
+                    is_under or fav_side == "1" or p2 < p1 - 0.02 or (o2 is not None and o2 > 2.35)
+                ):
+                    continue
+                if strong_fav and spec.kind == "FT_BTTS" and "var" in fn_pick:
+                    continue
+
+                score = (
+                    p * 1.20
+                    + min(0.10, devig_edge) * 1.50
+                    + (int(mk.confidence_score) / 100.0) * 0.40
+                    + (0.05 if m.tier == 1 else 0.0)
+                )
+
+                # Build short verified stat note from Elo + Last-5 goals
+                stat_parts: list[str] = []
+                if m.home_power and m.away_power:
+                    stat_parts.append(
+                        f"Elo {m.home_power.elo_overall:.0f}–{m.away_power.elo_overall:.0f}"
+                    )
+                if (
+                    m.home_last5_all
+                    and m.away_last5_all
+                    and m.home_last5_all.avg_goals_for is not None
+                    and m.away_last5_all.avg_goals_for is not None
+                ):
+                    stat_parts.append(
+                        f"Son 5 gol {m.home_last5_all.avg_goals_for:.1f}–{m.away_last5_all.avg_goals_for:.1f}"
+                    )
+
+                item = {
+                    "match_id": m.id,
+                    "kickoff_utc": m.kickoff_utc,
+                    "league_name": m.league_name,
+                    "home_team": m.home_team,
+                    "away_team": m.away_team,
+                    "short_pick": _short_pick_label_raw(mk.market_key, mk.market_name, mk.line, o.name),
+                    "odds_iddaa": round(odd, 2),
+                    "p_model": round(p, 4),
+                    "confidence_score": int(mk.confidence_score),
+                    "stat_note": " · ".join(stat_parts),
+                }
+                prev = best_by_match.get(m.id)
+                if prev is None or score > prev[0]:
+                    best_by_match[m.id] = (score, item)
+
+    ranked = sorted(best_by_match.values(), key=lambda x: x[0], reverse=True)
+    return [item for _, item in ranked[:max_items]]
+
+
+def format_daily_mbs1_singles_message(picks: list[dict[str, Any]], *, tr_date_str: str) -> str:
+    """Format the morning Top 3 MBS=1 singles card."""
+    header = (
+        f"<b>iddaadayiz · Günün Teklileri (MBS 1)</b> · {html.escape(tr_date_str)}\n"
+        f"Tek maç oynanabilen en yüksek değerli {len(picks)} seçim"
+    )
+    blocks: list[str] = []
+    for idx, p in enumerate(picks, start=1):
+        ko = _fmt_tr_time(p["kickoff_utc"])
+        home = html.escape(p["home_team"])
+        away = html.escape(p["away_team"])
+        lg = html.escape(p["league_name"])
+        sp = html.escape(p["short_pick"])
+        lines = [
+            f"<b>{idx} · {home} – {away}</b>  <code>{ko}</code>",
+            f"<b>{sp}</b> · {p['odds_iddaa']:.2f} · Model <b>%{p['p_model'] * 100:.0f}</b>",
+        ]
+        note = p.get("stat_note")
+        if note:
+            lines.append(f"<i>{lg} · {html.escape(note)}</i>")
+        else:
+            lines.append(f"<i>{lg}</i>")
+        blocks.append("<blockquote>" + "\n".join(lines) + "</blockquote>")
+    return header + "\n\n" + "\n\n".join(blocks)
+
+
+# ── Feature 4: Pre-Match Adverse Lineup / Odds Shift Alert ────────────────────────────────
+
+
+def detect_adverse_coupon_shifts(
+    active_coupons: list[CouponRecord],
+    snapshot: PublicSnapshot,
+    *,
+    now_utc: datetime,
+    already_notified_keys: set[str],
+) -> list[dict[str, Any]]:
+    """Detect sharp pre-match adverse odds drift, closed market, or >=8pp model drop on open legs."""
+    by_id = {m.id: m for m in snapshot.matches}
+    shifts: list[dict[str, Any]] = []
+
+    for c in active_coupons:
+        if c.status != "PENDING":
+            continue
+        for leg in c.legs:
+            if leg.status != "PENDING":
+                continue
+            m = by_id.get(leg.match_id)
+            if m is None or m.kickoff_utc <= now_utc:
+                continue
+
+            key = f"{c.coupon_id}:{leg.match_id}:{leg.market_key}:{leg.pick}"
+            if key in already_notified_keys:
+                continue
+
+            mk = next(
+                (x for x in m.markets if x.market_key == leg.market_key and x.line == leg.line),
+                None,
+            )
+            outcome = (
+                next((o for o in mk.outcomes if o.name == leg.pick), None)
+                if mk is not None
+                else None
+            )
+
+            reason: str | None = None
+            if mk is None or outcome is None or not outcome.is_tradable or outcome.odds_iddaa is None:
+                reason = f"Seçim İddaa'da kapatıldı (eski oran {leg.odds_iddaa:.2f})"
+            else:
+                cur_odd = float(outcome.odds_iddaa)
+                if cur_odd >= leg.odds_iddaa * 1.18 and (cur_odd - leg.odds_iddaa) >= 0.25:
+                    pct = ((cur_odd / leg.odds_iddaa) - 1.0) * 100.0
+                    reason = f"Oran aleyhte sert yükseldi: {leg.odds_iddaa:.2f} → {cur_odd:.2f} (+%{pct:.0f})"
+                elif outcome.p_model is not None and (leg.p_model - float(outcome.p_model)) >= 0.08:
+                    reason = (
+                        f"Kadro/bağlam sonrası model olasılığı düştü: "
+                        f"%{leg.p_model * 100:.0f} → %{float(outcome.p_model) * 100:.0f}"
+                    )
+
+            if reason:
+                shifts.append(
+                    {
+                        "key": key,
+                        "coupon_id": c.coupon_id,
+                        "coupon_title": _short_coupon_title(c.slot, c.title),
+                        "home_team": leg.home_team,
+                        "away_team": leg.away_team,
+                        "kickoff_utc": leg.kickoff_utc,
+                        "short_pick": _short_pick_label(leg),
+                        "reason": reason,
+                    }
+                )
+    return shifts
+
+
+def format_adverse_shifts_message(shifts: list[dict[str, Any]]) -> str:
+    """Format concise pre-match warning for adverse odds/lineup shifts on open coupon legs."""
+    header = "⚠️ <b>Maç Önü Kritik Değişim Uyarısı</b>"
+    blocks: list[str] = []
+    for s in shifts:
+        ko = _fmt_tr_time(s["kickoff_utc"])
+        blocks.append(
+            "<blockquote>"
+            f"<b>{html.escape(s['coupon_title'])}</b> · <code>{ko}</code>\n"
+            f"{html.escape(s['home_team'])} – {html.escape(s['away_team'])}\n"
+            f"<b>{html.escape(s['short_pick'])}</b>\n"
+            f"<i>{html.escape(s['reason'])}</i>"
+            "</blockquote>"
+        )
+    return header + "\n\n" + "\n\n".join(blocks)
+
+
+# ── Feature 5: Weekly Bankroll & 5-Strategy Profit/ROI Scorecard ──────────────────────────
+
+
+def build_strategy_scorecard(
+    archive_dir: Path,
+    state: dict[str, Any],
+    *,
+    now_utc: datetime,
+) -> dict[str, Any]:
+    """Aggregate all settled coupons across JSONL archive + state into per-strategy ROI stats."""
+    by_cid: dict[str, CouponRecord] = {}
+    if archive_dir.exists():
+        for path in sorted(archive_dir.glob("coupons_*.jsonl")):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    c = CouponRecord.model_validate_json(line)
+                    by_cid[c.coupon_id] = c
+                except Exception:
+                    continue
+    for raw in state.get("settled_coupons", []):
+        try:
+            c = CouponRecord.model_validate(raw)
+            by_cid[c.coupon_id] = c
+        except Exception:
+            continue
+
+    settled_all = list(by_cid.values())
+    week_cutoff = now_utc - timedelta(days=7)
+    week_coupons = [
+        c for c in settled_all if c.settled_at_utc is not None and c.settled_at_utc >= week_cutoff
+    ]
+
+    by_slot: dict[int, dict[str, Any]] = {}
+    for slot in range(1, 6):
+        sc = [c for c in settled_all if c.slot == slot]
+        staked = round(sum(c.stake_tl for c in sc), 2)
+        returned = round(sum(c.payout_tl for c in sc), 2)
+        net = round(returned - staked, 2)
+        roi = round((net / staked) * 100.0, 1) if staked > 0 else 0.0
+        by_slot[slot] = {
+            "slot": slot,
+            "name": SLOT_LABELS.get(slot, f"Kupon {slot}"),
+            "played": len(sc),
+            "won": sum(1 for c in sc if c.status == "WON"),
+            "lost": sum(1 for c in sc if c.status == "LOST"),
+            "staked_tl": staked,
+            "returned_tl": returned,
+            "net_tl": net,
+            "roi_pct": roi,
+        }
+
+    avail = float(state.get("available_balance_tl", 0.0))
+    active = [CouponRecord.model_validate(c) for c in state.get("active_coupons", [])]
+    reserved = round(sum(c.stake_tl for c in active if c.status == "PENDING"), 2)
+    equity = round(avail + reserved, 2)
+    initial = float(state.get("initial_bankroll_tl", 5000.0))
+    total_staked = float(state.get("total_staked_tl", 0.0))
+    total_returned = float(state.get("total_returned_tl", 0.0))
+    settled_staked = round(total_staked - reserved, 2)
+    overall_roi = round(((total_returned - settled_staked) / settled_staked) * 100.0, 1) if settled_staked > 0 else 0.0
+
+    w_staked = round(sum(c.stake_tl for c in week_coupons), 2)
+    w_returned = round(sum(c.payout_tl for c in week_coupons), 2)
+
+    return {
+        "initial_tl": initial,
+        "equity_tl": equity,
+        "available_tl": avail,
+        "reserved_tl": reserved,
+        "overall_net_tl": round(equity - initial, 2),
+        "overall_roi_pct": overall_roi,
+        "won_total": int(state.get("won_coupons_count", 0)),
+        "lost_total": int(state.get("lost_coupons_count", 0)),
+        "void_total": int(state.get("void_coupons_count", 0)),
+        "week_played": len(week_coupons),
+        "week_won": sum(1 for c in week_coupons if c.status == "WON"),
+        "week_net_tl": round(w_returned - w_staked, 2),
+        "slots": [by_slot[i] for i in range(1, 6)],
+    }
+
+
+def format_weekly_scorecard_message(scorecard: dict[str, Any], *, title: str = "Haftalık Kasa & Strateji Karnesi") -> str:
+    """Format the bankroll & per-strategy ROI scorecard."""
+    header = (
+        f"<b>iddaadayiz · {html.escape(title)}</b>\n"
+        f"Kasa <b>{_fmt_tl(scorecard['initial_tl'])} → {_fmt_tl(scorecard['equity_tl'])}</b>\n"
+        f"Genel Net <b>{_fmt_tl(scorecard['overall_net_tl'], signed=True)}</b> "
+        f"<i>({scorecard['overall_roi_pct']:+.1f}%)</i> · "
+        f"<b>{scorecard['won_total']}G {scorecard['lost_total']}M</b>"
+    )
+    if scorecard["week_played"] > 0:
+        header += (
+            f"\nSon 7 Gün: <b>{scorecard['week_won']}/{scorecard['week_played']}</b> kupon · "
+            f"<b>{_fmt_tl(scorecard['week_net_tl'], signed=True)}</b>"
+        )
+
+    lines = ["<b>Strateji Performansı</b>"]
+    played_slots = [s for s in scorecard["slots"] if s["played"] > 0]
+    if not played_slots:
+        lines.append("<i>Henüz sonuçlanan kupon bulunmuyor.</i>")
+    else:
+        for s in played_slots:
+            badge = "✅" if s["net_tl"] > 0 else ("⚪" if abs(s["net_tl"]) < 1e-6 else "❌")
+            lines.append(
+                f"{badge} <b>{s['slot']} · {html.escape(s['name'])}</b>\n"
+                f"   {s['won']}/{s['played']} tuttu · <b>{_fmt_tl(s['net_tl'], signed=True)}</b> <i>({s['roi_pct']:+.1f}%)</i>"
+            )
+    return header + "\n\n<blockquote>" + "\n".join(lines) + "</blockquote>"
+
+
+def format_bankroll_summary_message(state: dict[str, Any]) -> str:
+    """Compact `/kasa` response."""
+    active = [CouponRecord.model_validate(c) for c in state.get("active_coupons", [])]
+    avail = float(state.get("available_balance_tl", 0.0))
+    reserved = round(sum(c.stake_tl for c in active if c.status == "PENDING"), 2)
+    equity = round(avail + reserved, 2)
+    initial = float(state.get("initial_bankroll_tl", 5000.0))
+    total_staked = float(state.get("total_staked_tl", 0.0))
+    total_returned = float(state.get("total_returned_tl", 0.0))
+    settled_staked = round(total_staked - reserved, 2)
+    roi_pct = round(((total_returned - settled_staked) / settled_staked) * 100.0, 1) if settled_staked > 0 else 0.0
+    net_tl = round(equity - initial, 2)
+    won = int(state.get("won_coupons_count", 0))
+    lost = int(state.get("lost_coupons_count", 0))
+    void = int(state.get("void_coupons_count", 0))
+    rec = f"{won}G {lost}M" + (f" {void}İ" if void > 0 else "")
+    pot = round(sum(c.potential_payout_tl for c in active if c.status == "PENDING"), 2)
+
+    return (
+        f"<b>iddaadayiz · Kasa Özeti</b>\n\n"
+        f"<blockquote>Toplam Kasa: <b>{_fmt_tl(equity)}</b>\n"
+        f"Nakit: <b>{_fmt_tl(avail)}</b> · Oyunda: <b>{_fmt_tl(reserved)}</b>\n"
+        f"Net Kâr/Zarar: <b>{_fmt_tl(net_tl, signed=True)}</b> <i>({roi_pct:+.1f}%)</i>\n"
+        f"Skor: <b>{rec}</b> · Aktif Tur: <b>#{int(state.get('current_round_id', 0))}</b> ({len(active)} kupon)\n"
+        f"Açık Olası Dönüş: <b>{_fmt_tl(pot)}</b></blockquote>"
+    )
+
+
+# ── Telegram Bot API Transport Helpers ────────────────────────────────────────────────────
+
+
+def _site_reply_markup() -> dict[str, Any]:
+    return {
+        "inline_keyboard": [
+            [{"text": "Kuponları Sitede Aç ↗", "url": SITE_COUPONS_URL}]
+        ]
+    }
+
+
 def _send_telegram_html(
     client: httpx.Client,
     *,
@@ -301,7 +764,7 @@ def _send_telegram_html(
     chat_id: str,
     text: str,
     with_site_button: bool = True,
-) -> None:
+) -> int | None:
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
     payload: dict[str, Any] = {
         "chat_id": chat_id,
@@ -310,17 +773,229 @@ def _send_telegram_html(
         "disable_web_page_preview": True,
     }
     if with_site_button:
-        payload["reply_markup"] = {
-            "inline_keyboard": [
-                [{"text": "Kuponları Sitede Aç ↗", "url": SITE_COUPONS_URL}]
-            ]
-        }
+        payload["reply_markup"] = _site_reply_markup()
     resp = client.post(url, json=payload, timeout=20.0)
     if resp.status_code != 200:
         raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:240]}")
     body = resp.json()
     if not body.get("ok"):
         raise RuntimeError(f"Telegram API ok=false: {str(body.get('description') or body)[:240]}")
+    res = body.get("result")
+    if isinstance(res, dict) and res.get("message_id") is not None:
+        return int(res["message_id"])
+    return None
+
+
+def _edit_telegram_html(
+    client: httpx.Client,
+    *,
+    bot_token: str,
+    chat_id: str,
+    message_id: int,
+    text: str,
+    with_site_button: bool = True,
+) -> bool:
+    url = f"https://api.telegram.org/bot{bot_token}/editMessageText"
+    payload: dict[str, Any] = {
+        "chat_id": chat_id,
+        "message_id": message_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    if with_site_button:
+        payload["reply_markup"] = _site_reply_markup()
+    resp = client.post(url, json=payload, timeout=20.0)
+    if resp.status_code == 200:
+        body = resp.json()
+        return bool(body.get("ok"))
+    low = resp.text.lower()
+    if resp.status_code == 400 and (
+        "message is not modified" in low
+        or "message to edit not found" in low
+        or "message can't be edited" in low
+    ):
+        return False
+    raise RuntimeError(f"editMessageText HTTP {resp.status_code}: {resp.text[:240]}")
+
+
+def _pin_telegram_message(
+    client: httpx.Client,
+    *,
+    bot_token: str,
+    chat_id: str,
+    message_id: int,
+) -> bool:
+    url = f"https://api.telegram.org/bot{bot_token}/pinChatMessage"
+    try:
+        resp = client.post(
+            url,
+            json={"chat_id": chat_id, "message_id": message_id, "disable_notification": True},
+            timeout=15.0,
+        )
+        return resp.status_code == 200 and bool(resp.json().get("ok"))
+    except Exception:
+        return False
+
+
+def _register_bot_commands(client: httpx.Client, *, bot_token: str) -> bool:
+    url = f"https://api.telegram.org/bot{bot_token}/setMyCommands"
+    try:
+        resp = client.post(url, json={"commands": BOT_COMMANDS}, timeout=15.0)
+        return resp.status_code == 200 and bool(resp.json().get("ok"))
+    except Exception:
+        return False
+
+
+def _process_pending_commands(
+    client: httpx.Client,
+    *,
+    bot_token: str,
+    chat_id: str,
+    last_update_id: int,
+    archive_dir: Path,
+    state: dict[str, Any],
+    snapshot: PublicSnapshot | None,
+    now_utc: datetime,
+) -> tuple[int, int]:
+    """Poll `getUpdates` (skips silently on HTTP 409 if webhook is active) & reply to owner commands."""
+    url = f"https://api.telegram.org/bot{bot_token}/getUpdates"
+    params: dict[str, Any] = {"timeout": 1, "limit": 20, "allowed_updates": '["message"]'}
+    if last_update_id > 0:
+        params["offset"] = last_update_id + 1
+
+    try:
+        resp = client.get(url, params=params, timeout=15.0)
+    except Exception:
+        return last_update_id, 0
+
+    # HTTP 409 means a Cloudflare Worker webhook is active — coexist silently!
+    if resp.status_code == 409 or resp.status_code != 200:
+        return last_update_id, 0
+
+    body = resp.json()
+    if not body.get("ok"):
+        return last_update_id, 0
+
+    updates = body.get("result") or []
+    new_offset = last_update_id
+    cmds_to_run: list[str] = []
+
+    for upd in updates:
+        uid = int(upd.get("update_id", 0))
+        if uid > new_offset:
+            new_offset = uid
+        msg = upd.get("message") or {}
+        from_cid = str((msg.get("chat") or {}).get("id") or "")
+        if from_cid != str(chat_id):
+            continue  # Strictly ignore any chat other than owner's TELEGRAM_CHAT_ID
+        text = str(msg.get("text") or "").strip()
+        if not text.startswith("/"):
+            continue
+        cmd = text.split()[0].split("@")[0].lower()
+        if cmd not in cmds_to_run:
+            cmds_to_run.append(cmd)
+
+    sent = 0
+    for cmd in cmds_to_run:
+        if cmd == "/kasa":
+            _send_telegram_html(
+                client,
+                bot_token=bot_token,
+                chat_id=chat_id,
+                text=format_bankroll_summary_message(state),
+                with_site_button=True,
+            )
+            sent += 1
+        elif cmd == "/kupon":
+            active = [CouponRecord.model_validate(c) for c in state.get("active_coupons", [])]
+            if not active:
+                _send_telegram_html(
+                    client,
+                    bot_token=bot_token,
+                    chat_id=chat_id,
+                    text="<b>iddaadayiz</b>\nŞu an açık kupon bulunmuyor; yeni bülten bekleniyor.",
+                    with_site_button=True,
+                )
+                sent += 1
+            else:
+                avail = float(state.get("available_balance_tl", 0.0))
+                res = round(sum(c.stake_tl for c in active if c.status == "PENDING"), 2)
+                msgs = format_new_round_messages(
+                    active,
+                    round_id=int(state.get("current_round_id", 0)),
+                    total_equity_tl=round(avail + res, 2),
+                    available_balance_tl=avail,
+                    reserved_tl=res,
+                )
+                for i, mtext in enumerate(msgs):
+                    _send_telegram_html(
+                        client,
+                        bot_token=bot_token,
+                        chat_id=chat_id,
+                        text=mtext,
+                        with_site_button=(i == len(msgs) - 1),
+                    )
+                    sent += 1
+        elif cmd == "/gununmaclari":
+            picks = select_top_mbs1_singles(snapshot, now_utc=now_utc, max_items=3) if snapshot else []
+            if picks:
+                _send_telegram_html(
+                    client,
+                    bot_token=bot_token,
+                    chat_id=chat_id,
+                    text=format_daily_mbs1_singles_message(picks, tr_date_str=_fmt_tr_date(now_utc)),
+                    with_site_button=True,
+                )
+            else:
+                _send_telegram_html(
+                    client,
+                    bot_token=bot_token,
+                    chat_id=chat_id,
+                    text="<b>iddaadayiz · Günün Teklileri (MBS 1)</b>\nÖnümüzdeki 28 saatte yüksek değerli MBS=1 tekli fırsatı bulunmuyor.",
+                    with_site_button=True,
+                )
+            sent += 1
+        elif cmd == "/karne":
+            sc = build_strategy_scorecard(archive_dir, state, now_utc=now_utc)
+            _send_telegram_html(
+                client,
+                bot_token=bot_token,
+                chat_id=chat_id,
+                text=format_weekly_scorecard_message(sc, title="Strateji & Kasa Karnesi"),
+                with_site_button=True,
+            )
+            sent += 1
+        elif cmd in ("/start", "/yardim", "/help"):
+            _send_telegram_html(
+                client,
+                bot_token=bot_token,
+                chat_id=chat_id,
+                text=(
+                    "<b>iddaadayiz Bot Komutları</b>\n\n"
+                    "<blockquote>/kasa — Güncel kasa, nakit ve ROI\n"
+                    "/kupon — Aktif kombine kuponlar ve canlı durum\n"
+                    "/gununmaclari — Günün en sağlam MBS=1 teklileri\n"
+                    "/karne — Strateji bazlı kâr/zarar karnesi</blockquote>"
+                ),
+                with_site_button=True,
+            )
+            sent += 1
+
+    return new_offset, sent
+
+
+# ── Main Synchronization Entry Point ──────────────────────────────────────────────────────
+
+
+def _load_snapshot_fallback(archive_dir: Path) -> PublicSnapshot | None:
+    snap_path = archive_dir.parent / "public" / "snapshot.json"
+    if not snap_path.exists():
+        return None
+    try:
+        return PublicSnapshot.model_validate_json(snap_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
 
 
 def sync_telegram_notifications(
@@ -330,8 +1005,11 @@ def sync_telegram_notifications(
     chat_id: str | None = None,
     strict: bool = False,
     force_active: bool = False,
+    snapshot: PublicSnapshot | None = None,
+    mode: str = "refresh",
+    now_utc: datetime | None = None,
 ) -> dict[str, Any]:
-    """Send unnotified settled-coupon and new-round alerts, then persist cursors atomically."""
+    """Run all 6 Telegram notification & command features atomically with zero spam."""
     tok = (bot_token if bot_token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
     cid = (chat_id if chat_id is not None else os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
 
@@ -345,9 +1023,14 @@ def sync_telegram_notifications(
     if not state_path.exists():
         return {"sent_messages": 0, "skipped": "no_bankroll_state"}
 
+    ref_now = now_utc or datetime.now(timezone.utc)
+    tr_now = ref_now.astimezone(TR_TZ)
+    snap = snapshot if snapshot is not None else _load_snapshot_fallback(archive_dir)
+
     state = json.loads(state_path.read_text(encoding="utf-8"))
     active_coupons = [CouponRecord.model_validate(c) for c in state.get("active_coupons", [])]
     settled_coupons = [CouponRecord.model_validate(c) for c in state.get("settled_coupons", [])]
+    tg_meta: dict[str, Any] = dict(state.get("telegram_meta") or {})
 
     last_opened = int(state.get("last_notified_round_opened", 0))
     notified_settled_ids: list[str] = list(state.get("notified_settled_coupon_ids", []))
@@ -367,21 +1050,82 @@ def sync_telegram_notifications(
     unnotified_settled = [c for c in reversed(settled_coupons) if c.coupon_id not in notified_set]
     need_new_round = bool(active_coupons) and (force_active or current_round_id > last_opened)
 
-    if not unnotified_settled and not need_new_round:
-        return {
-            "sent_messages": 0,
-            "notified_settled": 0,
-            "notified_round": None,
-            "skipped": "already_up_to_date",
-        }
-
     sent_messages = 0
+    edited_messages = 0
+    command_replies = 0
     notified_settled_now = 0
     notified_round_now: int | None = None
+    sent_daily_singles = False
+    sent_weekly_scorecard = False
+    sent_shift_alerts = 0
+    pinned_msg_id: int | None = None
     state_dirty = False
 
     try:
         with httpx.Client(follow_redirects=True) as client:
+            # 0. Register Telegram '/' command menu once
+            if not tg_meta.get("commands_registered"):
+                if _register_bot_commands(client, bot_token=tok):
+                    tg_meta["commands_registered"] = True
+                    state_dirty = True
+
+            # 1. Layer A: Poll & answer pending owner commands (/kasa, /kupon, /gununmaclari, /karne)
+            prev_uid = int(tg_meta.get("last_update_id", 0))
+            new_uid, cmd_cnt = _process_pending_commands(
+                client,
+                bot_token=tok,
+                chat_id=cid,
+                last_update_id=prev_uid,
+                archive_dir=archive_dir,
+                state=state,
+                snapshot=snap,
+                now_utc=ref_now,
+            )
+            if new_uid != prev_uid:
+                tg_meta["last_update_id"] = new_uid
+                state_dirty = True
+            command_replies += cmd_cnt
+            sent_messages += cmd_cnt
+
+            # 2. Live in-place edit (editMessageText) of tracked round board when legs finish
+            tracked_round_id = int(tg_meta.get("active_round_id", 0))
+            tracked_msg_ids: list[int] = [int(x) for x in (tg_meta.get("active_round_message_ids") or [])]
+            tracked_hashes: list[str] = list(tg_meta.get("active_round_last_hashes") or [])
+            if tracked_round_id > 0 and tracked_msg_ids:
+                round_coupons_map: dict[str, CouponRecord] = {}
+                for c in settled_coupons:
+                    if c.round_id == tracked_round_id:
+                        round_coupons_map[c.coupon_id] = c
+                for c in active_coupons:
+                    if c.round_id == tracked_round_id:
+                        round_coupons_map[c.coupon_id] = c
+                round_coupons = sorted(round_coupons_map.values(), key=lambda x: x.slot)
+                if round_coupons:
+                    live_msgs = format_new_round_messages(
+                        round_coupons,
+                        round_id=tracked_round_id,
+                        total_equity_tl=equity,
+                        available_balance_tl=avail,
+                        reserved_tl=reserved if tracked_round_id == current_round_id else 0.0,
+                    )
+                    if len(live_msgs) == len(tracked_msg_ids):
+                        new_hashes = [_sha256_text(m) for m in live_msgs]
+                        for idx, (mid, mtext, nh) in enumerate(zip(tracked_msg_ids, live_msgs, new_hashes)):
+                            old_h = tracked_hashes[idx] if idx < len(tracked_hashes) else ""
+                            if nh != old_h:
+                                if _edit_telegram_html(
+                                    client,
+                                    bot_token=tok,
+                                    chat_id=cid,
+                                    message_id=mid,
+                                    text=mtext,
+                                    with_site_button=(idx == len(live_msgs) - 1),
+                                ):
+                                    edited_messages += 1
+                                state_dirty = True
+                        tg_meta["active_round_last_hashes"] = new_hashes
+
+            # 3. Settled coupons notification (with ✅ / ❌ / İY scores)
             if unnotified_settled:
                 msgs = format_settled_coupons_messages(
                     unnotified_settled,
@@ -410,6 +1154,7 @@ def sync_telegram_notifications(
                 notified_settled_now = len(unnotified_settled)
                 state_dirty = True
 
+            # 4. New round notification + save message_ids for live edits + silent auto-pin
             if need_new_round:
                 msgs = format_new_round_messages(
                     active_coupons,
@@ -418,21 +1163,92 @@ def sync_telegram_notifications(
                     available_balance_tl=avail,
                     reserved_tl=reserved,
                 )
+                new_ids: list[int] = []
                 for idx, text in enumerate(msgs):
-                    _send_telegram_html(
+                    mid = _send_telegram_html(
                         client,
                         bot_token=tok,
                         chat_id=cid,
                         text=text,
                         with_site_button=(idx == len(msgs) - 1),
                     )
+                    if mid is not None:
+                        new_ids.append(mid)
                     sent_messages += 1
                 state["last_notified_round_opened"] = current_round_id
                 notified_round_now = current_round_id
+                tg_meta["active_round_id"] = current_round_id
+                tg_meta["active_round_message_ids"] = new_ids
+                tg_meta["active_round_last_hashes"] = [_sha256_text(m) for m in msgs]
+                if new_ids:
+                    if _pin_telegram_message(client, bot_token=tok, chat_id=cid, message_id=new_ids[0]):
+                        tg_meta["pinned_message_id"] = new_ids[0]
+                        pinned_msg_id = new_ids[0]
                 state_dirty = True
+
+            # 5. Pre-match adverse lineup / sharp odds drift alert on active legs
+            if snap is not None and active_coupons:
+                notified_shifts: list[str] = list(tg_meta.get("notified_shift_leg_keys") or [])
+                shifts = detect_adverse_coupon_shifts(
+                    active_coupons,
+                    snap,
+                    now_utc=ref_now,
+                    already_notified_keys=set(notified_shifts),
+                )
+                if shifts:
+                    _send_telegram_html(
+                        client,
+                        bot_token=tok,
+                        chat_id=cid,
+                        text=format_adverse_shifts_message(shifts),
+                        with_site_button=True,
+                    )
+                    sent_messages += 1
+                    sent_shift_alerts = len(shifts)
+                    notified_shifts.extend(s["key"] for s in shifts)
+                    tg_meta["notified_shift_leg_keys"] = notified_shifts[-120:]
+                    state_dirty = True
+
+            # 6. Morning 08:30 TR (`full` mode): Top 3 MBS=1 Singles (once per TR day)
+            if mode == "full" and snap is not None:
+                tr_day = tr_now.strftime("%Y-%m-%d")
+                if tg_meta.get("last_daily_singles_date") != tr_day:
+                    picks = select_top_mbs1_singles(snap, now_utc=ref_now, max_items=3)
+                    if picks:
+                        _send_telegram_html(
+                            client,
+                            bot_token=tok,
+                            chat_id=cid,
+                            text=format_daily_mbs1_singles_message(picks, tr_date_str=tr_now.strftime("%d.%m")),
+                            with_site_button=True,
+                        )
+                        sent_messages += 1
+                        sent_daily_singles = True
+                        tg_meta["last_daily_singles_date"] = tr_day
+                        state_dirty = True
+
+            # 7. Monday 08:30 TR (`full` mode): Weekly Bankroll & Strategy Scorecard (once per ISO week)
+            if mode == "full" and tr_now.weekday() == 0 and int(state.get("settled_coupons_count", 0)) > 0:
+                iso_year, iso_week, _ = tr_now.isocalendar()
+                iso_key = f"{iso_year}-W{iso_week:02d}"
+                if tg_meta.get("last_weekly_report_iso_week") != iso_key:
+                    sc = build_strategy_scorecard(archive_dir, state, now_utc=ref_now)
+                    _send_telegram_html(
+                        client,
+                        bot_token=tok,
+                        chat_id=cid,
+                        text=format_weekly_scorecard_message(sc),
+                        with_site_button=True,
+                    )
+                    sent_messages += 1
+                    sent_weekly_scorecard = True
+                    tg_meta["last_weekly_report_iso_week"] = iso_key
+                    state_dirty = True
+
     except Exception as exc:
         safe_err = str(exc).replace(tok, "***")
         if state_dirty:
+            state["telegram_meta"] = tg_meta
             tmp = state_path.with_suffix(".json.tmp")
             tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
             tmp.replace(state_path)
@@ -440,20 +1256,47 @@ def sync_telegram_notifications(
             raise RuntimeError(f"Telegram bildirimi gönderilemedi: {safe_err}") from None
         return {
             "sent_messages": sent_messages,
+            "edited_messages": edited_messages,
+            "command_replies": command_replies,
             "notified_settled": notified_settled_now,
             "notified_round": notified_round_now,
             "error": safe_err,
         }
 
     if state_dirty:
+        state["telegram_meta"] = tg_meta
         tmp = state_path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(state_path)
 
+    if (
+        sent_messages == 0
+        and edited_messages == 0
+        and not state_dirty
+    ):
+        return {
+            "sent_messages": 0,
+            "edited_messages": 0,
+            "command_replies": 0,
+            "notified_settled": 0,
+            "notified_round": None,
+            "pinned_message_id": None,
+            "sent_daily_singles": False,
+            "sent_weekly_scorecard": False,
+            "sent_shift_alerts": 0,
+            "skipped": "already_up_to_date",
+        }
+
     return {
         "sent_messages": sent_messages,
+        "edited_messages": edited_messages,
+        "command_replies": command_replies,
         "notified_settled": notified_settled_now,
         "notified_round": notified_round_now,
+        "pinned_message_id": pinned_msg_id,
+        "sent_daily_singles": sent_daily_singles,
+        "sent_weekly_scorecard": sent_weekly_scorecard,
+        "sent_shift_alerts": sent_shift_alerts,
     }
 
 
@@ -465,6 +1308,12 @@ def main() -> int:
         action="store_true",
         help="Re-send the currently active coupon round even if already notified",
     )
+    parser.add_argument(
+        "--mode",
+        choices=["full", "refresh"],
+        default="refresh",
+        help="Pipeline mode (full enables morning MBS=1 singles & Monday weekly scorecard)",
+    )
     args = parser.parse_args()
 
     archive_dir = Path(__file__).resolve().parents[3] / "data" / "archive"
@@ -473,6 +1322,7 @@ def main() -> int:
             archive_dir,
             strict=True,
             force_active=args.force_active,
+            mode=args.mode,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0

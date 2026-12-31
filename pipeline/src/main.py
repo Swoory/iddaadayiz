@@ -474,7 +474,13 @@ async def run_pipeline(mode: str, *, skip_cache_update: bool = False) -> dict[st
     commit_bankroll()
 
     # 7.6 Send optional one-way Telegram coupon/bankroll alerts (fail-open: never blocks published data)
-    telegram_res = sync_telegram_notifications(ARCHIVE_DIR, strict=False)
+    telegram_res = sync_telegram_notifications(
+        ARCHIVE_DIR,
+        strict=False,
+        snapshot=snapshot,
+        mode=mode,
+        now_utc=now_utc,
+    )
 
     # 8. Write audit trail + 30-day automatic pruning
     run_summary = {
