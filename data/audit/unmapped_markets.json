@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-12-31T12:35:16.359024+00:00",
-  "count": 1,
+  "updated_at_utc": "2026-12-31T21:23:44.232753+00:00",
+  "count": 3,
   "items": [
     {
       "market_key": "2_718",
@@ -53,6 +53,38 @@
         "0-3 0-3",
         "0-3 4+",
         "4+ 4+"
+      ]
+    },
+    {
+      "market_key": "2_917",
+      "market_name": "Takım Taç Atışı",
+      "line": null,
+      "outcomes": [
+        "Bournemouth 19+",
+        "Bournemouth 21+",
+        "Bournemouth 23+",
+        "Aston Villa 17+",
+        "Aston Villa 19+",
+        "Aston Villa 21+",
+        "Toplam 37+",
+        "Toplam 39+",
+        "Toplam 41+"
+      ]
+    },
+    {
+      "market_key": "2_918",
+      "market_name": "Takım Kale Vuruşu",
+      "line": null,
+      "outcomes": [
+        "Bournemouth 9+",
+        "Bournemouth 10+",
+        "Bournemouth 11+",
+        "Aston Villa 11+",
+        "Aston Villa 12+",
+        "Aston Villa 13+",
+        "Toplam 19+",
+        "Toplam 21+",
+        "Toplam 23+"
       ]
     }
   ]
