@@ -1725,16 +1725,29 @@
       "note": "Kupon 5 · Yüksek Oran Mantıklı Kombine oynandı (4 maç, oran 8.15)"
     }
   ],
-  "last_notified_round_opened": 2,
+  "last_notified_round_opened": 3,
   "notified_settled_coupon_ids": [
     "R001-K4",
     "R001-K1",
     "R001-K2",
     "R001-K3",
-    "R001-K5"
+    "R001-K5",
+    "R002-K1",
+    "R002-K2",
+    "R002-K3",
+    "R002-K4",
+    "R002-K5"
   ],
   "telegram_meta": {
     "commands_registered": true,
-    "last_update_id": 810203462
+    "last_update_id": 810203462,
+    "active_round_id": 3,
+    "active_round_message_ids": [
+      28
+    ],
+    "active_round_last_hashes": [
+      "f4dd1d7b417a8b39"
+    ],
+    "pinned_message_id": 28
   }
 }
