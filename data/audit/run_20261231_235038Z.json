@@ -1,0 +1,24 @@
+{
+  "run_at_utc": "2026-12-31T23:50:38.453817+00:00",
+  "mode": "refresh",
+  "status": "ok",
+  "total_fixtures": 404,
+  "ready_or_partial": 111,
+  "tier1_count": 43,
+  "unmatched_count": 23,
+  "unmapped_market_types": 3,
+  "archived_new_predictions": 0,
+  "graded_matches_total": 141,
+  "void_matches_total": 1,
+  "bankroll_equity_tl": 3700.0,
+  "bankroll_available_tl": 3180.0,
+  "open_coupons": 5,
+  "current_round_id": 3,
+  "telegram": {
+    "sent_messages": 0,
+    "skipped": "deferred"
+  },
+  "iddaa_http_requests": 140,
+  "betradar_http_requests": 263,
+  "bootstrap_stats": {}
+}
