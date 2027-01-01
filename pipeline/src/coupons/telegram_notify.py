@@ -54,7 +54,7 @@ SLOT_LABELS: dict[int, str] = {
     2: "Dengeli Model",
     3: "Değer Fırsatı",
     4: "Gol ve Tempo",
-    5: "Yüksek Oran",
+    5: "Yüksek Güven 10+",
 }
 
 BOT_COMMANDS: list[dict[str, str]] = [
@@ -108,7 +108,8 @@ def _short_coupon_title(slot: int, title: str) -> str:
     """Shorten coupon title for single-line mobile readability."""
     clean = re.sub(r"^Kupon\s+\d+\s*[·\-:]\s*", "", title.strip())
     clean = clean.replace(" (+EV)", "").replace("(+EV)", "")
-    clean = clean.replace("Yüksek Oran Mantıklı Kombine", "Yüksek Oran")
+    clean = clean.replace("Yüksek Oran Mantıklı Kombine", "Yüksek Güven 10+")
+    clean = clean.replace("Yüksek Güven 10+ Oran", "Yüksek Güven 10+")
     clean = clean.strip() or title.strip()
     return f"{slot} · {clean}"
 
@@ -518,14 +519,35 @@ def _truncate_copy_text(text: str) -> str:
 
 
 def _build_coupon_copy_text(c: CouponRecord) -> str:
-    """Build a crisp clipboard summary strictly <= 255 chars for Telegram CopyTextButton."""
+    """Build a crisp clipboard summary strictly <= 255 chars (progressive compact tiers for 6-8 leg K5)."""
     slot_name = SLOT_LABELS.get(c.slot, f"Kupon {c.slot}")
-    lines = [f"K{c.slot} {slot_name} (Oran {c.effective_total_odds:.2f} | {_fmt_tl(c.stake_tl)})"]
+    stake_s = _fmt_tl(c.stake_tl)
+
+    # Tier 1: Full format (ideal for 2-4 legs)
+    lines1 = [f"K{c.slot} {slot_name} (Oran {c.effective_total_odds:.2f} | {stake_s})"]
     for leg in c.legs:
-        ko = _fmt_tr_time(leg.kickoff_utc)
-        sp = _short_pick_label(leg)
-        lines.append(f"• {ko} {leg.home_team}-{leg.away_team}: {sp} ({leg.odds_iddaa:.2f})")
-    return _truncate_copy_text("\n".join(lines))
+        lines1.append(f"• {_fmt_tr_time(leg.kickoff_utc)} {leg.home_team}-{leg.away_team}: {_short_pick_label(leg)} ({leg.odds_iddaa:.2f})")
+    t1 = "\n".join(lines1)
+    if len(t1) <= MAX_COPY_TEXT_LEN:
+        return t1
+
+    # Tier 2: Medium format (fits 5-6 legs)
+    lines2 = [f"K{c.slot} {slot_name} ({c.effective_total_odds:.2f} | {stake_s})"]
+    for leg in c.legs:
+        h = leg.home_team[:12].strip()
+        a = leg.away_team[:12].strip()
+        lines2.append(f"{_fmt_tr_time(leg.kickoff_utc)} {h}-{a} {_short_pick_label(leg)} {leg.odds_iddaa:.2f}")
+    t2 = "\n".join(lines2)
+    if len(t2) <= MAX_COPY_TEXT_LEN:
+        return t2
+
+    # Tier 3: Ultra-compact format (fits all 7-8 legs cleanly <= 255 chars without cutting final legs)
+    lines3 = [f"K{c.slot} ({c.effective_total_odds:.2f}|{stake_s})"]
+    for leg in c.legs:
+        h = leg.home_team[:9].strip()
+        a = leg.away_team[:9].strip()
+        lines3.append(f"{h}-{a} {_short_pick_label(leg)} {leg.odds_iddaa:.2f}")
+    return _truncate_copy_text("\n".join(lines3))
 
 
 def _coupon_reply_markup(coupons: list[CouponRecord], *, for_channel: bool = False) -> dict[str, Any]:

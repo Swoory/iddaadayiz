@@ -9,7 +9,7 @@ const STRATEGY_META: Array<{ slot: number; name: string }> = [
   { slot: 2, name: 'Dengeli Model' },
   { slot: 3, name: 'Değer Fırsatı (+EV)' },
   { slot: 4, name: 'Gol ve Tempo' },
-  { slot: 5, name: 'Yüksek Oran Mantıklı Kombine' },
+  { slot: 5, name: 'Yüksek Güven 10+ Oran' },
 ];
 
 interface BankrollCouponsProps {

@@ -820,6 +820,8 @@ def test_ht_ft_exact_score_4plus_buckets_and_throwin_goalkick_locked() -> None:
 
 
 def test_sharp_two_leg_coupon_builder_and_per_market_calibrator() -> None:
+    from src.coupons.telegram_notify import MAX_COPY_TEXT_LEN, _build_coupon_copy_text
+
     snap = load_rich_test_snapshot(PUBLIC_DIR)
     coupons, _ = build_five_combined_coupons(
         snap,
@@ -831,7 +833,18 @@ def test_sharp_two_leg_coupon_builder_and_per_market_calibrator() -> None:
     for c in coupons:
         if c.slot <= 4:
             assert len(c.legs) <= 3  # 2-leg sharp core (3 only on MBS=3 fallback)
-        assert len(c.legs) <= 3, f"4-leg parlays must be eliminated: {c.coupon_id} has {len(c.legs)} legs"
+        else:
+            # Kupon 5 · Yüksek Güven 10+ Oran (Seçenek B)
+            assert c.stake_tl == 100.0, f"Kupon 5 must stay at minimum 100 TL stake, got {c.stake_tl}"
+            assert c.initial_total_odds >= 10.0, f"Kupon 5 on rich bulletin must reach 10+ odds, got {c.initial_total_odds}"
+            assert 4 <= len(c.legs) <= 8
+            for leg in c.legs:
+                assert leg.confidence_score >= 72
+                assert leg.p_model >= 0.56
+            copy_txt = _build_coupon_copy_text(c)
+            assert len(copy_txt) <= MAX_COPY_TEXT_LEN
+            assert len(copy_txt.splitlines()) == len(c.legs) + 1
+            assert "…" not in copy_txt
 
     # Per-market Platt/Dirichlet walk-forward calibrator preserves P_FT normalization
     from src.models.calibrator import CalibrationReport, calibrate_goal_matrix_suite

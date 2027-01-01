@@ -38,7 +38,7 @@ const SLOT_NAMES = {
   2: "Dengeli Model",
   3: "Değer Fırsatı",
   4: "Gol ve Tempo",
-  5: "Yüksek Oran",
+  5: "Yüksek Güven 10+",
 };
 
 const FILTER_TITLES = {
@@ -158,11 +158,27 @@ function defaultReplyMarkup() {
 
 function buildCouponCopyText(c) {
   const name = SLOT_NAMES[c.slot] || `Kupon ${c.slot}`;
-  const lines = [`K${c.slot} ${name} (Oran ${Number(c.effective_total_odds).toFixed(2)} | ${fmtTL(c.stake_tl)})`];
-  for (const l of c.legs || []) {
-    lines.push(`• ${fmtTrTime(l.kickoff_utc)} ${l.home_team}-${l.away_team}: ${shortPick(l.market_name, l.line, l.pick)} (${Number(l.odds_iddaa).toFixed(2)})`);
-  }
-  return truncateCopy(lines.join("\n"));
+  const odds = Number(c.effective_total_odds).toFixed(2);
+  const stake = fmtTL(c.stake_tl);
+  const legs = c.legs || [];
+
+  const t1 = [
+    `K${c.slot} ${name} (Oran ${odds} | ${stake})`,
+    ...legs.map((l) => `• ${fmtTrTime(l.kickoff_utc)} ${l.home_team}-${l.away_team}: ${shortPick(l.market_name, l.line, l.pick)} (${Number(l.odds_iddaa).toFixed(2)})`),
+  ].join("\n");
+  if (t1.length <= MAX_COPY_TEXT_LEN) return t1;
+
+  const t2 = [
+    `K${c.slot} ${name} (${odds} | ${stake})`,
+    ...legs.map((l) => `${fmtTrTime(l.kickoff_utc)} ${String(l.home_team || "").slice(0, 12).trim()}-${String(l.away_team || "").slice(0, 12).trim()} ${shortPick(l.market_name, l.line, l.pick)} ${Number(l.odds_iddaa).toFixed(2)}`),
+  ].join("\n");
+  if (t2.length <= MAX_COPY_TEXT_LEN) return t2;
+
+  const t3 = [
+    `K${c.slot} (${odds}|${stake})`,
+    ...legs.map((l) => `${String(l.home_team || "").slice(0, 9).trim()}-${String(l.away_team || "").slice(0, 9).trim()} ${shortPick(l.market_name, l.line, l.pick)} ${Number(l.odds_iddaa).toFixed(2)}`),
+  ].join("\n");
+  return truncateCopy(t3);
 }
 
 function couponReplyMarkup(coupons) {

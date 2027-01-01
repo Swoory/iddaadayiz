@@ -82,12 +82,22 @@ HIGH_ODDS_LOGICAL_KINDS = {
     "FT_BTTS",
 }
 
+HIGH_CONF_ACCUMULATOR_KINDS = {
+    "FT_1X2",
+    "FT_DC",
+    "FT_OU",
+    "FT_BTTS",
+    "HOME_OU",
+    "AWAY_OU",
+    "COMBO_1X2_OU",
+}
+
 STRATEGY_GROWTH_MULT: dict[CouponStrategy, float] = {
     "SAFE_CORE": 1.40,
     "BALANCED_MAIN": 1.15,
     "VALUE_HUNTER": 1.10,
     "GOALS_TEMPO": 1.00,
-    "HIGH_ODDS_UPSIDE": 0.45,
+    "HIGH_ODDS_UPSIDE": 0.0,
 }
 
 
@@ -429,6 +439,89 @@ def _pick_legs(
     return []
 
 
+def _pick_high_conf_accumulator_legs(
+    scored_pool: list[tuple[float, _CandidatePick]],
+    *,
+    target_min_odds: float,
+    max_legs: int,
+    used_match_counts: dict[str, int],
+    max_match_reuse: int,
+    existing_signatures: set[frozenset[tuple[str, str, str | None, str]]],
+    max_unders_allowed: int = 1,
+) -> list[_CandidatePick]:
+    """Greedily build a high-confidence accumulator stopping as soon as odds >= target_min_odds.
+
+    Respects hard portfolio reuse ceiling (<= 2 always, prefers unused matches cap=1 first),
+    stops immediately at `target_min_odds` (up to `max_legs`), and on quiet bulletins gracefully
+    returns the best available >= 2-leg combination (Seçenek B).
+    """
+    best_per_match: list[_CandidatePick] = []
+    seen_mids: set[str] = set()
+    for _, cand in scored_pool:
+        if cand.match.id not in seen_mids:
+            seen_mids.add(cand.match.id)
+            best_per_match.append(cand)
+
+    chosen: list[_CandidatePick] = []
+    used_in_coupon: set[str] = set()
+    under_cnt = 0
+    cum_odds = 1.0
+
+    def _reached_target() -> bool:
+        if len(chosen) < 2:
+            return False
+        if len(chosen) < max(c.mbc for c in chosen):
+            return False
+        return cum_odds >= target_min_odds
+
+    caps = (1, 2) if max_match_reuse == 1 else (2,)
+    for cap in caps:
+        for cand in best_per_match:
+            if len(chosen) >= max_legs or _reached_target():
+                break
+            if cand.mbc > max_legs:
+                continue
+            mid = cand.match.id
+            if mid in used_in_coupon:
+                continue
+            if used_match_counts.get(mid, 0) >= cap:
+                continue
+            if cand.is_under and under_cnt >= max_unders_allowed:
+                continue
+            chosen.append(cand)
+            used_in_coupon.add(mid)
+            cum_odds *= cand.odds_iddaa
+            if cand.is_under:
+                under_cnt += 1
+
+    # Ensure MBS constraint is met (drop high-mbc tail if needed)
+    while len(chosen) >= 2 and len(chosen) < max(c.mbc for c in chosen):
+        chosen.pop()
+    if len(chosen) < 2:
+        return []
+
+    sig = frozenset((c.match.id, c.market_key, c.line, c.pick) for c in chosen)
+    if sig not in existing_signatures:
+        return chosen
+
+    # If signature collided with an earlier coupon, swap the last leg with next available match
+    prefix_ids = {c.match.id for c in chosen[:-1]}
+    for alt in best_per_match:
+        if alt.match.id in prefix_ids or alt.match.id == chosen[-1].match.id:
+            continue
+        if used_match_counts.get(alt.match.id, 0) >= 2:
+            continue
+        trial = chosen[:-1] + [alt]
+        if len(trial) < max(c.mbc for c in trial):
+            continue
+        if sum(1 for c in trial if c.is_under) > max_unders_allowed:
+            continue
+        t_sig = frozenset((c.match.id, c.market_key, c.line, c.pick) for c in trial)
+        if t_sig not in existing_signatures:
+            return trial
+    return []
+
+
 def _allocate_compounding_stakes(
     drafts: list[tuple[int, CouponStrategy, str, str, list[_CandidatePick]]],
     available_balance_tl: float,
@@ -454,13 +547,18 @@ def _allocate_compounding_stakes(
 
     weights: list[float] = []
     for _, strat, _, _, chosen in drafts:
+        mult = STRATEGY_GROWTH_MULT.get(strat, 1.0)
+        if mult <= 0.0:
+            weights.append(0.0)
+            continue
         comb_prob = math.prod(c.p_model for c in chosen)
         avg_edge = sum(c.devig_edge for c in chosen) / len(chosen)
-        mult = STRATEGY_GROWTH_MULT.get(strat, 1.0)
         w = max(0.05, comb_prob * (1.0 + max(0.0, avg_edge) * 2.0) * mult)
         weights.append(w)
 
     w_sum = sum(weights)
+    if w_sum <= 0.0:
+        return stakes
     exact_units = [(w / w_sum) * surplus_units for w in weights]
     floor_units = [int(math.floor(u)) for u in exact_units]
     rem = surplus_units - sum(floor_units)
@@ -536,10 +634,10 @@ def build_five_combined_coupons(
         (
             5,
             "HIGH_ODDS_UPSIDE",
-            "Kupon 5 · Yüksek Oran Mantıklı Kombine",
-            "En fazla 3 maçlı favori + gol/handikap kombinasyonlarıyla mantıklı yüksek oran",
-            min(3, n_avail),
-            0,
+            "Kupon 5 · Yüksek Güven 10+ Oran",
+            "En yüksek güvenli çekirdek maçlarla 10.00+ oran hedefleyen çoklu kombine",
+            min(8, n_avail),
+            1,
         ),
     ]
 
@@ -616,23 +714,42 @@ def build_five_combined_coupons(
                 and c.p_model >= 0.54
                 and 1.34 <= c.odds_iddaa <= 2.15
             ]
-        else:  # HIGH_ODDS_UPSIDE — Logical High Odds (max 3 legs, zero 4-leg parlays)
+        else:  # HIGH_ODDS_UPSIDE — Yüksek Güven 10+ Oran (5-8 high-confidence core picks, stop at >= 10.00)
             pool = [
                 (
-                    c.p_model
-                    * (c.confidence_score / 100.0)
-                    * (1.0 + min(0.10, c.devig_edge))
-                    * (1.0 + 0.32 * math.log(c.odds_iddaa))
-                    + (0.05 if c.match.tier == 1 else 0.0)
+                    (c.confidence_score / 100.0) * 0.85
+                    + c.p_model * 1.15
+                    + min(0.10, c.devig_edge) * 1.35
+                    + (0.06 if c.match.tier == 1 else 0.0)
                     + (0.025 if c.mbc == 1 else 0.0),
                     c,
                 )
                 for c in cands
-                if c.market_kind in HIGH_ODDS_LOGICAL_KINDS
-                and not c.is_under
-                and c.p_model >= 0.47
-                and 1.55 <= c.odds_iddaa <= 2.75
+                if c.market_kind in HIGH_CONF_ACCUMULATOR_KINDS
+                and c.confidence_score >= 72
+                and c.p_model >= 0.56
+                and 1.28 <= c.odds_iddaa <= 1.98
+                and c.devig_edge >= -0.038
             ]
+            # Seçenek B graceful supplement on quiet bulletins: prioritize strict high-conf first, then logical picks
+            if len({c.match.id for _, c in pool}) < 4:
+                strict_ids = {c.match.id for _, c in pool}
+                boosted = [(sc + 0.50, c) for sc, c in pool]
+                extra = [
+                    (
+                        (c.confidence_score / 100.0) * 0.70
+                        + c.p_model * 1.05
+                        + min(0.10, c.devig_edge) * 1.10
+                        + (0.05 if c.match.tier == 1 else 0.0),
+                        c,
+                    )
+                    for c in cands
+                    if c.match.id not in strict_ids
+                    and c.market_kind in (HIGH_CONF_ACCUMULATOR_KINDS | HIGH_ODDS_LOGICAL_KINDS)
+                    and c.p_model >= 0.48
+                    and 1.25 <= c.odds_iddaa <= 2.50
+                ]
+                pool = boosted + extra
 
         # Graceful fallback within strictly logical candidates if strict filter pool is small
         if len({c.match.id for _, c in pool}) < 2:
@@ -648,24 +765,35 @@ def build_five_combined_coupons(
             ]
 
         pool.sort(key=lambda x: x[0], reverse=True)
-        chosen = _pick_legs(
-            pool,
-            target_legs=max(2, target_legs),
-            used_match_counts=used_match_counts,
-            max_match_reuse=max_match_reuse,
-            existing_signatures=existing_sigs,
-            max_unders_allowed=max_unders,
-        )
-        # If 2-leg pick was blocked purely by MBS=3 on a tiny slate, allow 3-leg fallback
-        if len(chosen) < 2 and target_legs == 2 and n_avail >= 3:
-            chosen = _pick_legs(
+        if strat == "HIGH_ODDS_UPSIDE":
+            chosen = _pick_high_conf_accumulator_legs(
                 pool,
-                target_legs=3,
+                target_min_odds=10.0,
+                max_legs=min(8, n_avail),
                 used_match_counts=used_match_counts,
                 max_match_reuse=max_match_reuse,
                 existing_signatures=existing_sigs,
                 max_unders_allowed=max_unders,
             )
+        else:
+            chosen = _pick_legs(
+                pool,
+                target_legs=max(2, target_legs),
+                used_match_counts=used_match_counts,
+                max_match_reuse=max_match_reuse,
+                existing_signatures=existing_sigs,
+                max_unders_allowed=max_unders,
+            )
+            # If 2-leg pick was blocked purely by MBS=3 on a tiny slate, allow 3-leg fallback
+            if len(chosen) < 2 and target_legs == 2 and n_avail >= 3:
+                chosen = _pick_legs(
+                    pool,
+                    target_legs=3,
+                    used_match_counts=used_match_counts,
+                    max_match_reuse=max_match_reuse,
+                    existing_signatures=existing_sigs,
+                    max_unders_allowed=max_unders,
+                )
         if len(chosen) < 2:
             continue
 
