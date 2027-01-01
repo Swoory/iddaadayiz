@@ -20,6 +20,32 @@ from src.resolution.normalizer import detect_category, fold_text, normalize_team
 from src.verify.schemas import CachedMatch, IddaaFixture, TeamCategory
 
 MAX_KICKOFF_DIFF_SECONDS = 15 * 60  # ±15 minutes strict window
+GB_COUNTRY_SET = {"GB", "EN", "ENG", "UK", "SCO", "WAL", "NIR"}
+CROSS_BORDER_COUNTRY_PAIRS = {
+    frozenset({"AU", "NZ"}),  # Wellington Phoenix / Auckland FC in A-League
+    frozenset({"FR", "MC"}),  # AS Monaco in Ligue 1
+    frozenset({"ES", "AD"}),  # FC Andorra in La Liga 2
+    frozenset({"CH", "LI"}),  # FC Vaduz in Swiss leagues
+    frozenset({"US", "CA"}),  # Canadian MLS clubs
+}
+# Official professional 2nd-tier leagues where reserve/B teams compete against senior A-teams
+PRO_LEAGUES_WITH_OFFICIAL_B_TEAMS = {"esp_la_liga_2", "ned_eerste_divisie"}
+
+
+def _countries_compatible(c1: str, c2: str) -> bool:
+    u1, u2 = c1.upper(), c2.upper()
+    if u1 == u2:
+        return True
+    if u1 in ("", "INT", "EU", "UEFA", "FIFA") or u2 in ("", "INT", "EU", "UEFA", "FIFA"):
+        return True
+    if u1 in GB_COUNTRY_SET and u2 in GB_COUNTRY_SET:
+        return True
+    return frozenset({u1, u2}) in CROSS_BORDER_COUNTRY_PAIRS
+
+
+def _is_verified_b_team_entry(entry: "TeamRegistryEntry") -> bool:
+    """True iff the registry entry itself represents a distinct official reserve/B club."""
+    return any(detect_category(nm) == "RESERVE_B" for nm in (entry.display_name, *entry.aliases))
 
 
 @dataclass
@@ -138,18 +164,12 @@ class EntityMatcher:
             return None
 
         cc = country_code.upper()
-        gb_set = {"GB", "EN", "ENG", "UK", "SCO", "WAL", "NIR"}
         for lg in self.all_leagues:
             patterns = lg.get("iddaa_name_patterns") or []
             if not patterns:
                 continue
             lg_cc = str(lg.get("country") or "").upper()
-            country_ok = (
-                lg_cc == "INT"
-                or cc in ("", "INT", "EU", "UEFA", "FIFA")
-                or lg_cc == cc
-                or (lg_cc in gb_set and cc in gb_set)
-            )
+            country_ok = _countries_compatible(lg_cc, cc)
             if not country_ok:
                 continue
             if any(pat in fn_comp for pat in patterns):
@@ -164,6 +184,7 @@ class EntityMatcher:
         competition_name: str = "",
         league_key: str | None = None,
         expected_category: TeamCategory | None = None,
+        allow_pro_b_team: bool = False,
     ) -> tuple[TeamRegistryEntry | None, str | None]:
         """Deterministically resolve a team name; returns (entry, None) or (None, fail_reason)."""
         detected_cat = detect_category(raw_name, competition_name)
@@ -171,12 +192,23 @@ class EntityMatcher:
             return None, f"Kategori uyuşmazlığı: {detected_cat} != {expected_category}"
 
         country_norm = country_code.upper()
-        # Normalize UK / ENG / SCO / WAL / NIR -> GB compatibility
-        gb_set = {"GB", "EN", "ENG", "UK", "SCO", "WAL", "NIR"}
+        pro_b_mode = (
+            allow_pro_b_team
+            and detected_cat == "RESERVE_B"
+            and league_key in PRO_LEAGUES_WITH_OFFICIAL_B_TEAMS
+        )
 
         def _filter_candidates(cands: list[TeamRegistryEntry]) -> list[TeamRegistryEntry]:
-            # Hard category filter
-            cands = [c for c in cands if c.category == detected_cat]
+            if pro_b_mode:
+                # Official pro-league B-teams ONLY match verified distinct B-team entries in that league
+                cands = [
+                    c
+                    for c in cands
+                    if league_key in c.league_keys and _is_verified_b_team_entry(c)
+                ]
+            else:
+                # Hard category filter
+                cands = [c for c in cands if c.category == detected_cat]
             if len(cands) <= 1:
                 return cands
             # League key filter if known
@@ -186,38 +218,39 @@ class EntityMatcher:
                     return by_lg
             # Country filter (unless continental/international tournament)
             if country_norm not in ("INT", "EU", "UEFA", "FIFA"):
-                if country_norm in gb_set:
-                    by_c = [c for c in cands if c.country in gb_set]
-                else:
-                    by_c = [c for c in cands if c.country == country_norm]
+                by_c = [c for c in cands if _countries_compatible(c.country, country_norm)]
                 if by_c:
                     return by_c
             return cands
 
+        lookup_cats = ("RESERVE_B", "SENIOR_MEN") if pro_b_mode else (detected_cat,)
+
         # 1. Exact folded alias match
-        exact_cands = _filter_candidates(self.exact_fold_index.get((fold_text(raw_name), detected_cat), []))
+        raw_exact: list[TeamRegistryEntry] = []
+        for lc in lookup_cats:
+            for e in self.exact_fold_index.get((fold_text(raw_name), lc), []):
+                if e not in raw_exact:
+                    raw_exact.append(e)
+        exact_cands = _filter_candidates(raw_exact)
         if len(exact_cands) == 1:
             c = exact_cands[0]
-            if country_norm not in ("INT", "EU", "UEFA", "FIFA"):
-                if not (
-                    c.country == country_norm
-                    or (c.country in gb_set and country_norm in gb_set)
-                ):
-                    return None, f"Ülke uyuşmazlığı: {raw_name} ({country_norm}) != {c.display_name} ({c.country})"
+            if not _countries_compatible(c.country, country_norm):
+                return None, f"Ülke uyuşmazlığı: {raw_name} ({country_norm}) != {c.display_name} ({c.country})"
             return c, None
         if len(exact_cands) > 1:
             return None, f"Belirsiz çoklu eşleşme ({raw_name}): {[c.canonical_id for c in exact_cands]}"
 
         # 2. Normalized affix-stripped alias match
-        norm_cands = _filter_candidates(self.alias_index.get((normalize_team_name(raw_name), detected_cat), []))
+        raw_norm: list[TeamRegistryEntry] = []
+        for lc in lookup_cats:
+            for e in self.alias_index.get((normalize_team_name(raw_name), lc), []):
+                if e not in raw_norm:
+                    raw_norm.append(e)
+        norm_cands = _filter_candidates(raw_norm)
         if len(norm_cands) == 1:
             c = norm_cands[0]
-            if country_norm not in ("INT", "EU", "UEFA", "FIFA"):
-                if not (
-                    c.country == country_norm
-                    or (c.country in gb_set and country_norm in gb_set)
-                ):
-                    return None, f"Ülke uyuşmazlığı: {raw_name} ({country_norm}) != {c.display_name} ({c.country})"
+            if not _countries_compatible(c.country, country_norm):
+                return None, f"Ülke uyuşmazlığı: {raw_name} ({country_norm}) != {c.display_name} ({c.country})"
             return c, None
         if len(norm_cands) > 1:
             return None, f"Belirsiz çoklu eşleşme ({raw_name}): {[c.canonical_id for c in norm_cands]}"
@@ -235,11 +268,13 @@ class EntityMatcher:
         lg_info = self.lookup_league(fixture.competition_id, fixture.country_code, fixture.competition_name)
         tier = int(lg_info["tier"]) if lg_info else 2
         league_key = lg_info["league_key"] if lg_info else None
+        allow_pro_b = league_key in PRO_LEAGUES_WITH_OFFICIAL_B_TEAMS
 
         # Detect categories individually for home and away
         cat_h = detect_category(fixture.home_name, fixture.competition_name)
         cat_a = detect_category(fixture.away_name, fixture.competition_name)
-        if cat_h != cat_a:
+        pro_b_pair_ok = allow_pro_b and {cat_h, cat_a} <= {"SENIOR_MEN", "RESERVE_B"}
+        if cat_h != cat_a and not pro_b_pair_ok:
             return MatchResolutionResult(
                 matched=False,
                 tier=tier,
@@ -259,6 +294,7 @@ class EntityMatcher:
             competition_name=fixture.competition_name,
             league_key=league_key,
             expected_category=cat_h,
+            allow_pro_b_team=allow_pro_b,
         )
         away_entry, a_err = self.resolve_team(
             fixture.away_name,
@@ -266,6 +302,7 @@ class EntityMatcher:
             competition_name=fixture.competition_name,
             league_key=league_key,
             expected_category=cat_a,
+            allow_pro_b_team=allow_pro_b,
         )
 
         if not home_entry or not away_entry:
@@ -297,7 +334,10 @@ class EntityMatcher:
         # Cross-verify against independent ESPN upcoming fixture (strict ±15 min UTC kickoff window)
         espn_matches: list[CachedMatch] = []
         for em in espn_upcoming:
-            if em.category != cat_h:
+            if pro_b_pair_ok:
+                if em.category not in ("SENIOR_MEN", "RESERVE_B"):
+                    continue
+            elif em.category != cat_h:
                 continue
             eh_canon = self.espn_id_to_canonical.get(em.home_team_id.replace("espn:", ""))
             ea_canon = self.espn_id_to_canonical.get(em.away_team_id.replace("espn:", ""))

@@ -168,6 +168,30 @@ export function GraphiteSidebar({
         </div>
       ) : null}
 
+      <div>
+        <div className="px-2 pb-1.5 text-[11px] font-medium text-[#85858b]">Canlı Bildirimler</div>
+        <div className="flex flex-col gap-1">
+          <a
+            href="https://t.me/iddaadayiz_tr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 text-xs font-medium text-[#a1a1a6] hover:bg-white/[0.04] hover:text-[#ededed]"
+          >
+            <span>Telegram Kanalı</span>
+            <span className="font-mono text-[11px] text-[#85858b]">@iddaadayiz_tr</span>
+          </a>
+          <a
+            href="https://t.me/swoory_iddaadayiz_bot"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 text-xs font-medium text-[#a1a1a6] hover:bg-white/[0.04] hover:text-[#ededed]"
+          >
+            <span>İnteraktif Bot</span>
+            <span className="font-mono text-[11px] text-[#85858b]">/kupon · /bulten</span>
+          </a>
+        </div>
+      </div>
+
       <div className="mt-auto border-t border-white/[0.08] pt-3 text-[11px] text-[#85858b] tabular-nums">
         <div>2026–27 Aktif Sezon</div>
         <div className="mt-0.5 truncate text-[#a1a1a6]">{banner.headline}</div>
@@ -236,11 +260,21 @@ export function StatusBar({ status, generatedAt, matchCount, readyCount, bankrol
           ) : null}
         </p>
 
-        {typeof bankrollEquityTl === 'number' ? (
-          <span className="font-mono text-xs text-[#ededed] tabular-nums">
-            Kasa: {formatTL(bankrollEquityTl)}
-          </span>
-        ) : null}
+        <div className="flex items-center gap-3">
+          <a
+            href="https://t.me/iddaadayiz_tr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center font-mono text-xs text-[#a1a1a6] hover:text-[#ededed]"
+          >
+            @iddaadayiz_tr
+          </a>
+          {typeof bankrollEquityTl === 'number' ? (
+            <span className="font-mono text-xs text-[#ededed] tabular-nums">
+              Kasa: {formatTL(bankrollEquityTl)}
+            </span>
+          ) : null}
+        </div>
       </div>
 
       {banner.warningText ? (

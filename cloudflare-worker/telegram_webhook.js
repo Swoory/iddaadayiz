@@ -10,9 +10,12 @@
  *   - TELEGRAM_BOT_TOKEN : Your BotFather token (Secret)
  *   - TELEGRAM_CHAT_ID   : Your personal numeric Telegram chat_id (Secret)
  *   - WEBHOOK_SECRET     : Any random string to secure webhook setup/requests (Secret)
+ * OPTIONAL (for zero-delay Cloudflare Cron Trigger -> GitHub workflow_dispatch):
+ *   - GITHUB_PAT         : Fine-grained GitHub PAT scoped ONLY to Swoory/iddaadayiz Actions:write
  */
 
 const REPO_RAW = "https://raw.githubusercontent.com/Swoory/iddaadayiz/main/data/public";
+const GH_WORKFLOW_API = "https://api.github.com/repos/Swoory/iddaadayiz/actions/workflows/update.yml";
 const SITE_COUPONS_URL = "https://swoory.github.io/iddaadayiz/#/kuponlar";
 const SITE_BULLETIN_URL = "https://swoory.github.io/iddaadayiz/#/";
 const PUBLIC_CHANNEL_URL = "https://t.me/iddaadayiz_tr";
@@ -591,5 +594,52 @@ export default {
     }
 
     return new Response("OK", { status: 200 });
+  },
+
+  async scheduled(event, env, ctx) {
+    if (!env.GITHUB_PAT) {
+      console.log("GITHUB_PAT not set — skipping workflow_dispatch (native GitHub cron active)");
+      return;
+    }
+
+    const headers = {
+      Authorization: `Bearer ${env.GITHUB_PAT}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+      "User-Agent": "iddaadayiz-cloudflare-cron",
+      "X-GitHub-Api-Version": "2022-11-28",
+    };
+
+    try {
+      // Smart de-duplication: skip if update.yml is already queued/running or finished < 40 min ago
+      const runsResp = await fetch(`${GH_WORKFLOW_API}/runs?per_page=3`, { headers });
+      if (runsResp.ok) {
+        const runsData = await runsResp.json();
+        const nowMs = Date.now();
+        for (const run of runsData.workflow_runs || []) {
+          if (run.status === "in_progress" || run.status === "queued") {
+            console.log(`Skipping dispatch: run ${run.id} is already ${run.status}`);
+            return;
+          }
+          const updatedMs = new Date(run.updated_at || run.created_at || 0).getTime();
+          if (run.conclusion === "success" && nowMs - updatedMs < 40 * 60 * 1000) {
+            console.log(`Skipping dispatch: recent successful run ${run.id} completed < 40m ago`);
+            return;
+          }
+        }
+      }
+
+      const utcHour = new Date(event?.scheduledTime || Date.now()).getUTCHours();
+      const mode = utcHour >= 4 && utcHour < 9 ? "full" : "refresh";
+
+      const dispResp = await fetch(`${GH_WORKFLOW_API}/dispatches`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ ref: "main", inputs: { mode } }),
+      });
+      console.log(`Dispatched update.yml (mode=${mode}) -> HTTP ${dispResp.status}`);
+    } catch (err) {
+      console.error("Cloudflare cron dispatch error:", err?.message || err);
+    }
   },
 };

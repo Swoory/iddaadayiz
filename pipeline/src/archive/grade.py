@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from src.models.calibrator import CalibrationReport, evaluate_walk_forward_calibration
+from src.models.calibrator import CalibrationReport, evaluate_multi_market_calibration
 from src.resolution.normalizer import fold_text
 from src.verify.schemas import AccuracySummary, CachedMatch, MarketAccuracyRow
 
@@ -200,13 +200,22 @@ def evaluate_and_stage_archive_grading(
                 fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     # Aggregate metrics (VOID strictly excluded from accuracy counts!)
+    pred_kickoff_by_id = {str(p["id"]): str(p.get("kickoff_utc", "")) for p in preds}
     graded_count = 0
     void_count = 0
     by_market: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    ms_probs_for_cal: list[list[float]] = []
-    ms_targets_for_cal: list[int] = []
+    market_samples: dict[str, tuple[list[list[float]], list[int]]] = {
+        "1_1": ([], []),
+        "2_101": ([], []),
+        "2_89": ([], []),
+    }
 
-    for rec in graded_by_id.values():
+    ordered_records = sorted(
+        graded_by_id.values(),
+        key=lambda r: (pred_kickoff_by_id.get(str(r.get("id", "")), ""), str(r.get("id", ""))),
+    )
+
+    for rec in ordered_records:
         if rec.get("result_status") == "VOID":
             void_count += 1
             continue
@@ -214,15 +223,41 @@ def evaluate_and_stage_archive_grading(
             continue
         graded_count += 1
         for mk in rec.get("markets", []):
-            by_market[mk["market_key"]].append(mk)
-            if mk["market_key"] == "1_1" and mk.get("winner") and len(mk.get("outcomes", [])) == 3:
-                ps = [float(o["p_model"]) for o in mk["outcomes"] if o.get("p_model") is not None]
-                names = [o["name"] for o in mk["outcomes"]]
-                if len(ps) == 3 and mk["winner"] in names:
-                    ms_probs_for_cal.append(ps)
-                    ms_targets_for_cal.append(names.index(mk["winner"]))
+            mkey = mk["market_key"]
+            by_market[mkey].append(mk)
+            if mkey in market_samples and mk.get("winner"):
+                outs = mk.get("outcomes", [])
+                expected_k = 3 if mkey == "1_1" else 2
+                if len(outs) != expected_k:
+                    continue
+                ps = [float(o["p_model"]) for o in outs if o.get("p_model") is not None]
+                names = [o["name"] for o in outs]
+                if len(ps) == expected_k and mk["winner"] in names:
+                    # Canonical outcome order: 1_1 -> [1,0,2], 2_101 -> [Alt,Üst], 2_89 -> [Var,Yok]
+                    if mkey == "2_101":
+                        idx_alt = next((i for i, nm in enumerate(names) if "alt" in fold_text(nm)), None)
+                        idx_ust = next((i for i, nm in enumerate(names) if "ust" in fold_text(nm)), None)
+                        if idx_alt is None or idx_ust is None:
+                            continue
+                        order = [idx_alt, idx_ust]
+                    elif mkey == "2_89":
+                        idx_var = next((i for i, nm in enumerate(names) if fold_text(nm) in ("var", "evet")), None)
+                        idx_yok = next((i for i, nm in enumerate(names) if fold_text(nm) in ("yok", "hayir")), None)
+                        if idx_var is None or idx_yok is None:
+                            continue
+                        order = [idx_var, idx_yok]
+                    else:
+                        order = list(range(expected_k))
+                    ordered_ps = [ps[i] for i in order]
+                    s_p = sum(ordered_ps)
+                    if s_p <= 0:
+                        continue
+                    ordered_ps = [p / s_p for p in ordered_ps]
+                    ordered_names = [names[i] for i in order]
+                    market_samples[mkey][0].append(ordered_ps)
+                    market_samples[mkey][1].append(ordered_names.index(mk["winner"]))
 
-    cal_report = evaluate_walk_forward_calibration(ms_probs_for_cal, ms_targets_for_cal)
+    cal_report, _ = evaluate_multi_market_calibration(market_samples)
 
     rows: list[MarketAccuracyRow] = []
     for mkey, items in sorted(by_market.items()):

@@ -78,6 +78,7 @@ CURATED_IDDAA_ALIASES: dict[str, list[str]] = {
     "deportivo alaves": ["Alaves", "Alavés"],
     "espanyol": ["Espanyol"],
     "inter": ["Inter", "İnter", "Inter Milan"],
+    "internazionale": ["Inter", "İnter", "Inter Milan", "FC Internazionale"],
     "ac milan": ["Milan", "AC Milan"],
     "juventus": ["Juventus", "Juve"],
     "napoli": ["Napoli"],
@@ -103,6 +104,7 @@ CURATED_IDDAA_ALIASES: dict[str, list[str]] = {
     "fc st pauli": ["St. Pauli", "St Pauli"],
     "paris saint germain": ["PSG", "Paris SG", "Paris Saint-Germain"],
     "olympique marseille": ["Marsilya", "Marseille", "O.Marsilya"],
+    "marseille": ["Marsilya", "Marseille", "O.Marsilya", "Olympique Marseille", "Olympique de Marseille"],
     "olympique lyonnais": ["Lyon", "O.Lyon"],
     "as monaco": ["Monaco"],
     "lille": ["Lille", "LOSC Lille"],
@@ -121,6 +123,9 @@ CURATED_IDDAA_ALIASES: dict[str, list[str]] = {
     "fc porto": ["Porto", "FC Porto"],
     "braga": ["Braga", "SC Braga"],
     "vitoria guimaraes": ["Vit. Guimaraes", "Vitoria Guimaraes", "Guimaraes"],
+    "vitoria de guimaraes": ["Vitoria Guimaraes", "Vit. Guimaraes", "Guimaraes", "Vitória SC"],
+    "academico de viseu": ["A. de Viseu", "Academico Viseu", "Academico de Viseu"],
+    "estrela": ["CF Estrela", "Estrela Amadora", "CF Estrela da Amadora"],
     "celtic": ["Celtic"],
     "rangers": ["Rangers", "Glasgow Rangers"],
     "club brugge": ["Club Brugge", "C.Brugge"],
@@ -147,7 +152,69 @@ CURATED_IDDAA_ALIASES: dict[str, list[str]] = {
     "al kholood": ["AL Khlood", "Al Khlood", "Al-Kholood", "Al Kholood"],
     "estoril": ["Estoril Praia", "GD Estoril Praia", "Estoril"],
     "alverca": ["Alverca FC", "FC Alverca", "Alverca"],
+    "racing santander": ["Santander", "R.Santander", "Racing Santander"],
+    "sporting gijon": ["S.Gijon", "Sp. Gijon", "Sporting Gijon"],
+    "deportivo": ["Deportivo La Coruna", "Dep. La Coruna", "RC Deportivo", "La Coruna"],
+    "cd sabadell": ["CE Sabadell FC", "CE Sabadell", "Sabadell"],
+    "eldense": ["Club Deportivo Eldense", "CD Eldense", "Eldense"],
+    "ceuta": ["AD Ceuta", "AD Ceuta FC", "Ceuta"],
+    "real sociedad ii": ["Real Sociedad B", "R.Sociedad B", "Real Sociedad II"],
+    "rc celta fortuna": ["Celta Vigo B", "Celta B", "RC Celta Fortuna", "Celta Fortuna"],
+    "oxford united": ["Oxford", "Oxford Utd", "Oxford United"],
+    "fleetwood town": ["Fleetwood", "Fleetwood Town"],
+    "wellington phoenix": ["Wellington P", "Wellington P.", "Wellington Phoenix"],
+    "newcastle jets": ["Newcastle United Jets", "Newcastle Jets"],
+    "western sydney wanderers fc": ["W. Sydney", "Western Sydney Wanderers", "WS Wanderers"],
+    "adelaide united fc": ["Adelaide United", "Adelaide Utd"],
+    "melbourne city fc": ["Melbourne City"],
+    "al ahli": ["Ahli Saudi", "Al-Ahli", "Al Ahli Saudi", "Al Ahli SFC", "AL Ahli Saudi FC"],
+    "al diriyah": ["AL Draih", "Al Draih", "Al-Diriyah", "Al Diriyah"],
+    "al shabab": ["AL Shabab FC (KSA)", "Al Shabab (KSA)", "Al-Shabab", "Al Shabab FC"],
+    "al qadsiah": ["AL Qadisiyah FC", "Al Qadisiyah", "Al-Qadsiah", "Al Qadsiah FC"],
+    "al khaleej": ["AL Khaleej Saihat FC", "Al Khaleej Saihat", "Al-Khaleej", "Al Khaleej FC"],
+    "al hilal": ["Hilal Saudi", "Al-Hilal", "AL Hilal SFC", "Al Hilal Saudi"],
+    "al nassr": ["Nassr Saudi", "Al-Nassr", "AL Nassr FC", "Al Nassr Riyadh"],
+    "al ittihad": ["Ittihad Saudi", "Al-Ittihad", "AL Ittihad Jeddah", "Al Ittihad Club"],
+    "al taawoun": ["AL Taawoun", "Al-Taawoun", "Al Taawoun FC"],
+    "al ettifaq": ["AL Ettifaq", "Al-Ettifaq", "Ettifaq FC"],
+    "al fateh": ["AL Fateh", "Al-Fateh", "Al Fateh SC"],
+    "al fayha": ["AL Fayha", "Al-Fayha", "Al Fayha FC"],
+    "al riyadh": ["AL Riyadh", "Al-Riyadh", "Al Riyadh SC"],
+    "al hazem": ["AL Hazem", "Al-Hazem", "Al Hazm"],
+    "partick thistle": ["P. Thistle", "Partick Thistle", "Partick"],
+    "greenock morton": ["G. Morton", "Greenock Morton", "Morton"],
+    "inverness caledonian thistle": ["Inverness", "Inverness CT", "Inverness Caledonian"],
+    "clermont foot": ["Clermont", "Clermont Foot", "Clermont Foot 63"],
+    "rodez aveyron": ["Rodez AF", "Rodez", "Rodez Aveyron"],
+    "dijon fco": ["Dijon", "Dijon FCO"],
 }
+
+
+def apply_curated_aliases_to_registry(aliases_path: Path | None = None) -> int:
+    """Deterministically merge CURATED_IDDAA_ALIASES into team_aliases.json without HTTP calls."""
+    path = aliases_path or (REGISTRY_DIR / "team_aliases.json")
+    if not path.exists():
+        return 0
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    added = 0
+    for rec in payload.get("teams", []):
+        folded_disp = fold_text(str(rec.get("display_name", "")))
+        curated = CURATED_IDDAA_ALIASES.get(folded_disp)
+        if not curated:
+            continue
+        aliases = list(rec.get("aliases", []))
+        for a in curated:
+            a_clean = a.strip()
+            if a_clean and a_clean not in aliases:
+                aliases.append(a_clean)
+                added += 1
+        rec["aliases"] = aliases
+    if added > 0:
+        payload["updated_at_utc"] = datetime.now(timezone.utc).isoformat()
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(path)
+    return added
 
 
 def make_canonical_id(country: str, espn_id: str, display_name: str) -> str:

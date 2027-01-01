@@ -1,6 +1,6 @@
 {
   "active_season": "2026-27",
-  "updated_at_utc": "2026-12-31T12:35:39.434017+00:00",
+  "updated_at_utc": "2027-01-01T01:16:24.274383+00:00",
   "team_count": 1348,
   "teams": [
     {
@@ -631,7 +631,8 @@
       ],
       "aliases": [
         "Adelaide United FC",
-        "Adelaide Utd"
+        "Adelaide Utd",
+        "Adelaide United"
       ]
     },
     {
@@ -708,7 +709,8 @@
       ],
       "aliases": [
         "Melbourne City FC",
-        "Melbourne C"
+        "Melbourne C",
+        "Melbourne City"
       ]
     },
     {
@@ -738,7 +740,8 @@
         "afc_champions_league"
       ],
       "aliases": [
-        "Newcastle Jets"
+        "Newcastle Jets",
+        "Newcastle United Jets"
       ]
     },
     {
@@ -782,7 +785,9 @@
       ],
       "aliases": [
         "Wellington Phoenix",
-        "Wellington"
+        "Wellington",
+        "Wellington P",
+        "Wellington P."
       ]
     },
     {
@@ -797,7 +802,10 @@
       ],
       "aliases": [
         "Western Sydney Wanderers FC",
-        "Western Sydney"
+        "Western Sydney",
+        "W. Sydney",
+        "Western Sydney Wanderers",
+        "WS Wanderers"
       ]
     },
     {
@@ -3203,7 +3211,10 @@
         "esp_copa_del_rey"
       ],
       "aliases": [
-        "CD Sabadell"
+        "CD Sabadell",
+        "CE Sabadell FC",
+        "CE Sabadell",
+        "Sabadell"
       ]
     },
     {
@@ -3396,7 +3407,9 @@
         "esp_copa_del_rey"
       ],
       "aliases": [
-        "Ceuta"
+        "Ceuta",
+        "AD Ceuta",
+        "AD Ceuta FC"
       ]
     },
     {
@@ -3556,7 +3569,11 @@
         "esp_copa_del_rey"
       ],
       "aliases": [
-        "Deportivo"
+        "Deportivo",
+        "Deportivo La Coruna",
+        "Dep. La Coruna",
+        "RC Deportivo",
+        "La Coruna"
       ]
     },
     {
@@ -3615,7 +3632,9 @@
         "esp_copa_del_rey"
       ],
       "aliases": [
-        "Eldense"
+        "Eldense",
+        "Club Deportivo Eldense",
+        "CD Eldense"
       ]
     },
     {
@@ -4037,7 +4056,9 @@
       ],
       "aliases": [
         "RC Celta Fortuna",
-        "Celta Fortuna"
+        "Celta Fortuna",
+        "Celta Vigo B",
+        "Celta B"
       ]
     },
     {
@@ -4053,7 +4074,9 @@
       ],
       "aliases": [
         "Racing Santander",
-        "Racing"
+        "Racing",
+        "Santander",
+        "R.Santander"
       ]
     },
     {
@@ -4178,7 +4201,9 @@
         "esp_la_liga_2"
       ],
       "aliases": [
-        "Real Sociedad II"
+        "Real Sociedad II",
+        "Real Sociedad B",
+        "R.Sociedad B"
       ]
     },
     {
@@ -4384,7 +4409,10 @@
       ],
       "aliases": [
         "Sporting Gijón",
-        "Gijón"
+        "Gijón",
+        "S.Gijon",
+        "Sp. Gijon",
+        "Sporting Gijon"
       ]
     },
     {
@@ -5247,7 +5275,9 @@
         "fra_coupe_de_france"
       ],
       "aliases": [
-        "Clermont Foot"
+        "Clermont Foot",
+        "Clermont",
+        "Clermont Foot 63"
       ]
     },
     {
@@ -5333,7 +5363,8 @@
         "fra_coupe_de_france"
       ],
       "aliases": [
-        "Dijon FCO"
+        "Dijon FCO",
+        "Dijon"
       ]
     },
     {
@@ -5979,7 +6010,11 @@
         "fra_coupe_de_france"
       ],
       "aliases": [
-        "Marseille"
+        "Marseille",
+        "Marsilya",
+        "O.Marsilya",
+        "Olympique Marseille",
+        "Olympique de Marseille"
       ]
     },
     {
@@ -6600,7 +6635,9 @@
         "fra_coupe_de_france"
       ],
       "aliases": [
-        "Rodez Aveyron"
+        "Rodez Aveyron",
+        "Rodez AF",
+        "Rodez"
       ]
     },
     {
@@ -8970,7 +9007,8 @@
         "eng_fa_cup"
       ],
       "aliases": [
-        "Fleetwood Town"
+        "Fleetwood Town",
+        "Fleetwood"
       ]
     },
     {
@@ -9138,7 +9176,8 @@
       ],
       "aliases": [
         "Greenock Morton",
-        "Morton"
+        "Morton",
+        "G. Morton"
       ]
     },
     {
@@ -9389,7 +9428,9 @@
       ],
       "aliases": [
         "Inverness Caledonian Thistle",
-        "Inverness CT"
+        "Inverness CT",
+        "Inverness",
+        "Inverness Caledonian"
       ]
     },
     {
@@ -10082,7 +10123,8 @@
       ],
       "aliases": [
         "Oxford United",
-        "Oxford Utd"
+        "Oxford Utd",
+        "Oxford"
       ]
     },
     {
@@ -10099,7 +10141,8 @@
       ],
       "aliases": [
         "Partick Thistle",
-        "Partick"
+        "Partick",
+        "P. Thistle"
       ]
     },
     {
@@ -13694,7 +13737,10 @@
       ],
       "aliases": [
         "Internazionale",
-        "Inter Milan"
+        "Inter Milan",
+        "Inter",
+        "İnter",
+        "FC Internazionale"
       ]
     },
     {
@@ -16730,7 +16776,10 @@
       ],
       "aliases": [
         "Académico de Viseu",
-        "Académico"
+        "Académico",
+        "A. de Viseu",
+        "Academico Viseu",
+        "Academico de Viseu"
       ]
     },
     {
@@ -17307,7 +17356,10 @@
         "por_taca_portugal"
       ],
       "aliases": [
-        "Estrela"
+        "Estrela",
+        "CF Estrela",
+        "Estrela Amadora",
+        "CF Estrela da Amadora"
       ]
     },
     {
@@ -18649,7 +18701,11 @@
       ],
       "aliases": [
         "Vitória de Guimaraes",
-        "Vitória"
+        "Vitória",
+        "Vitoria Guimaraes",
+        "Vit. Guimaraes",
+        "Guimaraes",
+        "Vitória SC"
       ]
     },
     {
@@ -18925,7 +18981,12 @@
         "afc_champions_league"
       ],
       "aliases": [
-        "Al Ahli"
+        "Al Ahli",
+        "Ahli Saudi",
+        "Al-Ahli",
+        "Al Ahli Saudi",
+        "Al Ahli SFC",
+        "AL Ahli Saudi FC"
       ]
     },
     {
@@ -18939,7 +19000,10 @@
         "ksa_pro_league"
       ],
       "aliases": [
-        "Al Diriyah"
+        "Al Diriyah",
+        "AL Draih",
+        "Al Draih",
+        "Al-Diriyah"
       ]
     },
     {
@@ -18953,7 +19017,10 @@
         "ksa_pro_league"
       ],
       "aliases": [
-        "Al Ettifaq"
+        "Al Ettifaq",
+        "AL Ettifaq",
+        "Al-Ettifaq",
+        "Ettifaq FC"
       ]
     },
     {
@@ -18981,7 +19048,10 @@
         "ksa_pro_league"
       ],
       "aliases": [
-        "Al Fateh"
+        "Al Fateh",
+        "AL Fateh",
+        "Al-Fateh",
+        "Al Fateh SC"
       ]
     },
     {
@@ -18995,7 +19065,10 @@
         "ksa_pro_league"
       ],
       "aliases": [
-        "Al Fayha"
+        "Al Fayha",
+        "AL Fayha",
+        "Al-Fayha",
+        "Al Fayha FC"
       ]
     },
     {
@@ -19009,7 +19082,10 @@
         "ksa_pro_league"
       ],
       "aliases": [
-        "Al Hazem"
+        "Al Hazem",
+        "AL Hazem",
+        "Al-Hazem",
+        "Al Hazm"
       ]
     },
     {
@@ -19024,7 +19100,11 @@
         "afc_champions_league"
       ],
       "aliases": [
-        "Al Hilal"
+        "Al Hilal",
+        "Hilal Saudi",
+        "Al-Hilal",
+        "AL Hilal SFC",
+        "Al Hilal Saudi"
       ]
     },
     {
@@ -19039,7 +19119,11 @@
         "afc_champions_league"
       ],
       "aliases": [
-        "Al Ittihad"
+        "Al Ittihad",
+        "Ittihad Saudi",
+        "Al-Ittihad",
+        "AL Ittihad Jeddah",
+        "Al Ittihad Club"
       ]
     },
     {
@@ -19053,7 +19137,11 @@
         "ksa_pro_league"
       ],
       "aliases": [
-        "Al Khaleej"
+        "Al Khaleej",
+        "AL Khaleej Saihat FC",
+        "Al Khaleej Saihat",
+        "Al-Khaleej",
+        "Al Khaleej FC"
       ]
     },
     {
@@ -19085,7 +19173,11 @@
         "afc_champions_league"
       ],
       "aliases": [
-        "Al Nassr"
+        "Al Nassr",
+        "Nassr Saudi",
+        "Al-Nassr",
+        "AL Nassr FC",
+        "Al Nassr Riyadh"
       ]
     },
     {
@@ -19100,7 +19192,11 @@
         "afc_champions_league"
       ],
       "aliases": [
-        "Al Qadsiah"
+        "Al Qadsiah",
+        "AL Qadisiyah FC",
+        "Al Qadisiyah",
+        "Al-Qadsiah",
+        "Al Qadsiah FC"
       ]
     },
     {
@@ -19114,7 +19210,10 @@
         "ksa_pro_league"
       ],
       "aliases": [
-        "Al Riyadh"
+        "Al Riyadh",
+        "AL Riyadh",
+        "Al-Riyadh",
+        "Al Riyadh SC"
       ]
     },
     {
@@ -19128,7 +19227,11 @@
         "ksa_pro_league"
       ],
       "aliases": [
-        "Al Shabab"
+        "Al Shabab",
+        "AL Shabab FC (KSA)",
+        "Al Shabab (KSA)",
+        "Al-Shabab",
+        "Al Shabab FC"
       ]
     },
     {
@@ -19142,7 +19245,10 @@
         "ksa_pro_league"
       ],
       "aliases": [
-        "Al Taawoun"
+        "Al Taawoun",
+        "AL Taawoun",
+        "Al-Taawoun",
+        "Al Taawoun FC"
       ]
     },
     {

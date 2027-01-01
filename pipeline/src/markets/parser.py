@@ -81,6 +81,10 @@ def classify_iddaa_market(market: IddaaMarket) -> ParsedMarketSpec:
             "kendi kalesine",
             "hat trick",
             "direkten",
+            "tac atisi",
+            "kale vurusu",
+            "serbest vurus",
+            "topa sahip",
         )
     ):
         # Exclude team-level "her iki yarida da gol atar" & "ilk golu hangi takim atar"
@@ -217,7 +221,10 @@ def classify_iddaa_market(market: IddaaMarket) -> ParsedMarketSpec:
             return ParsedMarketSpec(kind="CARDS_TOTAL_OU", group="Korner / Kart / İstatistik", line_float=line_f)
         return ParsedMarketSpec(kind="LOCKED", group="Korner / Kart / İstatistik", lock_reason=LOCKED_NO_DATA_REASON)
 
-    if "sut" in fn or "faul" in fn or "ofsayt" in fn or "penalti" in fn:
+    if any(
+        kw in fn
+        for kw in ("sut", "faul", "ofsayt", "penalti", "tac", "kale vurusu", "serbest vurus", "topa sahip")
+    ):
         return ParsedMarketSpec(kind="LOCKED", group="Korner / Kart / İstatistik", lock_reason=LOCKED_NO_DATA_REASON)
 
     return ParsedMarketSpec(kind="UNMAPPED", group="Özel / Kilitli", lock_reason=UNMAPPED_REASON)

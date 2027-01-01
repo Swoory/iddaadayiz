@@ -4,6 +4,14 @@ import { STRATEGY_DOT_COLORS } from '../components/CouponPortfolioCard';
 import { formatDateTimeTR, formatOdds, formatPct, formatShortDateTR, formatTL, formatTimeTR } from '../lib/format';
 import type { CouponRecord, CouponStatus, LegStatus, PublicBankroll } from '../lib/types';
 
+const STRATEGY_META: Array<{ slot: number; name: string }> = [
+  { slot: 1, name: 'Güvenli Çekirdek' },
+  { slot: 2, name: 'Dengeli Model' },
+  { slot: 3, name: 'Değer Fırsatı (+EV)' },
+  { slot: 4, name: 'Gol ve Tempo' },
+  { slot: 5, name: 'Yüksek Oran Mantıklı Kombine' },
+];
+
 interface BankrollCouponsProps {
   bankroll: PublicBankroll;
 }
@@ -247,6 +255,107 @@ export function BankrollCoupons({ bankroll }: BankrollCouponsProps) {
         </div>
 
         {bankroll.status_note ? <p className="mt-3 text-xs text-[#a1a1a6]">{bankroll.status_note}</p> : null}
+
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.08] pt-3.5">
+          <a
+            href="https://t.me/iddaadayiz_tr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/[0.10] bg-[#141415] px-3 text-xs font-medium text-[#ededed] hover:border-white/[0.22]"
+          >
+            <span>Telegram Kanalı</span>
+            <span className="font-mono text-[#85858b]">@iddaadayiz_tr</span>
+          </a>
+          <a
+            href="https://t.me/swoory_iddaadayiz_bot"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/[0.10] bg-[#141415] px-3 text-xs font-medium text-[#a1a1a6] hover:border-white/[0.22] hover:text-[#ededed]"
+          >
+            <span>İnteraktif Bot</span>
+            <span className="font-mono text-[#85858b]">/kupon · /bulten</span>
+          </a>
+        </div>
+      </section>
+
+      {/* 5-Strategy Performance Scorecard */}
+      <section
+        data-testid="strategy-scorecard"
+        aria-label="5 strateji performans karnesi"
+        className="mt-4 overflow-hidden rounded-xl border border-white/[0.08] bg-[#19191b]"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/[0.08] bg-[#222225] px-4 py-3">
+          <h2 className="text-sm font-medium text-[#ededed]">Strateji karnesi</h2>
+          <span className="text-xs text-[#85858b] tabular-nums">
+            Sonuçlanan kuponlara göre 5 stratejinin net performansı
+          </span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-white/[0.08] text-xs text-[#85858b]">
+                <th className="px-4 py-2.5 font-medium">Strateji</th>
+                <th className="px-3 py-2.5 text-right font-medium">Skor</th>
+                <th className="px-3 py-2.5 text-right font-medium">Yatırılan</th>
+                <th className="px-3 py-2.5 text-right font-medium">Dönüş</th>
+                <th className="px-3 py-2.5 text-right font-medium">Net</th>
+                <th className="px-4 py-2.5 text-right font-medium">ROI</th>
+              </tr>
+            </thead>
+            <tbody>
+              {STRATEGY_META.map((st) => {
+                const sc = bankroll.settled_coupons.filter((c) => c.slot === st.slot);
+                const ac = bankroll.active_coupons.filter((c) => c.slot === st.slot);
+                const won = sc.filter((c) => c.status === 'WON').length;
+                const lost = sc.filter((c) => c.status === 'LOST').length;
+                const voided = sc.filter((c) => c.status === 'VOID').length;
+                const staked = sc.reduce((sum, c) => sum + c.stake_tl, 0);
+                const returned = sc.reduce((sum, c) => sum + c.payout_tl, 0);
+                const net = returned - staked;
+                const roi = staked > 0 ? (net / staked) * 100 : 0;
+                const dotColor = STRATEGY_DOT_COLORS[(st.slot - 1) % STRATEGY_DOT_COLORS.length];
+                const netCls =
+                  net > 0 ? 'text-[#4cc38a]' : net < 0 ? 'text-[#f4b6b8]' : 'text-[#a1a1a6]';
+
+                return (
+                  <tr key={st.slot} className="border-b border-white/[0.06] last:border-b-0">
+                    <td className="whitespace-nowrap px-4 py-2.5 text-[#ededed]">
+                      <span className="inline-flex items-center gap-2">
+                        <span
+                          className="inline-block h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: dotColor }}
+                          aria-hidden="true"
+                        />
+                        <span className="font-mono text-[#85858b] tabular-nums">K{st.slot}</span>
+                        <span>{st.name}</span>
+                        {ac.length > 0 ? (
+                          <span className="rounded border border-white/[0.10] px-1.5 py-0.5 text-[10px] text-[#e4c287]">
+                            {ac.length} açık
+                          </span>
+                        ) : null}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-[#a1a1a6] tabular-nums">
+                      {sc.length > 0 ? `${won}G · ${lost}M${voided > 0 ? ` · ${voided}İ` : ''}` : '—'}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-[#a1a1a6] tabular-nums">
+                      {staked > 0 ? formatTL(staked) : '—'}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-[#ededed] tabular-nums">
+                      {staked > 0 ? formatTL(returned) : '—'}
+                    </td>
+                    <td className={`whitespace-nowrap px-3 py-2.5 text-right font-mono font-medium tabular-nums ${netCls}`}>
+                      {staked > 0 ? formatTL(net, true) : '—'}
+                    </td>
+                    <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${netCls}`}>
+                      {staked > 0 ? `${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%` : '—'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {/* View Switcher + Optional Slot Filter */}

@@ -675,3 +675,190 @@ def test_coupon_builder_devig_favorites_closed_heavy_fav_and_hard_reuse_cap() ->
     assert all(cnt <= 2 for cnt in reuse.values()), f"Match reuse exceeded hard cap 2: {reuse}"
 
 
+def test_audit_23_unmatched_aliases_cross_border_and_official_pro_b_teams() -> None:
+    from src.resolution.entity_matcher import EntityMatcher
+    from src.verify.schemas import CachedMatch, IddaaFixture, Provenance
+
+    matcher = EntityMatcher(
+        ROOT / "data" / "registry" / "team_aliases.json",
+        ROOT / "data" / "registry" / "tier1_leagues.json",
+    )
+
+    # All newly curated aliases must resolve cleanly in their leagues
+    for raw, cc, lg in (
+        ("Inter", "IT", "ita_serie_a"),
+        ("Marsilya", "FR", "fra_ligue_1"),
+        ("Vitoria Guimaraes", "PT", "por_primeira_liga"),
+        ("A. de Viseu", "PT", "por_primeira_liga"),
+        ("Santander", "ES", "esp_la_liga"),
+        ("S.Gijon", "ES", "esp_la_liga_2"),
+        ("Deportivo La Coruna", "ES", "esp_la_liga"),
+        ("CE Sabadell FC", "ES", "esp_la_liga_2"),
+        ("Club Deportivo Eldense", "ES", "esp_la_liga_2"),
+        ("AD Ceuta", "ES", "esp_la_liga_2"),
+        ("Oxford", "GB", "eng_league_one"),
+        ("Fleetwood", "GB", "eng_league_two"),
+        ("Wellington P", "AU", "aus_a_league"),
+        ("Newcastle United Jets", "AU", "aus_a_league"),
+        ("Ahli Saudi", "SA", "ksa_pro_league"),
+        ("AL Draih", "SA", "ksa_pro_league"),
+        ("AL Shabab FC (KSA)", "SA", "ksa_pro_league"),
+        ("AL Qadisiyah FC", "SA", "ksa_pro_league"),
+        ("AL Khaleej Saihat FC", "SA", "ksa_pro_league"),
+        ("P. Thistle", "GB", "sco_championship"),
+        ("G. Morton", "GB", "sco_championship"),
+        ("Inverness", "GB", "sco_championship"),
+        ("Clermont", "FR", "fra_ligue_2"),
+        ("Rodez AF", "FR", "fra_ligue_2"),
+        ("Dijon", "FR", "fra_ligue_2"),
+    ):
+        entry, err = matcher.resolve_team(raw, country_code=cc, league_key=lg)
+        assert entry is not None, f"Failed to resolve {raw} ({cc}, {lg}): {err}"
+
+    # Cross-border country compatibility: Wellington Phoenix (NZ/AU), AS Monaco (MC/FR), FC Andorra (AD/ES)
+    e_wp, _ = matcher.resolve_team("Wellington P", country_code="NZ", league_key="aus_a_league")
+    assert e_wp is not None and e_wp.espn_id == "8352"
+
+    # Official La Liga 2 B-team vs A-team fixture resolves ONLY when ESPN confirms exact B-team ID
+    ko = datetime(2027, 1, 2, 13, 0, tzinfo=timezone.utc)
+    fx_rsb = IddaaFixture(
+        event_id=3425739,
+        version=1,
+        competition_id=1951,
+        competition_name="İspanya La Liga 2",
+        country_code="ES",
+        home_name="Eibar",
+        away_name="Real Sociedad B",
+        kickoff_utc=ko,
+        provenance=Provenance(source="iddaa", source_id="3425739", fetched_at=ko),
+    )
+    espn_rsb = CachedMatch(
+        match_id="espn:777001",
+        season="2026-27",
+        league_key="esp_la_liga_2",
+        competition_name="Spanish LALIGA 2",
+        competition_type="league",
+        country="ES",
+        category="RESERVE_B",
+        kickoff_utc=ko,
+        home_team_id="espn:3752",
+        home_team_name="Eibar",
+        away_team_id="espn:20983",
+        away_team_name="Real Sociedad II",
+        status="SCHEDULED",
+        provenance=Provenance(source="espn", source_id="777001", fetched_at=ko),
+    )
+    res = matcher.resolve_fixture(fx_rsb, [espn_rsb])
+    assert res.matched is True, f"Official La Liga 2 B-team fixture failed: {res.reason}"
+    assert res.away_canonical_id and "20983" in res.away_canonical_id
+
+    # Parent A-team cross-matching MUST still be hard-blocked (Real Madrid B != Real Madrid)
+    bad_b, _ = matcher.resolve_team(
+        "Real Madrid B", country_code="ES", league_key="esp_la_liga_2", allow_pro_b_team=True
+    )
+    assert bad_b is None
+
+
+def test_ht_ft_exact_score_4plus_buckets_and_throwin_goalkick_locked() -> None:
+    gm = build_dixon_coles_matrix(1.5, 1.1)
+    joint = build_joint_half_distribution(gm)
+    mkt_718 = IddaaMarket(
+        market_id=20,
+        market_type=2,
+        market_subtype=718,
+        market_key="2_718",
+        name="1. Yarı/Maç Sonucu Skorları",
+        outcomes=[
+            IddaaOutcome(no=1, name="0-0 0-0", odds_iddaa=8.5),
+            IddaaOutcome(no=2, name="0:0 4+", odds_iddaa=22.0),
+            IddaaOutcome(no=3, name="1-0 4+", odds_iddaa=14.0),
+            IddaaOutcome(no=4, name="4+ 4+", odds_iddaa=18.0),
+        ],
+    )
+    mkt_917 = IddaaMarket(
+        market_id=21,
+        market_type=2,
+        market_subtype=917,
+        market_key="2_917",
+        name="Ev Sahibi Taç Atışı Alt/Üst 18.5",
+        line="18.5",
+        outcomes=[
+            IddaaOutcome(no=1, name="Alt", odds_iddaa=1.80),
+            IddaaOutcome(no=2, name="Üst", odds_iddaa=1.80),
+        ],
+    )
+    mkt_918 = IddaaMarket(
+        market_id=22,
+        market_type=2,
+        market_subtype=918,
+        market_key="2_918",
+        name="Takım Kale Vuruşu Alt/Üst 8.5",
+        line="8.5",
+        outcomes=[
+            IddaaOutcome(no=1, name="Alt", odds_iddaa=1.80),
+            IddaaOutcome(no=2, name="Üst", odds_iddaa=1.80),
+        ],
+    )
+    derived, unmapped = derive_all_markets(
+        iddaa_markets=[mkt_718, mkt_917, mkt_918],
+        joint=joint,
+        substats=build_substat_models(
+            home_l5=LastFiveAggregate(match_count=5, sample_status="FULL"),
+            away_l5=LastFiveAggregate(match_count=5, sample_status="FULL"),
+            derby=DerbySignal(is_derby=False),
+        ),
+        data_completeness_ratio=1.0,
+        stability_ratio=1.0,
+        is_partial_sample=False,
+        base_rationale="Test",
+    )
+    assert not unmapped
+    assert derived[0].status == "PREDICTED"
+    assert all(o.p_model is not None and o.p_model > 0 for o in derived[0].outcomes)
+    assert derived[1].status == "LOCKED_NO_DATA"
+    assert derived[2].status == "LOCKED_NO_DATA"
+
+
+def test_sharp_two_leg_coupon_builder_and_per_market_calibrator() -> None:
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
+    coupons, _ = build_five_combined_coupons(
+        snap,
+        round_id=50,
+        available_balance_tl=5000.0,
+        now_utc=snap.generated_at_utc,
+    )
+    assert len(coupons) == 5
+    for c in coupons:
+        if c.slot <= 4:
+            assert len(c.legs) <= 3  # 2-leg sharp core (3 only on MBS=3 fallback)
+        assert len(c.legs) <= 3, f"4-leg parlays must be eliminated: {c.coupon_id} has {len(c.legs)} legs"
+
+    # Per-market Platt/Dirichlet walk-forward calibrator preserves P_FT normalization
+    from src.models.calibrator import CalibrationReport, calibrate_goal_matrix_suite
+
+    gm = build_dixon_coles_matrix(1.6, 1.1)
+    suite = {
+        "1_1": CalibrationReport(
+            enabled=True,
+            temperature=0.82,
+            class_bias=(-0.15, -0.02),
+            sample_count=140,
+            raw_brier=0.61,
+            raw_logloss=1.02,
+            cal_brier=0.60,
+            cal_logloss=1.01,
+            note="Test",
+        ),
+        "2_101": CalibrationReport(
+            enabled=False, temperature=1.0, sample_count=140, raw_brier=0.49, raw_logloss=0.68, cal_brier=0.49, cal_logloss=0.68, note="Raw"
+        ),
+        "2_89": CalibrationReport(
+            enabled=False, temperature=1.0, sample_count=140, raw_brier=0.50, raw_logloss=0.69, cal_brier=0.50, cal_logloss=0.69, note="Raw"
+        ),
+    }
+    cal_ft = calibrate_goal_matrix_suite(gm.p_ft, suite)
+    assert abs(float(cal_ft.sum()) - 1.0) < 1e-9
+    assert float(cal_ft.min()) >= 0.0
+
+
+

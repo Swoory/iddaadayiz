@@ -1,0 +1,24 @@
+{
+  "run_at_utc": "2027-01-01T01:16:27.074491+00:00",
+  "mode": "refresh",
+  "status": "ok",
+  "total_fixtures": 406,
+  "ready_or_partial": 134,
+  "tier1_count": 43,
+  "unmatched_count": 0,
+  "unmapped_market_types": 0,
+  "archived_new_predictions": 134,
+  "graded_matches_total": 141,
+  "void_matches_total": 1,
+  "bankroll_equity_tl": 3700.0,
+  "bankroll_available_tl": 3180.0,
+  "open_coupons": 5,
+  "current_round_id": 3,
+  "telegram": {
+    "sent_messages": 0,
+    "skipped": "deferred"
+  },
+  "iddaa_http_requests": 69,
+  "betradar_http_requests": 270,
+  "bootstrap_stats": {}
+}

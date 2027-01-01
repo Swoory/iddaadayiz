@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-12-31T23:50:38.453817Z",
+  "updated_at_utc": "2027-01-01T01:16:27.074491Z",
   "graded_match_count": 141,
   "void_match_count": 1,
-  "calibrator_active": false,
-  "calibrator_note": "Ham model walk-forward testte daha iyi (kalibratör pasif)",
+  "calibrator_active": true,
+  "calibrator_note": "Walk-forward kalibrasyon aktif: MS 1X2 (T=0.77, Brier 0.6161→0.6143) · 2.5 Alt/Üst, KG Var/Yok ham model korundu",
   "markets": [
     {
       "market_key": "1_1",

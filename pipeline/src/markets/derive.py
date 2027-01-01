@@ -465,6 +465,8 @@ def _derive_probabilities(
         other_name: str | None = None
         for o in market.outcomes:
             m_sc = re.match(r"^\s*(\d+)\s*[:\-]\s*(\d+)\s+(\d+)\s*[:\-]\s*(\d+)\s*$", o.name)
+            m_ht_plus = re.match(r"^\s*(\d+)\s*[:\-]\s*(\d+)\s+(\d+)\s*\+\s*$", o.name)
+            m_both_plus = re.match(r"^\s*(\d+)\s*\+\s+(\d+)\s*\+\s*$", o.name)
             if m_sc:
                 h1, a1, fth, fta = (
                     int(m_sc.group(1)),
@@ -477,6 +479,19 @@ def _derive_probabilities(
                     p = float(p4[h1, a1, h2, a2])
                 else:
                     p = 0.0
+                probs[o.name] = p
+                covered += p
+            elif m_ht_plus:
+                h1, a1, k_ft = int(m_ht_plus.group(1)), int(m_ht_plus.group(2)), int(m_ht_plus.group(3))
+                if 0 <= h1 < N and 0 <= a1 < N:
+                    p = _prob_4d(p4, (H1_I == h1) & (A1_I == a1) & ((FT_H + FT_A) >= k_ft))
+                else:
+                    p = 0.0
+                probs[o.name] = p
+                covered += p
+            elif m_both_plus:
+                k_ht, k_ft = int(m_both_plus.group(1)), int(m_both_plus.group(2))
+                p = _prob_4d(p4, ((H1_I + A1_I) >= k_ht) & ((FT_H + FT_A) >= k_ft))
                 probs[o.name] = p
                 covered += p
             elif "diger" in fold_text(o.name):

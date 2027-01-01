@@ -33,7 +33,7 @@ from src.features.last5 import build_last5_aggregate
 from src.features.neutral import detect_neutral_venue
 from src.features.rest import compute_rest
 from src.markets.derive import derive_all_markets
-from src.models.calibrator import calibrate_goal_matrix_1x2
+from src.models.calibrator import calibrate_goal_matrix_1x2, calibrate_goal_matrix_suite
 from src.models.corners_cards import build_substat_models
 from src.models.dixon_coles import build_dixon_coles_matrix, compute_expected_goals
 from src.models.halves import build_joint_half_distribution
@@ -365,7 +365,12 @@ async def run_pipeline(
             lam_h, lam_a, first_half_share_home=sh_h, first_half_share_away=sh_a
         )
         if cal_report.enabled:
-            goal_model.p_ft = calibrate_goal_matrix_1x2(goal_model.p_ft, cal_report.temperature)
+            if cal_report.market_reports:
+                goal_model.p_ft = calibrate_goal_matrix_suite(goal_model.p_ft, cal_report.market_reports)
+            else:
+                goal_model.p_ft = calibrate_goal_matrix_1x2(
+                    goal_model.p_ft, cal_report.temperature, cal_report.class_bias
+                )
         joint_dist = build_joint_half_distribution(goal_model)
         substats = build_substat_models(home_l5=hl5_all, away_l5=al5_all, derby=derby)
 

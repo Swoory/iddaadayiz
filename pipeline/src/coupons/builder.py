@@ -248,6 +248,21 @@ def _extract_candidates(
             raw_sum = sum(1.0 / float(o.odds_iddaa) for o in tradable)
             p_sum_tr = sum(float(o.p_model) for o in tradable)
 
+            # Predatory high-margin gate: reject >21% overround secondary/lower-league traps
+            if len(tradable) >= 2 and raw_sum > 1.21:
+                continue
+
+            hl5 = m.home_last5_all
+            al5 = m.away_last5_all
+            has_l5_goals = (
+                hl5 is not None
+                and al5 is not None
+                and hl5.avg_goals_for is not None
+                and hl5.avg_goals_against is not None
+                and al5.avg_goals_for is not None
+                and al5.avg_goals_against is not None
+            )
+
             for o in tradable:
                 odd = float(o.odds_iddaa)
                 p = float(o.p_model)
@@ -261,11 +276,24 @@ def _extract_candidates(
                 devig_edge = p - p_mkt
 
                 # De-vigged edge gate: allows clean İddaa-vigged consensus favorites while rejecting bad value
-                if devig_edge < -0.055 or ev < -0.155:
+                if devig_edge < -0.048 or ev < -0.145:
                     continue
 
                 fn_pick = fold_text(o.name)
                 is_under = "alt" in fn_pick
+
+                # Empirical Last-5 goal/tempo confirmation for 2.5+ Over and BTTS Yes
+                if has_l5_goals and hl5 is not None and al5 is not None:
+                    h_gf = float(hl5.avg_goals_for or 0.0)
+                    h_ga = float(hl5.avg_goals_against or 0.0)
+                    a_gf = float(al5.avg_goals_for or 0.0)
+                    a_ga = float(al5.avg_goals_against or 0.0)
+                    if spec.kind in ("FT_OU", "COMBO_OU_BTTS") and not is_under and (spec.line_float or 0.0) >= 2.5:
+                        if ((h_gf + h_ga) + (a_gf + a_ga)) / 2.0 < 2.30:
+                            continue
+                    if spec.kind in ("FT_BTTS", "COMBO_OU_BTTS") and "var" in fn_pick:
+                        if h_gf < 0.75 or a_gf < 0.75 or (h_ga + a_ga) < 1.60:
+                            continue
 
                 # Exclude 3.5+ Under blowout traps (only 2.5 Alt on balanced low-tempo games allowed)
                 if spec.kind == "FT_OU" and is_under and spec.line_float is not None and spec.line_float >= 3.5:
@@ -475,40 +503,40 @@ def build_five_combined_coupons(
             1,
             "SAFE_CORE",
             "Kupon 1 · Güvenli Çekirdek",
-            "Yüksek olasılıklı çekirdek marketler (MS, ÇŞ, KG, 1.5/2.5 Alt-Üst)",
-            min(3, n_avail),
+            "2 maçlı yüksek olasılıklı çekirdek ikili (MS, ÇŞ, KG, 1.5/2.5 Alt-Üst)",
+            min(2, n_avail),
             1,
         ),
         (
             2,
             "BALANCED_MAIN",
             "Kupon 2 · Dengeli Model",
-            "Model olasılığı, güven skoru ve oran dengesi optimize edilmiş ana seçimler",
-            min(3, n_avail),
+            "2 maçlı model olasılığı, güven skoru ve oran dengesi optimize edilmiş ikili",
+            min(2, n_avail),
             1,
         ),
         (
             3,
             "VALUE_HUNTER",
             "Kupon 3 · Değer Fırsatı (+EV)",
-            "Marjdan arındırılmış oran avantajı en yüksek ana seçimler",
-            min(3, n_avail),
+            "2 maçlı marjdan arındırılmış oran avantajı en yüksek ikili",
+            min(2, n_avail),
             1,
         ),
         (
             4,
             "GOALS_TEMPO",
             "Kupon 4 · Gol ve Tempo",
-            "Dixon-Coles ve 4D yarı tensöründen türetilen beklenen gol/KG kombinasyonu",
-            min(3, n_avail),
+            "2 maçlı Dixon-Coles ve Son-5 gol ortalaması teyitli tempo ikilisi",
+            min(2, n_avail),
             0,
         ),
         (
             5,
             "HIGH_ODDS_UPSIDE",
             "Kupon 5 · Yüksek Oran Mantıklı Kombine",
-            "Favori + gol/handikap kombinasyonları ve güçlü ana tahminlerle mantıklı yüksek oran",
-            min(4, n_avail) if n_avail >= 4 else min(3, n_avail),
+            "En fazla 3 maçlı favori + gol/handikap kombinasyonlarıyla mantıklı yüksek oran",
+            min(3, n_avail),
             0,
         ),
     ]
@@ -524,24 +552,26 @@ def build_five_combined_coupons(
                     c.p_model * 1.35
                     + (c.confidence_score / 100.0) * 0.45
                     + min(0.08, c.devig_edge) * 0.90
-                    + (0.04 if c.match.tier == 1 else 0.0),
+                    + (0.05 if c.match.tier == 1 else 0.0)
+                    + (0.025 if c.mbc == 1 else 0.0),
                     c,
                 )
                 for c in cands
                 if (c.is_core or c.market_kind in ("FT_1X2", "FT_DC", "FT_OU", "HOME_OU", "AWAY_OU"))
-                and c.p_model >= 0.56
-                and 1.25 <= c.odds_iddaa <= 1.80
-                and c.devig_edge >= -0.045
+                and c.p_model >= 0.58
+                and 1.25 <= c.odds_iddaa <= 1.78
+                and c.devig_edge >= -0.035
             ]
         elif strat == "BALANCED_MAIN":
             pool = [
                 (
                     c.p_model * (c.confidence_score / 100.0) * (1.0 + min(0.10, c.devig_edge))
-                    + (0.04 if c.match.tier == 1 else 0.0),
+                    + (0.05 if c.match.tier == 1 else 0.0)
+                    + (0.025 if c.mbc == 1 else 0.0),
                     c,
                 )
                 for c in cands
-                if c.p_model >= 0.51 and 1.38 <= c.odds_iddaa <= 2.15 and c.devig_edge >= -0.045
+                if c.p_model >= 0.53 and 1.36 <= c.odds_iddaa <= 2.10 and c.devig_edge >= -0.035
             ]
         elif strat == "VALUE_HUNTER":
             pool = [
@@ -549,22 +579,24 @@ def build_five_combined_coupons(
                     min(0.12, c.devig_edge) * 2.2
                     + c.p_model * 0.85
                     + (c.confidence_score / 100.0) * 0.30
-                    + (0.04 if c.match.tier == 1 else 0.0),
+                    + (0.05 if c.match.tier == 1 else 0.0)
+                    + (0.025 if c.mbc == 1 else 0.0),
                     c,
                 )
                 for c in cands
-                if c.p_model >= 0.47 and 1.45 <= c.odds_iddaa <= 2.70 and 0.012 <= c.devig_edge <= 0.15
+                if c.p_model >= 0.49 and 1.42 <= c.odds_iddaa <= 2.60 and 0.012 <= c.devig_edge <= 0.15
             ]
             if len({c.match.id for _, c in pool}) < 2:
                 pool = [
                     (
                         min(0.12, c.devig_edge) * 1.8
                         + c.p_model * 0.85
-                        + (0.04 if c.match.tier == 1 else 0.0),
+                        + (0.05 if c.match.tier == 1 else 0.0)
+                        + (0.025 if c.mbc == 1 else 0.0),
                         c,
                     )
                     for c in cands
-                    if c.p_model >= 0.47 and 1.40 <= c.odds_iddaa <= 2.70 and c.devig_edge >= -0.015
+                    if c.p_model >= 0.48 and 1.38 <= c.odds_iddaa <= 2.65 and c.devig_edge >= -0.015
                 ]
         elif strat == "GOALS_TEMPO":
             pool = [
@@ -572,30 +604,32 @@ def build_five_combined_coupons(
                     c.p_model * 1.20
                     + min(0.09, c.devig_edge) * 0.90
                     + (c.confidence_score / 100.0) * 0.35
-                    + (0.04 if c.match.tier == 1 else 0.0),
+                    + (0.05 if c.match.tier == 1 else 0.0)
+                    + (0.025 if c.mbc == 1 else 0.0),
                     c,
                 )
                 for c in cands
                 if c.market_kind in GOAL_KINDS
                 and not c.is_under
-                and c.p_model >= 0.52
-                and 1.32 <= c.odds_iddaa <= 2.20
+                and c.p_model >= 0.54
+                and 1.34 <= c.odds_iddaa <= 2.15
             ]
-        else:  # HIGH_ODDS_UPSIDE — Logical High Odds (favorite + goals/handicap or strong primaries)
+        else:  # HIGH_ODDS_UPSIDE — Logical High Odds (max 3 legs, zero 4-leg parlays)
             pool = [
                 (
                     c.p_model
                     * (c.confidence_score / 100.0)
                     * (1.0 + min(0.10, c.devig_edge))
                     * (1.0 + 0.32 * math.log(c.odds_iddaa))
-                    + (0.04 if c.match.tier == 1 else 0.0),
+                    + (0.05 if c.match.tier == 1 else 0.0)
+                    + (0.025 if c.mbc == 1 else 0.0),
                     c,
                 )
                 for c in cands
                 if c.market_kind in HIGH_ODDS_LOGICAL_KINDS
                 and not c.is_under
-                and c.p_model >= 0.45
-                and 1.58 <= c.odds_iddaa <= 2.85
+                and c.p_model >= 0.47
+                and 1.55 <= c.odds_iddaa <= 2.75
             ]
 
         # Graceful fallback within strictly logical candidates if strict filter pool is small
@@ -603,7 +637,8 @@ def build_five_combined_coupons(
             pool = [
                 (
                     c.p_model * (c.confidence_score / 100.0) * (1.0 + min(0.08, c.devig_edge))
-                    + (0.04 if c.match.tier == 1 else 0.0),
+                    + (0.05 if c.match.tier == 1 else 0.0)
+                    + (0.025 if c.mbc == 1 else 0.0),
                     c,
                 )
                 for c in cands
@@ -619,6 +654,16 @@ def build_five_combined_coupons(
             existing_signatures=existing_sigs,
             max_unders_allowed=max_unders,
         )
+        # If 2-leg pick was blocked purely by MBS=3 on a tiny slate, allow 3-leg fallback
+        if len(chosen) < 2 and target_legs == 2 and n_avail >= 3:
+            chosen = _pick_legs(
+                pool,
+                target_legs=3,
+                used_match_counts=used_match_counts,
+                max_match_reuse=max_match_reuse,
+                existing_signatures=existing_sigs,
+                max_unders_allowed=max_unders,
+            )
         if len(chosen) < 2:
             continue
 

@@ -1,0 +1,16 @@
+name = "iddaadayiz-tg"
+main = "telegram_webhook.js"
+compatibility_date = "2026-12-01"
+
+# Zero-delay Cloudflare Cron Triggers (4 triggers <= 5 free-plan limit, covering all 7 daily TR slots):
+# - 05:15 TR = 02:15 UTC | 18:15 TR = 15:15 UTC | 01:15 TR = 22:15 UTC
+# - 08:30 TR = 05:30 UTC (morning FULL refresh)
+# - 11:45 TR = 08:45 UTC | 13:45 TR = 10:45 UTC
+# - 21:30 TR = 18:30 UTC
+[triggers]
+crons = [
+  "30 5 * * *",
+  "45 8,10 * * *",
+  "15 2,15,22 * * *",
+  "30 18 * * *",
+]
