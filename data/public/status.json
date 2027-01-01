@@ -1,6 +1,6 @@
 {
-  "last_attempt_at": "2027-01-01T16:56:33.685584Z",
-  "status": "ok",
-  "reason": null,
-  "last_valid_snapshot_at": "2027-01-01T16:56:33.685584Z"
+  "last_attempt_at": "2027-01-01T18:32:50.077201Z",
+  "status": "failed",
+  "reason": "Post-run verification failed — previous valid snapshot preserved",
+  "last_valid_snapshot_at": "2027-01-01T18:31:49.125090Z"
 }
