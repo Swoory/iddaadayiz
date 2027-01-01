@@ -15,6 +15,15 @@ from src.resolution.normalizer import fold_text
 from src.verify.schemas import AccuracySummary, CachedMatch, MarketAccuracyRow
 
 
+def _safe_line_float(line: str | None) -> float | None:
+    if line is None:
+        return None
+    try:
+        return float(str(line).strip().replace(",", "."))
+    except ValueError:
+        return None
+
+
 def _winning_outcome_name(market_key: str, line: str | None, ft_h: int, ft_a: int, outcomes: list[dict]) -> str | None:
     if market_key == "1_1":
         want = "1" if ft_h > ft_a else ("0" if ft_h == ft_a else "2")
@@ -31,7 +40,9 @@ def _winning_outcome_name(market_key: str, line: str | None, ft_h: int, ft_a: in
             if (not btts) and fn in ("yok", "hayir"):
                 return o["name"]
     elif market_key == "2_101" and line is not None:
-        thresh = float(line)
+        thresh = _safe_line_float(line)
+        if thresh is None:
+            return None
         over = (ft_h + ft_a) > thresh
         for o in outcomes:
             fn = fold_text(o["name"])
@@ -68,7 +79,9 @@ def _is_pick_hit(market_key: str, line: str | None, pick: str, ft_h: int, ft_a: 
         if fn in ("yok", "hayir"):
             return not btts
     elif market_key == "2_101" and line is not None:
-        thresh = float(line)
+        thresh = _safe_line_float(line)
+        if thresh is None:
+            return None
         if "ust" in fn:
             return (ft_h + ft_a) > thresh
         if "alt" in fn:
@@ -87,12 +100,17 @@ def evaluate_and_stage_archive_grading(
     ref_now = now_utc or datetime.now(timezone.utc)
     archive_dir.mkdir(parents=True, exist_ok=True)
 
-    # Load all archived predictions
+    # Load all archived predictions (deduplicated by earliest pre-kickoff record per match id)
     preds: list[dict[str, Any]] = []
+    seen_pred_ids: set[str] = set()
     for pfile in sorted(archive_dir.glob("predictions_*.jsonl")):
         for line in pfile.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                preds.append(json.loads(line))
+                rec_p = json.loads(line)
+                pid_p = str(rec_p.get("id", ""))
+                if pid_p and pid_p not in seen_pred_ids:
+                    seen_pred_ids.add(pid_p)
+                    preds.append(rec_p)
 
     # Load already-graded ids
     graded_by_id: dict[str, dict[str, Any]] = {}
@@ -233,8 +251,13 @@ def evaluate_and_stage_archive_grading(
                 ps = [float(o["p_model"]) for o in outs if o.get("p_model") is not None]
                 names = [o["name"] for o in outs]
                 if len(ps) == expected_k and mk["winner"] in names:
-                    # Canonical outcome order: 1_1 -> [1,0,2], 2_101 -> [Alt,Üst], 2_89 -> [Var,Yok]
+                    # Canonical outcome order: 1_1 -> [1,0,2], 2_101 -> [Alt,Üst] (2.5 only), 2_89 -> [Var,Yok]
                     if mkey == "2_101":
+                        line_val = _safe_line_float(mk.get("line"))
+                        if line_val is not None and abs(line_val - 2.5) > 1e-6:
+                            continue
+                        if line_val is None and "2.5" not in str(mk.get("market_name", "")) and "2,5" not in str(mk.get("market_name", "")):
+                            continue
                         idx_alt = next((i for i, nm in enumerate(names) if "alt" in fold_text(nm)), None)
                         idx_ust = next((i for i, nm in enumerate(names) if "ust" in fold_text(nm)), None)
                         if idx_alt is None or idx_ust is None:

@@ -861,4 +861,127 @@ def test_sharp_two_leg_coupon_builder_and_per_market_calibrator() -> None:
     assert float(cal_ft.min()) >= 0.0
 
 
+def test_1h_cards_shot_ou_half_handicap_locked_and_combo_dc_ou_no_digit_collision(tmp_path: Path) -> None:
+    from src.archive.append_predictions import append_pre_kickoff_predictions
+    from src.coupons.ledger import update_bankroll_and_coupons
+    from src.verify.schemas import MatchPredictionRecord, Provenance
+
+    # 1. 1st-half cards (2_865), shot O/U, and 1st-half handicap MUST lock as LOCKED_NO_DATA
+    for m_key, m_name, m_line in (
+        ("2_865", "1. Yarı Toplam Kart Altı/Üstü 1.5", "1.5"),
+        ("2_910", "Ev Sahibi Şut Alt/Üst 12.5", "12.5"),
+        ("2_911", "1. Yarı Handikaplı Maç Sonucu 0:1", "0:1"),
+    ):
+        spec = classify_iddaa_market(
+            IddaaMarket(
+                market_id=1,
+                market_type=2,
+                market_subtype=865,
+                market_key=m_key,
+                name=m_name,
+                line=m_line,
+                outcomes=[IddaaOutcome(no=1, name="Alt", odds_iddaa=1.80), IddaaOutcome(no=2, name="Üst", odds_iddaa=1.80)],
+            )
+        )
+        assert spec.kind == "LOCKED", f"Expected LOCKED for {m_name}, got {spec.kind}"
+
+    # 2. COMBO_DC_OU digit collision: "1-0 ve 2.5 Üst" MUST derive & settle as 1X (H>=A), NEVER 12 (H!=A)!
+    gm = build_dixon_coles_matrix(1.7, 1.0)
+    joint = build_joint_half_distribution(gm)
+    h_i, a_i = np.meshgrid(np.arange(11), np.arange(11), indexing="ij")
+    exp_1x_o25 = float(joint.p_ft[(h_i >= a_i) & ((h_i + a_i) > 2.5)].sum())
+    exp_x2_o15 = float(joint.p_ft[(h_i <= a_i) & ((h_i + a_i) > 1.5)].sum())
+
+    combo_mkt_25 = IddaaMarket(
+        market_id=30,
+        market_type=2,
+        market_subtype=777,
+        market_key="2_777",
+        name="Çifte Şans ve Alt/Üst 2.5",
+        line="2.5",
+        outcomes=[
+            IddaaOutcome(no=1, name="1-0 ve 2.5 Üst", odds_iddaa=2.10),
+            IddaaOutcome(no=2, name="1-2 ve 2.5 Üst", odds_iddaa=2.40),
+            IddaaOutcome(no=3, name="0-2 ve 2.5 Üst", odds_iddaa=3.80),
+        ],
+    )
+    combo_mkt_15 = IddaaMarket(
+        market_id=31,
+        market_type=2,
+        market_subtype=778,
+        market_key="2_778",
+        name="Çifte Şans ve Alt/Üst 1.5",
+        line="1.5",
+        outcomes=[
+            IddaaOutcome(no=1, name="0-2 ve 1.5 Üst", odds_iddaa=2.50),
+        ],
+    )
+    derived, _ = derive_all_markets(
+        iddaa_markets=[combo_mkt_25, combo_mkt_15],
+        joint=joint,
+        substats=build_substat_models(
+            home_l5=LastFiveAggregate(match_count=5, sample_status="FULL"),
+            away_l5=LastFiveAggregate(match_count=5, sample_status="FULL"),
+            derby=DerbySignal(is_derby=False),
+        ),
+        data_completeness_ratio=1.0,
+        stability_ratio=1.0,
+        is_partial_sample=False,
+        base_rationale="Test",
+    )
+    p_1x_o25 = next(o.p_model for o in derived[0].outcomes if o.name == "1-0 ve 2.5 Üst")
+    p_x2_o15 = next(o.p_model for o in derived[1].outcomes if o.name == "0-2 ve 1.5 Üst")
+    assert p_1x_o25 is not None and abs(p_1x_o25 - exp_1x_o25) < 1e-4
+    assert p_x2_o15 is not None and abs(p_x2_o15 - exp_x2_o15) < 1e-4
+
+    # Settle "1-0 ve 2.5 Üst" on 1-2 (away win!) -> MUST BE LOST (previously collided with 1-2 -> WON!)
+    now = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+    dc_ou_leg = CouponLeg(
+        match_id="iddaa_500",
+        iddaa_event_id=500,
+        kickoff_utc=now,
+        league_name="Test",
+        home_team="A",
+        away_team="B",
+        market_key="2_777",
+        market_name="Çifte Şans ve Alt/Üst 2.5",
+        line="2.5",
+        pick="1-0 ve 2.5 Üst",
+        mbc=1,
+        p_model=0.45,
+        fair_odds=2.22,
+        odds_iddaa=2.10,
+        ev=-0.05,
+        confidence_score=70,
+    )
+    st_away_win, _ = grade_leg_on_scores(dc_ou_leg, ft_home=1, ft_away=2)
+    assert st_away_win == "LOST"
+    st_draw_high, _ = grade_leg_on_scores(dc_ou_leg, ft_home=2, ft_away=2)
+    assert st_draw_high == "WON"
+
+    # 3. Whole-line O/U push (2.0 on 1-1) -> VOID
+    whole_ou_leg = dc_ou_leg.model_copy(
+        update={"market_key": "2_101", "market_name": "Alt/Üst 2.0", "line": "2.0", "pick": "Üst"}
+    )
+    st_push, _ = grade_leg_on_scores(whole_ou_leg, ft_home=1, ft_away=1)
+    assert st_push == "VOID"
+
+    # 4. Cross-month prediction archive deduplication (Dec 31 -> Jan 1 must NOT duplicate same match id)
+    snap = load_rich_test_snapshot(PUBLIC_DIR)
+    ready_m = next(m for m in snap.matches if m.status == "READY").model_copy(
+        update={"kickoff_utc": datetime(2027, 1, 3, 15, 0, tzinfo=timezone.utc)}
+    )
+    n_dec = append_pre_kickoff_predictions(tmp_path, [ready_m], now_utc=datetime(2026, 12, 31, 20, 0, tzinfo=timezone.utc))
+    n_jan = append_pre_kickoff_predictions(tmp_path, [ready_m], now_utc=datetime(2027, 1, 1, 10, 0, tzinfo=timezone.utc))
+    assert n_dec == 1 and n_jan == 0
+
+    # 5. PublicBankroll.strategy_stats populated for all 5 slots
+    bank = update_bankroll_and_coupons(
+        tmp_path / "bank", snapshot=snap, cached_matches=[], espn_id_to_canonical={}, now_utc=snap.generated_at_utc
+    )
+    assert len(bank.strategy_stats) == 5
+    assert all(r.open_count == 1 for r in bank.strategy_stats)
+
+
+
 

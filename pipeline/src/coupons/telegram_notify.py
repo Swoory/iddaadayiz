@@ -34,6 +34,7 @@ from src.verify.schemas import CouponLeg, CouponRecord, IddaaMarket, PublicSnaps
 
 SITE_COUPONS_URL = "https://swoory.github.io/iddaadayiz/#/kuponlar"
 SITE_BULLETIN_URL = "https://swoory.github.io/iddaadayiz/#/"
+PUBLIC_BOT_URL = "https://t.me/swoory_iddaadayiz_bot"
 TR_TZ = timezone(timedelta(hours=3))
 MAX_TG_MESSAGE_LEN = 3800
 MAX_COPY_TEXT_LEN = 255
@@ -527,8 +528,12 @@ def _build_coupon_copy_text(c: CouponRecord) -> str:
     return _truncate_copy_text("\n".join(lines))
 
 
-def _coupon_reply_markup(coupons: list[CouponRecord]) -> dict[str, Any]:
-    """Inline keyboard with 1-tap K1..K5 copy_text buttons + live bulletin filter launchers + site link."""
+def _coupon_reply_markup(coupons: list[CouponRecord], *, for_channel: bool = False) -> dict[str, Any]:
+    """Inline keyboard with 1-tap K1..K5 copy_text buttons + live bulletin filter launchers + site link.
+
+    For public channel posts (`for_channel=True`), filter buttons use bot deep-link URLs
+    instead of `callback_data` so subscribers open filters in private DM without posting into the channel.
+    """
     rows: list[list[dict[str, Any]]] = []
     copy_btns = [
         {
@@ -540,13 +545,22 @@ def _coupon_reply_markup(coupons: list[CouponRecord]) -> dict[str, Any]:
     for i in range(0, len(copy_btns), 3):
         rows.append(copy_btns[i : i + 3])
 
-    rows.append(
-        [
-            {"text": "🏆 Üst Ligler", "callback_data": "bf_new:tier1"},
-            {"text": "🔥 Yüksek Güven", "callback_data": "bf_new:conf"},
-            {"text": "⚽ 2.5 Üst / KG", "callback_data": "bf_new:goals"},
-        ]
-    )
+    if for_channel:
+        rows.append(
+            [
+                {"text": "🏆 Üst Ligler", "url": f"{PUBLIC_BOT_URL}?start=bf_tier1"},
+                {"text": "🔥 Yüksek Güven", "url": f"{PUBLIC_BOT_URL}?start=bf_conf"},
+                {"text": "⚽ 2.5 Üst / KG", "url": f"{PUBLIC_BOT_URL}?start=bf_goals"},
+            ]
+        )
+    else:
+        rows.append(
+            [
+                {"text": "🏆 Üst Ligler", "callback_data": "bf_new:tier1"},
+                {"text": "🔥 Yüksek Güven", "callback_data": "bf_new:conf"},
+                {"text": "⚽ 2.5 Üst / KG", "callback_data": "bf_new:goals"},
+            ]
+        )
     rows.append([{"text": "Kuponları Sitede Aç", "url": SITE_COUPONS_URL}])
     return {"inline_keyboard": rows}
 
@@ -727,19 +741,23 @@ def _build_bulletin_copy_text(picks: list[dict[str, Any]], *, filter_key: str) -
     return _truncate_copy_text("\n".join(lines))
 
 
-def _bulletin_reply_markup(picks: list[dict[str, Any]], *, active_filter: str) -> dict[str, Any]:
+def _bulletin_reply_markup(
+    picks: list[dict[str, Any]],
+    *,
+    active_filter: str,
+    for_channel: bool = False,
+) -> dict[str, Any]:
     def _lbl(key: str, text: str) -> str:
         return f"• {text}" if key == active_filter else text
 
+    def _fbtn(key: str, text: str) -> dict[str, Any]:
+        if for_channel:
+            return {"text": _lbl(key, text), "url": f"{PUBLIC_BOT_URL}?start=bf_{key}"}
+        return {"text": _lbl(key, text), "callback_data": f"bf_edit:{key}"}
+
     rows: list[list[dict[str, Any]]] = [
-        [
-            {"text": _lbl("mbs1", "🎯 MBS 1"), "callback_data": "bf_edit:mbs1"},
-            {"text": _lbl("tier1", "🏆 Üst Ligler"), "callback_data": "bf_edit:tier1"},
-        ],
-        [
-            {"text": _lbl("conf", "🔥 Yüksek Güven"), "callback_data": "bf_edit:conf"},
-            {"text": _lbl("goals", "⚽ 2.5 Üst / KG"), "callback_data": "bf_edit:goals"},
-        ],
+        [_fbtn("mbs1", "🎯 MBS 1"), _fbtn("tier1", "🏆 Üst Ligler")],
+        [_fbtn("conf", "🔥 Yüksek Güven"), _fbtn("goals", "⚽ 2.5 Üst / KG")],
     ]
     bottom_row: list[dict[str, Any]] = []
     if picks:
@@ -1198,7 +1216,10 @@ def _process_pending_commands(
         text = str(msg.get("text") or "").strip()
         if not text.startswith("/"):
             continue
-        cmd = text.split()[0].split("@")[0].lower()
+        parts = text.split()
+        cmd = parts[0].split("@")[0].lower()
+        if cmd == "/start" and len(parts) >= 2 and parts[1].lower().startswith("bf_"):
+            cmd = f"/start:{parts[1].lower()}"
         bucket = cmds_by_chat.setdefault(from_cid, [])
         if cmd not in bucket:
             bucket.append(cmd)
@@ -1246,8 +1267,12 @@ def _process_pending_commands(
                             reply_markup=_coupon_reply_markup(active) if i == len(msgs) - 1 else None,
                         )
                         sent += 1
-            elif cmd in ("/gununmaclari", "/bulten"):
-                fk = "mbs1" if cmd == "/gununmaclari" else "tier1"
+            elif cmd in ("/gununmaclari", "/bulten") or cmd.startswith("/start:bf_"):
+                if cmd.startswith("/start:bf_"):
+                    raw_fk = cmd.split("bf_", 1)[1]
+                    fk = raw_fk if raw_fk in FILTER_TITLES else "tier1"
+                else:
+                    fk = "mbs1" if cmd == "/gununmaclari" else "tier1"
                 picks = select_filtered_bulletin_picks(snapshot, filter_key=fk, now_utc=now_utc) if snapshot else []
                 _send_telegram_html(
                     client,
@@ -1405,6 +1430,7 @@ def sync_telegram_notifications(
         ids_key: str,
         hashes_key: str,
         non_fatal: bool = False,
+        is_channel: bool = False,
     ) -> None:
         nonlocal edited_messages, state_dirty
         tr_rid = int(tg_meta.get(round_key, 0))
@@ -1422,16 +1448,43 @@ def sync_telegram_notifications(
         round_coupons = sorted(round_coupons_map.values(), key=lambda x: x.slot)
         if not round_coupons:
             return
+        eff_reserved = reserved if tr_rid == current_round_id else 0.0
         live_msgs = format_new_round_messages(
             round_coupons,
             round_id=tr_rid,
             total_equity_tl=equity,
             available_balance_tl=avail,
-            reserved_tl=reserved if tr_rid == current_round_id else 0.0,
+            reserved_tl=eff_reserved,
         )
+        # If settled text shrank from N chunks to fewer chunks (e.g. 2 -> 1), preserve original message count
+        if len(live_msgs) < len(tr_ids) and len(round_coupons) >= len(tr_ids):
+            k_slots = len(tr_ids)
+            split_msgs: list[str] = []
+            head_count = len(round_coupons) - (k_slots - 1)
+            head_part = format_new_round_messages(
+                round_coupons[:head_count],
+                round_id=tr_rid,
+                total_equity_tl=equity,
+                available_balance_tl=avail,
+                reserved_tl=eff_reserved,
+            )
+            split_msgs.append("\n\n".join(head_part))
+            for tail_c in round_coupons[head_count:]:
+                tail_full = format_new_round_messages(
+                    [tail_c],
+                    round_id=tr_rid,
+                    total_equity_tl=equity,
+                    available_balance_tl=avail,
+                    reserved_tl=eff_reserved,
+                )[0]
+                idx_bq = tail_full.find("<blockquote>")
+                split_msgs.append(tail_full[idx_bq:] if idx_bq >= 0 else tail_full)
+            if len(split_msgs) == len(tr_ids) and all(len(m) <= MAX_TG_MESSAGE_LEN for m in split_msgs):
+                live_msgs = split_msgs
         if len(live_msgs) != len(tr_ids):
             return
         new_hashes = [_sha256_text(m) for m in live_msgs]
+        markup = _coupon_reply_markup(round_coupons, for_channel=is_channel)
         for idx, (mid, mtext, nh) in enumerate(zip(tr_ids, live_msgs, new_hashes)):
             old_h = tr_hashes[idx] if idx < len(tr_hashes) else ""
             if nh != old_h:
@@ -1443,7 +1496,7 @@ def sync_telegram_notifications(
                         message_id=mid,
                         text=mtext,
                         with_site_button=(idx == len(live_msgs) - 1),
-                        reply_markup=_coupon_reply_markup(round_coupons) if idx == len(live_msgs) - 1 else None,
+                        reply_markup=markup if idx == len(live_msgs) - 1 else None,
                     ):
                         edited_messages += 1
                     state_dirty = True
@@ -1497,6 +1550,7 @@ def sync_telegram_notifications(
                     ids_key="channel_active_round_message_ids",
                     hashes_key="channel_active_round_last_hashes",
                     non_fatal=True,
+                    is_channel=True,
                 )
 
             # 3. Settled coupons notification -> owner DM + public channel
@@ -1538,7 +1592,8 @@ def sync_telegram_notifications(
                     available_balance_tl=avail,
                     reserved_tl=reserved,
                 )
-                c_markup = _coupon_reply_markup(active_coupons)
+                c_markup_dm = _coupon_reply_markup(active_coupons, for_channel=False)
+                c_markup_chan = _coupon_reply_markup(active_coupons, for_channel=True)
                 msg_hashes = [_sha256_text(m) for m in msgs]
 
                 if need_new_round_dm:
@@ -1550,7 +1605,7 @@ def sync_telegram_notifications(
                             chat_id=cid,
                             text=text,
                             with_site_button=(idx == len(msgs) - 1),
-                            reply_markup=c_markup if idx == len(msgs) - 1 else None,
+                            reply_markup=c_markup_dm if idx == len(msgs) - 1 else None,
                         )
                         if mid is not None:
                             new_ids.append(mid)
@@ -1573,7 +1628,7 @@ def sync_telegram_notifications(
                             client,
                             text=text,
                             with_site_button=(idx == len(msgs) - 1),
-                            reply_markup=c_markup if idx == len(msgs) - 1 else None,
+                            reply_markup=c_markup_chan if idx == len(msgs) - 1 else None,
                         )
                         if mid is not None:
                             chan_new_ids.append(mid)
@@ -1620,16 +1675,17 @@ def sync_telegram_notifications(
                     picks = select_top_mbs1_singles(snap, now_utc=ref_now, max_items=3)
                     if picks:
                         singles_html = format_daily_mbs1_singles_message(picks, tr_date_str=tr_now.strftime("%d.%m"))
-                        b_markup = _bulletin_reply_markup(picks, active_filter="mbs1")
+                        b_markup_dm = _bulletin_reply_markup(picks, active_filter="mbs1", for_channel=False)
+                        b_markup_chan = _bulletin_reply_markup(picks, active_filter="mbs1", for_channel=True)
                         _send_telegram_html(
                             client,
                             bot_token=tok,
                             chat_id=cid,
                             text=singles_html,
-                            reply_markup=b_markup,
+                            reply_markup=b_markup_dm,
                         )
                         sent_messages += 1
-                        _safe_channel_send(client, text=singles_html, reply_markup=b_markup)
+                        _safe_channel_send(client, text=singles_html, reply_markup=b_markup_chan)
                         sent_daily_singles = True
                         tg_meta["last_daily_singles_date"] = tr_day
                         state_dirty = True

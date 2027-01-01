@@ -51,12 +51,16 @@ def _eval_side_1x2(pick: str, g_home: int, g_away: int) -> bool | None:
 
 
 def _eval_dc(pick: str, g_home: int, g_away: int) -> bool | None:
-    fn = fold_text(pick)
-    if "1" in fn and ("0" in fn or "x" in fn) and "2" not in fn:
+    folded = fold_text(pick)
+    dc_part = re.sub(r"\s+ve\s+(?:[0-9\s]+)?(?:alt|ust|var|yok|evet|hayir).*$", "", folded).strip()
+    has_1 = "1" in dc_part
+    has_x = ("0" in dc_part) or ("x" in dc_part)
+    has_2 = "2" in dc_part
+    if has_1 and has_x and not has_2:
         return g_home >= g_away
-    if "1" in fn and "2" in fn:
+    if has_1 and has_2 and not has_x:
         return g_home != g_away
-    if ("0" in fn or "x" in fn) and "2" in fn:
+    if has_x and has_2 and not has_1:
         return g_home <= g_away
     return None
 
@@ -123,10 +127,16 @@ def grade_leg_on_scores(
     elif kind == "FT_BTTS":
         hit = _eval_btts(leg.pick, ft_home, ft_away)
     elif kind == "FT_OU" and line is not None:
+        if abs((ft_home + ft_away) - line) < 1e-9:
+            return "VOID", f"Tam sınır iadesi (1.00) — 90 dk: {ft_home}-{ft_away}"
         hit = _eval_ou(leg.pick, ft_home + ft_away, line)
     elif kind == "HOME_OU" and line is not None:
+        if abs(ft_home - line) < 1e-9:
+            return "VOID", f"Tam sınır iadesi (1.00) — 90 dk: {ft_home}-{ft_away}"
         hit = _eval_ou(leg.pick, ft_home, line)
     elif kind == "AWAY_OU" and line is not None:
+        if abs(ft_away - line) < 1e-9:
+            return "VOID", f"Tam sınır iadesi (1.00) — 90 dk: {ft_home}-{ft_away}"
         hit = _eval_ou(leg.pick, ft_away, line)
     elif kind == "HT_1X2" and ht_home is not None and ht_away is not None:
         hit = _eval_side_1x2(leg.pick, ht_home, ht_away)
@@ -135,12 +145,16 @@ def grade_leg_on_scores(
     elif kind == "HT_BTTS" and ht_home is not None and ht_away is not None:
         hit = _eval_btts(leg.pick, ht_home, ht_away)
     elif kind == "HT_OU" and line is not None and ht_home is not None and ht_away is not None:
+        if abs((ht_home + ht_away) - line) < 1e-9:
+            return "VOID", f"Tam sınır iadesi (1.00) — İY: {ht_home}-{ht_away}"
         hit = _eval_ou(leg.pick, ht_home + ht_away, line)
     elif kind == "H2_1X2":
         hit = _eval_side_1x2(leg.pick, h2_h, h2_a)
     elif kind == "H2_BTTS":
         hit = _eval_btts(leg.pick, h2_h, h2_a)
     elif kind == "H2_OU" and line is not None:
+        if abs((h2_h + h2_a) - line) < 1e-9:
+            return "VOID", f"Tam sınır iadesi (1.00) — 2Y: {h2_h}-{h2_a}"
         hit = _eval_ou(leg.pick, h2_h + h2_a, line)
     elif kind == "HT_FT" and ht_home is not None and ht_away is not None:
         m = re.match(r"^\s*([102xX])\s*[/\-]\s*([102xX])\s*$", leg.pick)

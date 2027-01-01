@@ -239,6 +239,18 @@ export interface BankrollTransaction {
   note: string;
 }
 
+export interface StrategyPerformanceRow {
+  slot: number;
+  won_count: number;
+  lost_count: number;
+  void_count: number;
+  open_count: number;
+  staked_tl: number;
+  returned_tl: number;
+  net_profit_tl: number;
+  roi_pct: number;
+}
+
 export interface PublicBankroll {
   schema_version: string;
   updated_at_utc: string;
@@ -258,6 +270,7 @@ export interface PublicBankroll {
   void_coupons_count: number;
   open_coupons_count: number;
   status_note?: string | null;
+  strategy_stats?: StrategyPerformanceRow[];
   active_coupons: CouponRecord[];
   settled_coupons: CouponRecord[];
   transactions: BankrollTransaction[];

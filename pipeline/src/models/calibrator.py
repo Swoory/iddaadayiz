@@ -94,26 +94,56 @@ def calibrate_goal_matrix_1x2(
 
 
 def calibrate_goal_matrix_suite(p_ft: np.ndarray, suite: dict[str, CalibrationReport] | None) -> np.ndarray:
-    """Coherently apply all walk-forward enabled per-market calibrations onto a single FT matrix."""
+    """Coherently apply all walk-forward enabled per-market calibrations onto a single FT matrix.
+
+    When >= 2 non-orthogonal markets are simultaneously enabled, runs Iterative Proportional
+    Fitting (IPF / raking) toward each market's calibrated target marginals so all active
+    marginals converge simultaneously without distorting earlier markets.
+    """
     if not suite:
         return p_ft
     out = p_ft.astype(np.float64, copy=True)
     n_h, n_a = out.shape
     h_idx, a_idx = np.meshgrid(np.arange(n_h), np.arange(n_a), indexing="ij")
 
+    active_constraints: list[tuple[list[np.ndarray], np.ndarray]] = []
+
     r_1x2 = suite.get("1_1")
     if r_1x2 is not None and r_1x2.enabled:
-        out = calibrate_goal_matrix_1x2(out, r_1x2.temperature, r_1x2.class_bias)
+        m_1x2 = [h_idx > a_idx, h_idx == a_idx, h_idx < a_idx]
+        raw_1x2 = np.array([float(p_ft[m].sum()) for m in m_1x2], dtype=np.float64)
+        if float(raw_1x2.sum()) > 0.0:
+            active_constraints.append((m_1x2, apply_platt_dirichlet(raw_1x2, r_1x2.temperature, r_1x2.class_bias)))
 
     r_ou = suite.get("2_101")
     if r_ou is not None and r_ou.enabled:
         tot = h_idx + a_idx
-        out = _reweight_regions(out, [tot < 2.5, tot > 2.5], r_ou.temperature, r_ou.class_bias)
+        m_ou = [tot < 2.5, tot > 2.5]
+        raw_ou = np.array([float(p_ft[m].sum()) for m in m_ou], dtype=np.float64)
+        if float(raw_ou.sum()) > 0.0:
+            active_constraints.append((m_ou, apply_platt_dirichlet(raw_ou, r_ou.temperature, r_ou.class_bias)))
 
     r_btts = suite.get("2_89")
     if r_btts is not None and r_btts.enabled:
         btts_yes = (h_idx >= 1) & (a_idx >= 1)
-        out = _reweight_regions(out, [btts_yes, ~btts_yes], r_btts.temperature, r_btts.class_bias)
+        m_btts = [btts_yes, ~btts_yes]
+        raw_btts = np.array([float(p_ft[m].sum()) for m in m_btts], dtype=np.float64)
+        if float(raw_btts.sum()) > 0.0:
+            active_constraints.append((m_btts, apply_platt_dirichlet(raw_btts, r_btts.temperature, r_btts.class_bias)))
+
+    if not active_constraints:
+        return p_ft
+
+    n_iters = 1 if len(active_constraints) == 1 else 12
+    for _ in range(n_iters):
+        for masks, target in active_constraints:
+            for idx, m in enumerate(masks):
+                cur = float(out[m].sum())
+                if cur > 1e-12:
+                    out[m] *= float(target[idx]) / cur
+            s_step = float(out.sum())
+            if s_step > 0.0:
+                out /= s_step
 
     s = float(out.sum())
     return (out / s) if s > 0.0 else p_ft

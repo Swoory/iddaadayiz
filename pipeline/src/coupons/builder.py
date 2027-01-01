@@ -14,6 +14,7 @@ READY/PARTIAL matches in PublicSnapshot, enforcing:
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -181,9 +182,10 @@ def _outcome_backs_side(kind: str, pick: str, side: str) -> bool:
             return fn in ("1", "ev", "ev sahibi")
         return fn in ("2", "dep", "deplasman")
     if kind in ("FT_DC", "HT_DC", "COMBO_DC_OU", "COMBO_DC_BTTS"):
+        dc_fn = re.sub(r"\s+ve\s+(?:[0-9\s]+)?(?:alt|ust|var|yok|evet|hayir).*$", "", fn).strip()
         if side == "1":
-            return "1" in fn and ("0" in fn or "x" in fn) and "2" not in fn
-        return ("0" in fn or "x" in fn) and "2" in fn and "1" not in fn
+            return "1" in dc_fn and ("0" in dc_fn or "x" in dc_fn) and "2" not in dc_fn
+        return ("0" in dc_fn or "x" in dc_fn) and "2" in dc_fn and "1" not in dc_fn
     if kind in ("COMBO_1X2_OU", "COMBO_1X2_BTTS"):
         return fn.startswith(side)
     if kind == "HT_FT":

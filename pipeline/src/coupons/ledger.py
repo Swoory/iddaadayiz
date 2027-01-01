@@ -16,6 +16,7 @@ from src.verify.schemas import (
     CouponRecord,
     PublicBankroll,
     PublicSnapshot,
+    StrategyPerformanceRow,
 )
 
 INITIAL_BANKROLL_TL = 5000.0
@@ -252,6 +253,49 @@ def stage_bankroll_and_coupons(
         tmp.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(sp)
 
+    # Compute all-time per-strategy (slot 1..5) performance across full archive + current state
+    all_settled_by_id: dict[str, CouponRecord] = {}
+    if archive_dir.exists():
+        for cfile in sorted(archive_dir.glob("coupons_*.jsonl")):
+            for line in cfile.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec_c = CouponRecord.model_validate_json(line)
+                    all_settled_by_id[rec_c.coupon_id] = rec_c
+                except Exception:
+                    continue
+    for c in settled_hist:
+        all_settled_by_id[c.coupon_id] = c
+    for c in newly_settled:
+        all_settled_by_id[c.coupon_id] = c
+
+    strategy_stats: list[StrategyPerformanceRow] = []
+    for slot in range(1, 6):
+        sc = [c for c in all_settled_by_id.values() if c.slot == slot]
+        ac = [c for c in still_active if c.slot == slot and c.status == "PENDING"]
+        s_won = sum(1 for c in sc if c.status == "WON")
+        s_lost = sum(1 for c in sc if c.status == "LOST")
+        s_void = sum(1 for c in sc if c.status == "VOID")
+        s_staked = round(sum(c.stake_tl for c in sc), 2)
+        s_ret = round(sum(c.payout_tl for c in sc), 2)
+        s_net = round(s_ret - s_staked, 2)
+        s_roi = round((s_net / s_staked) * 100.0, 2) if s_staked > 0 else 0.0
+        strategy_stats.append(
+            StrategyPerformanceRow(
+                slot=slot,
+                won_count=s_won,
+                lost_count=s_lost,
+                void_count=s_void,
+                open_count=len(ac),
+                staked_tl=s_staked,
+                returned_tl=s_ret,
+                net_profit_tl=s_net,
+                roi_pct=s_roi,
+            )
+        )
+
     public_bankroll = PublicBankroll(
         updated_at_utc=ref_now,
         initial_bankroll_tl=float(state["initial_bankroll_tl"]),
@@ -270,6 +314,7 @@ def stage_bankroll_and_coupons(
         void_coupons_count=void_cnt,
         open_coupons_count=len(still_active),
         status_note=status_note,
+        strategy_stats=strategy_stats,
         active_coupons=still_active,
         settled_coupons=settled_hist,
         transactions=list(reversed(txs_trimmed)),

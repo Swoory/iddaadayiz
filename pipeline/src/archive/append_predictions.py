@@ -24,10 +24,10 @@ def append_pre_kickoff_predictions(
     archive_dir.mkdir(parents=True, exist_ok=True)
     month_file = archive_dir / f"predictions_{ref_now.strftime('%Y-%m')}.jsonl"
 
-    # Load existing (match_id, version_ts) so we keep append-only history without noisy duplicates
+    # Load existing IDs across ALL monthly archive files to prevent cross-month duplicate archiving
     existing_ids: set[str] = set()
-    if month_file.exists():
-        for line in month_file.read_text(encoding="utf-8").splitlines():
+    for pfile in sorted(archive_dir.glob("predictions_*.jsonl")):
+        for line in pfile.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line:
                 continue

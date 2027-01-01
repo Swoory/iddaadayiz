@@ -375,6 +375,18 @@ class BankrollTransaction(StrictModel):
     note: str = Field(min_length=1)
 
 
+class StrategyPerformanceRow(StrictModel):
+    slot: int
+    won_count: int = 0
+    lost_count: int = 0
+    void_count: int = 0
+    open_count: int = 0
+    staked_tl: float = 0.0
+    returned_tl: float = 0.0
+    net_profit_tl: float = 0.0
+    roi_pct: float = 0.0
+
+
 class PublicBankroll(StrictModel):
     schema_version: str = "1.0.0"
     updated_at_utc: datetime
@@ -394,6 +406,7 @@ class PublicBankroll(StrictModel):
     void_coupons_count: int
     open_coupons_count: int
     status_note: str | None = None
+    strategy_stats: list[StrategyPerformanceRow] = Field(default_factory=list)
     active_coupons: list[CouponRecord] = Field(default_factory=list)
     settled_coupons: list[CouponRecord] = Field(default_factory=list)
     transactions: list[BankrollTransaction] = Field(default_factory=list)

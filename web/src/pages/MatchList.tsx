@@ -46,13 +46,22 @@ export function MatchList({
   onGlobalSearch,
   onOpenDrawer,
 }: MatchListProps) {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const viewParam = searchParams.get('view');
 
   const [dateFilter, setDateFilter] = useState<DateFilter>('all');
   const [quickFilter, setQuickFilter] = useState<QuickFilter>(viewParam === 'ready' ? 'ready' : 'all');
   const [leagueFilter, setLeagueFilter] = useState<string>('ALL');
   const [sortMode, setSortMode] = useState<SortMode>('time');
+
+  const handleQuickFilter = (next: QuickFilter) => {
+    setQuickFilter(next);
+    if (viewParam === 'ready' && next !== 'ready') {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('view');
+      setSearchParams(nextParams, { replace: true });
+    }
+  };
 
   useEffect(() => {
     if (viewParam === 'ready') {
@@ -298,7 +307,7 @@ export function MatchList({
           dateFilter={dateFilter}
           onDateFilter={setDateFilter}
           quickFilter={quickFilter}
-          onQuickFilter={setQuickFilter}
+          onQuickFilter={handleQuickFilter}
           leagueFilter={leagueFilter}
           onLeagueFilter={setLeagueFilter}
           leagues={leagues}

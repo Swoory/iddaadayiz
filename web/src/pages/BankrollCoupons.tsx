@@ -304,15 +304,19 @@ export function BankrollCoupons({ bankroll }: BankrollCouponsProps) {
             </thead>
             <tbody>
               {STRATEGY_META.map((st) => {
+                const statRow = bankroll.strategy_stats?.find((r) => r.slot === st.slot);
                 const sc = bankroll.settled_coupons.filter((c) => c.slot === st.slot);
-                const ac = bankroll.active_coupons.filter((c) => c.slot === st.slot);
-                const won = sc.filter((c) => c.status === 'WON').length;
-                const lost = sc.filter((c) => c.status === 'LOST').length;
-                const voided = sc.filter((c) => c.status === 'VOID').length;
-                const staked = sc.reduce((sum, c) => sum + c.stake_tl, 0);
-                const returned = sc.reduce((sum, c) => sum + c.payout_tl, 0);
-                const net = returned - staked;
-                const roi = staked > 0 ? (net / staked) * 100 : 0;
+                const acCount =
+                  statRow?.open_count ??
+                  bankroll.active_coupons.filter((c) => c.slot === st.slot && c.status === 'PENDING').length;
+                const won = statRow?.won_count ?? sc.filter((c) => c.status === 'WON').length;
+                const lost = statRow?.lost_count ?? sc.filter((c) => c.status === 'LOST').length;
+                const voided = statRow?.void_count ?? sc.filter((c) => c.status === 'VOID').length;
+                const totalSettled = won + lost + voided;
+                const staked = statRow?.staked_tl ?? sc.reduce((sum, c) => sum + c.stake_tl, 0);
+                const returned = statRow?.returned_tl ?? sc.reduce((sum, c) => sum + c.payout_tl, 0);
+                const net = statRow?.net_profit_tl ?? returned - staked;
+                const roi = statRow?.roi_pct ?? (staked > 0 ? (net / staked) * 100 : 0);
                 const dotColor = STRATEGY_DOT_COLORS[(st.slot - 1) % STRATEGY_DOT_COLORS.length];
                 const netCls =
                   net > 0 ? 'text-[#4cc38a]' : net < 0 ? 'text-[#f4b6b8]' : 'text-[#a1a1a6]';
@@ -328,15 +332,15 @@ export function BankrollCoupons({ bankroll }: BankrollCouponsProps) {
                         />
                         <span className="font-mono text-[#85858b] tabular-nums">K{st.slot}</span>
                         <span>{st.name}</span>
-                        {ac.length > 0 ? (
+                        {acCount > 0 ? (
                           <span className="rounded border border-white/[0.10] px-1.5 py-0.5 text-[10px] text-[#e4c287]">
-                            {ac.length} açık
+                            {acCount} açık
                           </span>
                         ) : null}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-[#a1a1a6] tabular-nums">
-                      {sc.length > 0 ? `${won}G · ${lost}M${voided > 0 ? ` · ${voided}İ` : ''}` : '—'}
+                      {totalSettled > 0 ? `${won}G · ${lost}M${voided > 0 ? ` · ${voided}İ` : ''}` : '—'}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-[#a1a1a6] tabular-nums">
                       {staked > 0 ? formatTL(staked) : '—'}

@@ -81,7 +81,11 @@ def classify_iddaa_market(market: IddaaMarket) -> ParsedMarketSpec:
             "kendi kalesine",
             "hat trick",
             "direkten",
-            "tac atisi",
+            "sut",
+            "faul",
+            "ofsayt",
+            "penalti",
+            "tac",
             "kale vurusu",
             "serbest vurus",
             "topa sahip",
@@ -183,7 +187,9 @@ def classify_iddaa_market(market: IddaaMarket) -> ParsedMarketSpec:
         return ParsedMarketSpec(kind="AWAY_WIN_TO_NIL", group="Handikap & Kombine")
 
     # 6. Handicaps & Combined Markets
-    if "handikapli mac sonucu" in fn or "handikap" in fn and "korner" not in fn and "kart" not in fn:
+    if ("handikapli mac sonucu" in fn or "handikap" in fn) and "korner" not in fn and "kart" not in fn:
+        if "yari" in fn:
+            return ParsedMarketSpec(kind="LOCKED", group="İY / Yarılar", lock_reason=LOCKED_NO_DATA_REASON)
         h_adj = _parse_handicap_home_adj(market.line)
         if h_adj is not None:
             return ParsedMarketSpec(kind="FT_HANDICAP", group="Handikap & Kombine", handicap_home_adj=h_adj)
@@ -215,10 +221,11 @@ def classify_iddaa_market(market: IddaaMarket) -> ParsedMarketSpec:
     if "kirmizi kart" in fn:
         return ParsedMarketSpec(kind="RED_CARD_YN", group="Korner / Kart / İstatistik")
     if "kart" in fn:
-        if "kim daha cok" in fn:
-            return ParsedMarketSpec(kind="CARDS_1X2", group="Korner / Kart / İstatistik")
-        if ("alt ust" in fn or "alti ustu" in fn) and line_f is not None:
-            return ParsedMarketSpec(kind="CARDS_TOTAL_OU", group="Korner / Kart / İstatistik", line_float=line_f)
+        if "1 yari" not in fn and "2 yari" not in fn and "ev sahibi" not in fn and "deplasman" not in fn:
+            if "kim daha cok" in fn:
+                return ParsedMarketSpec(kind="CARDS_1X2", group="Korner / Kart / İstatistik")
+            if ("alt ust" in fn or "alti ustu" in fn) and line_f is not None:
+                return ParsedMarketSpec(kind="CARDS_TOTAL_OU", group="Korner / Kart / İstatistik", line_float=line_f)
         return ParsedMarketSpec(kind="LOCKED", group="Korner / Kart / İstatistik", lock_reason=LOCKED_NO_DATA_REASON)
 
     if any(

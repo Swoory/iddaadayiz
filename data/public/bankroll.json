@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2027-01-01T13:54:20.472365Z",
+  "updated_at_utc": "2027-01-01T15:29:44.289311Z",
   "initial_bankroll_tl": 5000.0,
   "available_balance_tl": 3180.0,
   "reserved_in_open_coupons_tl": 520.0,
@@ -17,6 +17,63 @@
   "void_coupons_count": 0,
   "open_coupons_count": 5,
   "status_note": "Tur #3 devam ediyor (5 açık kupon sonuç bekleniyor)",
+  "strategy_stats": [
+    {
+      "slot": 1,
+      "won_count": 0,
+      "lost_count": 2,
+      "void_count": 0,
+      "open_count": 1,
+      "staked_tl": 300.0,
+      "returned_tl": 0.0,
+      "net_profit_tl": -300.0,
+      "roi_pct": -100.0
+    },
+    {
+      "slot": 2,
+      "won_count": 0,
+      "lost_count": 2,
+      "void_count": 0,
+      "open_count": 1,
+      "staked_tl": 270.0,
+      "returned_tl": 0.0,
+      "net_profit_tl": -270.0,
+      "roi_pct": -100.0
+    },
+    {
+      "slot": 3,
+      "won_count": 0,
+      "lost_count": 2,
+      "void_count": 0,
+      "open_count": 1,
+      "staked_tl": 260.0,
+      "returned_tl": 0.0,
+      "net_profit_tl": -260.0,
+      "roi_pct": -100.0
+    },
+    {
+      "slot": 4,
+      "won_count": 0,
+      "lost_count": 2,
+      "void_count": 0,
+      "open_count": 1,
+      "staked_tl": 260.0,
+      "returned_tl": 0.0,
+      "net_profit_tl": -260.0,
+      "roi_pct": -100.0
+    },
+    {
+      "slot": 5,
+      "won_count": 0,
+      "lost_count": 2,
+      "void_count": 0,
+      "open_count": 1,
+      "staked_tl": 210.0,
+      "returned_tl": 0.0,
+      "net_profit_tl": -210.0,
+      "roi_pct": -100.0
+    }
+  ],
   "active_coupons": [
     {
       "coupon_id": "R003-K1",

@@ -71,6 +71,22 @@ def _map_1x2_label(name: str) -> str | None:
     return None
 
 
+def _parse_dc_code(raw_name: str) -> str | None:
+    """Parse Double Chance prefix while preserving '1 ve 0' and stripping combo suffixes ('ve 2.5 Üst' / 've Var')."""
+    folded = fold_text(raw_name)
+    dc_part = re.sub(r"\s+ve\s+(?:[0-9\s]+)?(?:alt|ust|var|yok|evet|hayir).*$", "", folded).strip()
+    has_1 = "1" in dc_part
+    has_x = ("0" in dc_part) or ("x" in dc_part)
+    has_2 = "2" in dc_part
+    if has_1 and has_x and not has_2:
+        return "1X"
+    if has_1 and has_2 and not has_x:
+        return "12"
+    if has_x and has_2 and not has_1:
+        return "X2"
+    return None
+
+
 def _derive_probabilities(
     spec: ParsedMarketSpec,
     market: IddaaMarket,
@@ -102,14 +118,11 @@ def _derive_probabilities(
         p1 = _prob_2d(p_ft, H_IDX > A_IDX)
         px = _prob_2d(p_ft, H_IDX == A_IDX)
         p2 = _prob_2d(p_ft, H_IDX < A_IDX)
+        dc_lookup = {"1X": p1 + px, "12": p1 + p2, "X2": px + p2}
         for o in market.outcomes:
-            fn = fold_text(o.name)
-            if ("1" in fn and ("0" in fn or "x" in fn)) and "2" not in fn:
-                probs[o.name] = p1 + px
-            elif "1" in fn and "2" in fn:
-                probs[o.name] = p1 + p2
-            elif ("0" in fn or "x" in fn) and "2" in fn:
-                probs[o.name] = px + p2
+            code = _parse_dc_code(o.name)
+            if code:
+                probs[o.name] = dc_lookup[code]
         return (probs if len(probs) == len(market.outcomes) else None), None
 
     if kind == "FT_DNB":
@@ -173,14 +186,11 @@ def _derive_probabilities(
         p1 = _prob_2d(p_ht, H_IDX > A_IDX)
         px = _prob_2d(p_ht, H_IDX == A_IDX)
         p2 = _prob_2d(p_ht, H_IDX < A_IDX)
+        dc_lookup = {"1X": p1 + px, "12": p1 + p2, "X2": px + p2}
         for o in market.outcomes:
-            fn = fold_text(o.name)
-            if ("1" in fn and ("0" in fn or "x" in fn)) and "2" not in fn:
-                probs[o.name] = p1 + px
-            elif "1" in fn and "2" in fn:
-                probs[o.name] = p1 + p2
-            elif ("0" in fn or "x" in fn) and "2" in fn:
-                probs[o.name] = px + p2
+            code = _parse_dc_code(o.name)
+            if code:
+                probs[o.name] = dc_lookup[code]
         return (probs if len(probs) == len(market.outcomes) else None), None
 
     if kind in ("HT_BTTS", "H2_BTTS"):
@@ -222,9 +232,17 @@ def _derive_probabilities(
 
     if kind == "FIRST_GOAL":
         p00 = float(p_ft[0, 0])
-        lam_sum = max(1e-6, joint.lambda_home + joint.lambda_away)
-        p_home_first = (1.0 - p00) * (joint.lambda_home / lam_sum)
-        p_away_first = (1.0 - p00) * (joint.lambda_away / lam_sum)
+        mu_h = float((H_IDX * p_ft).sum())
+        mu_a = float((A_IDX * p_ft).sum())
+        if mu_h + mu_a > 1e-6:
+            share_h = mu_h / (mu_h + mu_a)
+            share_a = mu_a / (mu_h + mu_a)
+        else:
+            lam_sum = max(1e-6, joint.lambda_home + joint.lambda_away)
+            share_h = joint.lambda_home / lam_sum
+            share_a = joint.lambda_away / lam_sum
+        p_home_first = (1.0 - p00) * share_h
+        p_away_first = (1.0 - p00) * share_a
         for o in market.outcomes:
             fn = fold_text(o.name)
             if fn in ("1", "ev", "ev sahibi"):
@@ -311,8 +329,8 @@ def _derive_probabilities(
         p1 = _prob_2d(p_ft, diff > 0)
         px = _prob_2d(p_ft, diff == 0)
         p2 = _prob_2d(p_ft, diff < 0)
-        if len(market.outcomes) == 2 and px > 0:
-            # Asian whole-line refund conditional
+        if len(market.outcomes) == 2 and px > 0 and "asya" in fold_text(market.name):
+            # Asian whole-line refund conditional (matches settle.py)
             denom = max(1e-9, p1 + p2)
             p1, p2 = p1 / denom, p2 / denom
         for o in market.outcomes:
@@ -362,32 +380,26 @@ def _derive_probabilities(
 
     if kind == "COMBO_DC_OU" and line is not None:
         tot = H_IDX + A_IDX
+        dc_masks = {"1X": H_IDX >= A_IDX, "12": H_IDX != A_IDX, "X2": H_IDX <= A_IDX}
         for o in market.outcomes:
-            fn = fold_text(o.name)
-            m_ou = (tot < line) if "alt" in fn else ((tot > line) if "ust" in fn else None)
-            if m_ou is None:
-                continue
-            if "1" in fn and ("0" in fn or "x" in fn) and "2" not in fn:
-                probs[o.name] = _prob_2d(p_ft, (H_IDX >= A_IDX) & m_ou)
-            elif "1" in fn and "2" in fn:
-                probs[o.name] = _prob_2d(p_ft, (H_IDX != A_IDX) & m_ou)
-            elif ("0" in fn or "x" in fn) and "2" in fn:
-                probs[o.name] = _prob_2d(p_ft, (H_IDX <= A_IDX) & m_ou)
+            parts = re.split(r"\s+ve\s+", o.name.strip(), maxsplit=1, flags=re.IGNORECASE)
+            code = _parse_dc_code(o.name)
+            ou_fn = fold_text(parts[1] if len(parts) == 2 else o.name)
+            m_ou = (tot < line) if "alt" in ou_fn else ((tot > line) if "ust" in ou_fn else None)
+            if code and m_ou is not None:
+                probs[o.name] = _prob_2d(p_ft, dc_masks[code] & m_ou)
         return (probs if len(probs) == len(market.outcomes) else None), None
 
     if kind == "COMBO_DC_BTTS":
         btts_y = (H_IDX >= 1) & (A_IDX >= 1)
+        dc_masks = {"1X": H_IDX >= A_IDX, "12": H_IDX != A_IDX, "X2": H_IDX <= A_IDX}
         for o in market.outcomes:
-            fn = fold_text(o.name)
-            m_bt = btts_y if ("var" in fn or "evet" in fn) else ((~btts_y) if ("yok" in fn or "hayir" in fn) else None)
-            if m_bt is None:
-                continue
-            if "1" in fn and ("0" in fn or "x" in fn) and "2" not in fn:
-                probs[o.name] = _prob_2d(p_ft, (H_IDX >= A_IDX) & m_bt)
-            elif "1" in fn and "2" in fn:
-                probs[o.name] = _prob_2d(p_ft, (H_IDX != A_IDX) & m_bt)
-            elif ("0" in fn or "x" in fn) and "2" in fn:
-                probs[o.name] = _prob_2d(p_ft, (H_IDX <= A_IDX) & m_bt)
+            parts = re.split(r"\s+ve\s+", o.name.strip(), maxsplit=1, flags=re.IGNORECASE)
+            code = _parse_dc_code(o.name)
+            bt_fn = fold_text(parts[1] if len(parts) == 2 else o.name)
+            m_bt = btts_y if ("var" in bt_fn or "evet" in bt_fn) else ((~btts_y) if ("yok" in bt_fn or "hayir" in bt_fn) else None)
+            if code and m_bt is not None:
+                probs[o.name] = _prob_2d(p_ft, dc_masks[code] & m_bt)
         return (probs if len(probs) == len(market.outcomes) else None), None
 
     if kind == "FT_GOAL_RANGE":

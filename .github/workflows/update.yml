@@ -109,7 +109,7 @@ jobs:
             else
               git commit -m "data(status): record failed run in status.json (snapshot preserved)"
             fi
-            git pull --rebase --autostash origin main
+            git pull --rebase --autostash origin main || (git rebase --abort || true; git pull --no-rebase --no-edit -X ours origin main)
             git push origin HEAD:main
           fi
 

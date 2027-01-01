@@ -612,4 +612,32 @@ def test_dual_destination_dm_and_public_channel_delivery_and_live_edit(
     assert edit_chats == {"999999", "@iddaadayiz_tr"}
     assert res2["edited_messages"] == 2
 
+    # Channel markup MUST use deep-link URLs (zero callback_data hijack risk), while DM keeps callback_data
+    chan_edits = [p for ep, p in calls if ep == "editMessageText" and p["chat_id"] == "@iddaadayiz_tr"]
+    dm_edits = [p for ep, p in calls if ep == "editMessageText" and p["chat_id"] == "999999"]
+    chan_btns = [b for row in chan_edits[0]["reply_markup"]["inline_keyboard"] for b in row]
+    dm_btns = [b for row in dm_edits[0]["reply_markup"]["inline_keyboard"] for b in row]
+    assert all("callback_data" not in b for b in chan_btns), "Public channel must never expose callback_data buttons"
+    assert any("?start=bf_tier1" in b.get("url", "") for b in chan_btns)
+    assert any(b.get("callback_data") == "bf_new:tier1" for b in dm_btns)
+
+    # Live edit resilience when message chunk count shrinks (2 tracked IDs -> 1 formatted chunk)
+    st = json.loads(sp.read_text(encoding="utf-8"))
+    st["telegram_meta"]["active_round_message_ids"] = [201, 202]
+    st["telegram_meta"]["active_round_last_hashes"] = ["old1", "old2"]
+    sp.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    calls.clear()
+    res3 = sync_telegram_notifications(
+        tmp_path,
+        bot_token="TOK",
+        chat_id="999999",
+        channel_id="",
+        strict=True,
+        snapshot=snap,
+        now_utc=snap.generated_at_utc,
+    )
+    edited_ids = [p["message_id"] for ep, p in calls if ep == "editMessageText"]
+    assert edited_ids == [201, 202] and res3["edited_messages"] == 2
+
+
 

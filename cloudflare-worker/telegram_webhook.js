@@ -19,6 +19,7 @@ const GH_WORKFLOW_API = "https://api.github.com/repos/Swoory/iddaadayiz/actions/
 const SITE_COUPONS_URL = "https://swoory.github.io/iddaadayiz/#/kuponlar";
 const SITE_BULLETIN_URL = "https://swoory.github.io/iddaadayiz/#/";
 const PUBLIC_CHANNEL_URL = "https://t.me/iddaadayiz_tr";
+const PUBLIC_BOT_URL = "https://t.me/swoory_iddaadayiz_bot";
 const MAX_COPY_TEXT_LEN = 255;
 
 // Lightweight per-user anti-spam cooldown (750ms) for public bot usage
@@ -89,21 +90,43 @@ function fmtTrDate(iso) {
   return `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
+function normDc(p) {
+  return String(p || "").trim().replace(/\s+ve\s+/gi, "-").replace(/\s+/g, "");
+}
+
 function shortPick(marketName, line, pick) {
   const mn = String(marketName || "").toLowerCase();
   const p = String(pick || "").trim();
-  const ln = line ? String(line).replace(",", ".") : "";
+  const lnMatch = line ? String(line).replace(",", ".") : (String(marketName || "").match(/([+-]?\d+(?:[.,]\d+)?|\d+:\d+)/)?.[1] || "").replace(",", ".");
+  const ln = lnMatch;
   if (mn === "maç sonucu") return `MS ${p}`;
-  if (mn === "çifte şans") return `ÇŞ ${p.replace(/\s+ve\s+/gi, "-")}`;
+  if (mn === "çifte şans") return `ÇŞ ${normDc(p)}`;
+  if (mn.includes("beraberlikte iade")) return `Ber. İade ${p}`;
   if (mn === "karşılıklı gol") return `KG ${p}`;
+  if (mn.includes("1. yarı/maç sonucu")) return `İY/MS ${p.replace(/\s+/g, "")}`;
+  if (mn.includes("1. yarı sonucu")) return `İY ${p}`;
+  if (mn.includes("1. yarı çifte şans")) return `İY ÇŞ ${normDc(p)}`;
+  if (mn.includes("1. yarı karşılıklı gol")) return `İY KG ${p}`;
+  if (mn.includes("2. yarı sonucu")) return `2Y ${p}`;
+  if (mn.includes("2. yarı karşılıklı gol")) return `2Y KG ${p}`;
+  if (mn.includes("2. yarı") && mn.includes("alt")) return `2Y ${ln} ${p}`.trim();
   if (mn.includes("ev sahibi") && mn.includes("alt")) return `Ev ${ln} ${p}`.trim();
   if (mn.includes("deplasman") && mn.includes("alt")) return `Dep ${ln} ${p}`.trim();
   if (mn.includes("1. yarı") && mn.includes("alt")) return `İY ${ln} ${p}`.trim();
+  if (mn.includes("handikap")) {
+    const pref = mn.includes("asya") ? "Asya Hnd" : "Hnd";
+    return ln ? `${pref} (${ln}) ${p}` : `${pref} ${p}`;
+  }
+  const veParts = p.split(/\s+ve\s+/i);
+  if (veParts.length === 2) {
+    const [a, b] = [veParts[0].trim(), veParts[1].trim()];
+    if (mn.includes("maç sonucu") && mn.includes("alt")) return `MS ${a} & ${ln} ${b}`.trim();
+    if (mn.includes("maç sonucu") && mn.includes("karşılıklı gol")) return `MS ${a} & KG ${b}`;
+    if (mn.includes("çifte şans") && mn.includes("alt")) return `ÇŞ ${normDc(a)} & ${ln} ${b}`.trim();
+    if (mn.includes("çifte şans") && mn.includes("karşılıklı gol")) return `ÇŞ ${normDc(a)} & KG ${b}`;
+    if (mn.includes("karşılıklı gol")) return `${ln} ${a} & KG ${b}`.trim();
+  }
   if (mn.startsWith("alt/üst") || mn.startsWith("altı/üstü")) {
-    if (mn.includes("karşılıklı gol") && /\sve\s/i.test(p)) {
-      const [a, b] = p.split(/\s+ve\s+/i);
-      return `${ln} ${a.trim()} & KG ${b.trim()}`.trim();
-    }
     return `${ln} ${p}`.trim();
   }
   return `${marketName}: ${p}`;
@@ -257,12 +280,25 @@ async function editHtml(token, chatId, messageId, text, replyMarkup) {
   return resp;
 }
 
-async function answerCallback(token, callbackQueryId, text = "") {
-  await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
+async function answerCallback(token, callbackQueryId, text = "", url = "") {
+  const payload = { callback_query_id: callbackQueryId };
+  if (text) payload.text = text;
+  if (url) payload.url = url;
+  let resp = await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ callback_query_id: callbackQueryId, text }),
+    body: JSON.stringify(payload),
   });
+  if (url && resp.status === 400) {
+    await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        callback_query_id: callbackQueryId,
+        text: text || "Canlı filtreler için bota geçin: @swoory_iddaadayiz_bot",
+      }),
+    });
+  }
 }
 
 function renderKasa(b) {
@@ -354,13 +390,14 @@ function selectFilteredBulletin(snap, filterKey, maxItems = null) {
         const key = mk.market_key;
         if (fk === "goals" && !["2_101", "2_89", "2_700"].includes(key)) continue;
         if (fk === "conf" && !["1_1", "2_92", "2_101", "2_89"].includes(key)) continue;
-        if ((fk === "mbs1" || fk === "tier1") && !["1_1", "2_92", "2_101", "2_89", "2_7"].includes(key)) continue;
+        if ((fk === "mbs1" || fk === "tier1") && !["1_1", "2_92", "2_101", "2_89", "2_603", "2_604", "2_7"].includes(key)) continue;
 
         const tradable = (mk.outcomes || []).filter((o) => o.is_tradable && o.odds_iddaa > 1 && o.p_model != null);
         if (tradable.length < 2) continue;
         const rawSum = tradable.reduce((s, o) => s + 1 / Number(o.odds_iddaa), 0);
         const pSum = tradable.reduce((s, o) => s + Number(o.p_model), 0);
         if (rawSum <= 0 || pSum <= 0.15) continue;
+        if (fk === "mbs1" && rawSum > 1.195) continue;
 
         for (const o of tradable) {
           if (o.name !== mk.primary_pick) continue;
@@ -387,6 +424,8 @@ function selectFilteredBulletin(snap, filterKey, maxItems = null) {
 
           if (key === "2_101" && isUnder && lineNum != null && lineNum >= 3.5) continue;
           if ((fp.heavy || fp.strong) && isUnder) continue;
+          if (key === "2_603" && (isUnder || fp.fav === "2")) continue;
+          if (key === "2_604" && (isUnder || fp.fav === "1")) continue;
           if (fp.strong && (key === "2_89" || key === "2_700") && lowName.includes("var")) continue;
 
           let score;
@@ -512,19 +551,26 @@ export default {
 
     const update = await request.json();
 
-    // 1. Handle interactive Live Bulletin Filter button clicks (public for all users)
+    // 1. Handle interactive Live Bulletin Filter button clicks (strictly private DM; NEVER post/edit public channel!)
     if (update?.callback_query) {
       const cb = update.callback_query;
       const fromId = String(cb.from?.id ?? "");
       const chatId = String(cb.message?.chat?.id ?? "");
+      const cbChatType = String(cb.message?.chat?.type ?? "");
       if (!chatId) {
+        return new Response("OK", { status: 200 });
+      }
+      const data = String(cb.data ?? "");
+      if (cbChatType && cbChatType !== "private" && chatId !== String(env.TELEGRAM_CHAT_ID || "")) {
+        const rawFk = data.includes(":") ? data.split(":")[1] : "tier1";
+        const fk = FILTER_TITLES[rawFk] ? rawFk : "tier1";
+        await answerCallback(env.TELEGRAM_BOT_TOKEN, cb.id, "", `${PUBLIC_BOT_URL}?start=bf_${fk}`);
         return new Response("OK", { status: 200 });
       }
       if (fromId && isRateLimited(`cb:${fromId}`)) {
         await answerCallback(env.TELEGRAM_BOT_TOKEN, cb.id);
         return new Response("OK", { status: 200 });
       }
-      const data = String(cb.data ?? "");
       if (data.startsWith("bf_new:") || data.startsWith("bf_edit:")) {
         const isEdit = data.startsWith("bf_edit:");
         const filterKey = data.split(":")[1] || "tier1";
@@ -582,12 +628,22 @@ export default {
         const b = await fetchJson("bankroll.json");
         await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, renderKarne(b), defaultReplyMarkup());
       } else if (cmd === "/start" || cmd === "/yardim" || cmd === "/help") {
-        await sendHtml(
-          env.TELEGRAM_BOT_TOKEN,
-          chatId,
-          "<b>iddaadayiz Bot Komutları</b>\n\n<blockquote>/kasa — Güncel kasa, nakit ve ROI\n/kupon — Aktif kombine kuponlar ve tek tık kopyalama\n/bulten — Canlı bülten filtreleri (Üst Ligler, Güven, Gol)\n/gununmaclari — Günün MBS=1 teklileri\n/karne — Strateji kâr/zarar karnesi</blockquote>\n\nOtomatik kupon yayınları için <b>@iddaadayiz_tr</b> kanalına katılabilirsin.",
-          defaultReplyMarkup()
-        );
+        const startArg = (text.split(/\s+/)[1] || "").toLowerCase();
+        if (cmd === "/start" && startArg.startsWith("bf_")) {
+          const rawFk = startArg.slice(3);
+          const fk = FILTER_TITLES[rawFk] ? rawFk : "tier1";
+          const limit = fk === "conf" ? 10 : 5;
+          const s = await fetchJson("snapshot.json");
+          const picks = selectFilteredBulletin(s, fk, limit);
+          await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, renderFilteredBulletin(picks, fk), bulletinReplyMarkup(picks, fk));
+        } else {
+          await sendHtml(
+            env.TELEGRAM_BOT_TOKEN,
+            chatId,
+            "<b>iddaadayiz Bot Komutları</b>\n\n<blockquote>/kasa — Güncel kasa, nakit ve ROI\n/kupon — Aktif kombine kuponlar ve tek tık kopyalama\n/bulten — Canlı bülten filtreleri (Üst Ligler, Güven, Gol)\n/gununmaclari — Günün MBS=1 teklileri\n/karne — Strateji kâr/zarar karnesi</blockquote>\n\nOtomatik kupon yayınları için <b>@iddaadayiz_tr</b> kanalına katılabilirsin.",
+            defaultReplyMarkup()
+          );
+        }
       }
     } catch (err) {
       await sendHtml(env.TELEGRAM_BOT_TOKEN, chatId, `⚠️ Veri okunamadı: ${esc(err?.message || err)}`, defaultReplyMarkup());
