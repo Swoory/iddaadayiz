@@ -1,50 +1,50 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2027-01-01T02:44:35.805760Z",
-  "graded_match_count": 141,
+  "updated_at_utc": "2027-01-01T09:42:51.153277Z",
+  "graded_match_count": 142,
   "void_match_count": 1,
   "calibrator_active": true,
-  "calibrator_note": "Walk-forward kalibrasyon aktif: MS 1X2 (T=0.77, Brier 0.6161→0.6143) · 2.5 Alt/Üst, KG Var/Yok ham model korundu",
+  "calibrator_note": "Walk-forward kalibrasyon aktif: MS 1X2 (T=0.78, Brier 0.6163→0.6133) · 2.5 Alt/Üst, KG Var/Yok ham model korundu",
   "markets": [
     {
       "market_key": "1_1",
       "market_name": "Maç Sonucu",
-      "sample_count": 141,
+      "sample_count": 142,
       "hit_count": 69,
-      "hit_rate": 0.4894,
-      "brier_score": 0.2406,
-      "log_loss": 0.6742,
-      "avg_realized_ev": -0.156
+      "hit_rate": 0.4859,
+      "brier_score": 0.2404,
+      "log_loss": 0.6738,
+      "avg_realized_ev": -0.1621
     },
     {
       "market_key": "2_101",
       "market_name": "Alt/Üst 2.5",
-      "sample_count": 141,
-      "hit_count": 78,
-      "hit_rate": 0.5532,
-      "brier_score": 0.2376,
-      "log_loss": 0.6677,
-      "avg_realized_ev": -0.1767
+      "sample_count": 142,
+      "hit_count": 79,
+      "hit_rate": 0.5563,
+      "brier_score": 0.2373,
+      "log_loss": 0.6671,
+      "avg_realized_ev": -0.1729
     },
     {
       "market_key": "2_89",
       "market_name": "Karşılıklı Gol",
-      "sample_count": 141,
-      "hit_count": 80,
-      "hit_rate": 0.5674,
-      "brier_score": 0.2423,
-      "log_loss": 0.6776,
-      "avg_realized_ev": -0.1533
+      "sample_count": 142,
+      "hit_count": 81,
+      "hit_rate": 0.5704,
+      "brier_score": 0.2418,
+      "log_loss": 0.6765,
+      "avg_realized_ev": -0.1499
     },
     {
       "market_key": "2_92",
       "market_name": "Çifte Şans",
-      "sample_count": 141,
-      "hit_count": 105,
-      "hit_rate": 0.7447,
-      "brier_score": 0.1868,
-      "log_loss": 0.5596,
-      "avg_realized_ev": -0.1913
+      "sample_count": 142,
+      "hit_count": 106,
+      "hit_rate": 0.7465,
+      "brier_score": 0.186,
+      "log_loss": 0.5578,
+      "avg_realized_ev": -0.1884
     }
   ]
 }

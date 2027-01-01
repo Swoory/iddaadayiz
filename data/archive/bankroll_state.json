@@ -237,11 +237,11 @@
           "odds_iddaa": 1.49,
           "ev": -0.0572,
           "confidence_score": 82,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "WON",
+          "settled_at_utc": "2027-01-01T09:42:51.153277Z",
+          "ft_score": "1-2",
+          "ht_score": "0-1",
+          "settlement_note": "90 dk: 1-2"
         },
         {
           "match_id": "iddaa_3420662",
@@ -1746,7 +1746,7 @@
       28
     ],
     "active_round_last_hashes": [
-      "645544b0e7f620a2"
+      "f3c7781b5943f38d"
     ],
     "pinned_message_id": 28,
     "channel_last_notified_round_opened": 3,
@@ -1755,7 +1755,7 @@
       2
     ],
     "channel_active_round_last_hashes": [
-      "645544b0e7f620a2"
+      "f3c7781b5943f38d"
     ],
     "channel_pinned_message_id": 2
   }

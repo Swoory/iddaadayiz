@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2027-01-01T02:44:35.805760Z",
+  "updated_at_utc": "2027-01-01T09:42:51.153277Z",
   "initial_bankroll_tl": 5000.0,
   "available_balance_tl": 3180.0,
   "reserved_in_open_coupons_tl": 520.0,
@@ -245,11 +245,11 @@
           "odds_iddaa": 1.49,
           "ev": -0.0572,
           "confidence_score": 82,
-          "status": "PENDING",
-          "settled_at_utc": null,
-          "ft_score": null,
-          "ht_score": null,
-          "settlement_note": null
+          "status": "WON",
+          "settled_at_utc": "2027-01-01T09:42:51.153277Z",
+          "ft_score": "1-2",
+          "ht_score": "0-1",
+          "settlement_note": "90 dk: 1-2"
         },
         {
           "match_id": "iddaa_3420662",
